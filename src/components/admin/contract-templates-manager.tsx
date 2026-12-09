@@ -216,7 +216,7 @@ export function ContractTemplatesManager() {
       </div>
 
       {/* Modal Novo Modelo */}
-      <Dialog open={newOpen} onOpenChange={setNewOpen} title="Anexar modelo de contrato" description="Envie o documento original da sua locadora (PDF ou DOCX)." size="md">
+      <Dialog open={newOpen} onOpenChange={setNewOpen} title="Anexar modelo de contrato" description="Envie o documento original da sua locadora em Word (.docx): ele é preenchido com os dados do cliente e da locadora e enviado para assinatura na Autentique. PDF serve só para leitura pela IA." size="md">
         <div className="space-y-4">
           <Field label="Nome do modelo" htmlFor="tpl-name" required>
             <Input id="tpl-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Contrato Semanal Padrão" />

@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { AutentiqueProcess, SendToAutentique, useContractSignature, type SignatureState } from "@/components/admin/contract-signature";
+import { AutentiqueProcess, SendToAutentique, useContractSignature, type SignatureInfo, type SignatureState } from "@/components/admin/contract-signature";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { sendEmailRequest } from "@/lib/api";
 import { authService } from "@/lib/auth";
@@ -42,7 +42,7 @@ export function ContractPanel({ rental }: { rental: Rental }) {
     .filter((c) => c.rentalId === rental.id)
     .sort((a, b) => (b.issuedAt ?? "").localeCompare(a.issuedAt ?? ""));
   const active = contracts.find((c) => c.status !== "cancelled");
-  const { info: signature, setInfo: setSignature } = useContractSignature(active?.id);
+  const { info: signature, setInfo: setSignature, reload: reloadSignature } = useContractSignature(active?.id);
   const process = signature?.state?.process;
   // Envio ativo na Autentique substitui o link próprio até concluir, recusar ou ser cancelado.
   const external = !!process && ["sending", "awaiting_signature", "partially_signed"].includes(process.status);
@@ -89,10 +89,23 @@ export function ContractPanel({ rental }: { rental: Rental }) {
         companySigner: settings.company.signerName,
         companySignature: settings.company.signerSignature,
         companyEmail: settings.company.email || staff?.email,
+        ...(resolved.hasTemplate && { templateId: resolved.templateId, templateVersion: resolved.templateVersion, resolvedSnapshot: resolved.snapshot }),
       };
 
-      if (await create("contracts", contract)) {
-        toast.success(resolved.hasTemplate ? `Contrato gerado usando modelo "${resolved.templateName}" (v${resolved.templateVersion}).` : "Contrato gerado usando modelo padrão.");
+      if (!(await create("contracts", contract))) return;
+      const origin = resolved.hasTemplate ? `modelo "${resolved.templateName}" (v${resolved.templateVersion})` : "modelo padrão";
+      // Autentique ativa: o contrato já sai para assinatura lá. O link próprio fica só como alternativa.
+      const url = `/api/contracts/${contract.id}/signature`;
+      const cfg = (await fetch(url, { cache: "no-store" }).then((r) => r.json(), () => null)) as SignatureInfo | null;
+      if (!cfg?.enabled) return void toast.success(`Contrato gerado com o ${origin}.`);
+      try {
+        const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "send" }), cache: "no-store" });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error ?? "Falha ao enviar para a Autentique.");
+        setSignature({ enabled: true, environment: cfg.environment, state: json.state });
+        toast.success(`Contrato gerado com o ${origin} e enviado para assinatura na Autentique.`);
+      } catch (e) {
+        toast.error(`Contrato gerado, mas o envio à Autentique falhou: ${(e as Error).message} Use "Enviar para assinatura".`);
       }
     } catch (err) {
       toast.error((err as Error).message);
@@ -105,7 +118,10 @@ export function ContractPanel({ rental }: { rental: Rental }) {
     setBusy(true);
     try {
       const to = await sendEmailRequest({ kind: "contract_signature", contractId: c.id });
-      toast.success(`Link de assinatura enviado para ${to}.`);
+      if (signature?.enabled) {
+        await reloadSignature();
+        toast.success("Pedido de assinatura enviado pela Autentique.");
+      } else toast.success(`Link de assinatura enviado para ${to}.`);
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -156,22 +172,29 @@ export function ContractPanel({ rental }: { rental: Rental }) {
                 <span className="text-xs text-muted">Recomendado: assinatura eletrônica pela Autentique.</span>
               </div>
             )}
-            <p className="text-sm text-zinc-300">
-              O cliente assina pelo link com CPF, selfie e assinatura.{" "}
-              O link vai por e-mail{client?.email ? <> (<strong>{client.email}</strong>)</> : " (cliente sem e-mail)"} e WhatsApp ({client?.phone ?? "sem telefone"}).
-            </p>
+            {!signature?.enabled && (
+              <p className="text-sm text-zinc-300">
+                O cliente assina pelo link com CPF, selfie e assinatura.{" "}
+                O link vai por e-mail{client?.email ? <> (<strong>{client.email}</strong>)</> : " (cliente sem e-mail)"} e WhatsApp ({client?.phone ?? "sem telefone"}).
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
-              <Button onClick={() => send(active)} disabled={busy}>
-                <Mail /> Enviar ao cliente
-              </Button>
-              <Button variant="outline" onClick={() => copy(active)}>
-                <Copy /> Copiar link
-              </Button>
-              <Button variant="outline" asChild>
-                <a href={`/assinar/${active.token}`} target="_blank" rel="noopener noreferrer">
-                  <Eye /> Assinar presencialmente
-                </a>
-              </Button>
+              {/* Com Autentique ativa, o link próprio some: o cliente só assina pela Autentique. */}
+              {!signature?.enabled && (
+                <>
+                  <Button onClick={() => send(active)} disabled={busy}>
+                    <Mail /> Enviar ao cliente
+                  </Button>
+                  <Button variant="outline" onClick={() => copy(active)}>
+                    <Copy /> Copiar link
+                  </Button>
+                  <Button variant="outline" asChild>
+                    <a href={`/assinar/${active.token}`} target="_blank" rel="noopener noreferrer">
+                      <Eye /> Assinar presencialmente
+                    </a>
+                  </Button>
+                </>
+              )}
               <Button variant="ghost" onClick={() => setCancelling(active)}>
                 <Ban /> Cancelar
               </Button>

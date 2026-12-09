@@ -35,6 +35,8 @@ export interface CreateSignatureDocument {
   name: string;
   file: Uint8Array;
   filename: string;
+  /** PDF (padrão) ou DOCX do modelo da locadora; a Autentique converte para PDF. */
+  contentType?: string;
   sandbox: boolean;
   sortable: boolean;
   reminder: "DAILY" | "WEEKLY" | null;

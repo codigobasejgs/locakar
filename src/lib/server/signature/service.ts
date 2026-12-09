@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contractPdf } from "@/lib/pdf";
+import { DOCX_MIME, fillTemplateDocx } from "@/lib/server/contract-template-file";
 import { brand, requireOrg, siteUrl } from "@/lib/server/org-context";
 import { notifyStaff, sendPushToClient, serviceDb } from "@/lib/server/push";
 import { decrypt, encrypt, hasSecretKey } from "@/lib/server/secret";
@@ -139,6 +140,25 @@ export async function signatureState(db: SupabaseClient, contractId: string) {
   return { process, signers: signers ?? [], events: events ?? [] };
 }
 
+/**
+ * Arquivo que vai para a Autentique.
+ * Contrato emitido de modelo anexado pela locadora: o DOCX original dela, preenchido (a Autentique converte em PDF).
+ * Sem modelo: o PDF gerado pelo sistema.
+ */
+export async function contractFile(db: SupabaseClient, contract: Contract): Promise<{ bytes: Uint8Array; ext: "pdf" | "docx"; contentType: string }> {
+  if (contract.templateId) {
+    if (!contract.resolvedSnapshot) throw new HttpError(409, "Contrato emitido sem os dados do modelo. Cancele e gere um novo contrato.");
+    const filled = await fillTemplateDocx(db, contract.templateId, contract.resolvedSnapshot);
+    // O texto assinado precisa ser exatamente o que foi emitido (hash do conteúdo gravado no contrato).
+    if (filled.text !== contract.content) throw new HttpError(409, "O modelo de contrato mudou depois da emissão. Cancele este contrato e gere um novo.");
+    return { bytes: filled.bytes, ext: "docx", contentType: DOCX_MIME };
+  }
+  // Locadora com modelo próprio: contrato antigo, gerado com o texto do sistema, não vai para assinatura.
+  const { count } = await db.from("contract_templates").select("id", { count: "exact", head: true });
+  if (count) throw new HttpError(409, "Este contrato foi gerado com o texto padrão do sistema, não com o modelo da locadora. Cancele-o e gere um novo contrato.");
+  return { bytes: await contractPdf(contract, { name: brand().name, legalName: brand().legalName }), ext: "pdf", contentType: "application/pdf" };
+}
+
 export async function sendContract(contractId: string, actorId: string, ip: string | null, providerOverride?: SignatureProvider) {
   const db = serviceDb();
   const cfg = await loadSignatureConfig(db);
@@ -150,9 +170,9 @@ export async function sendContract(contractId: string, actorId: string, ip: stri
 
   const org = requireOrg().org;
   const signers = buildSigners({ contract, client, companyEmail: cfg.company_signer_email || contract.companyEmail || org.email, companyName: brand().legalName, sortable: cfg.sortable });
-  const pdf = await contractPdf(contract, { name: brand().name, legalName: brand().legalName });
-  const originalHash = sha256(pdf);
-  const path = `${org.id}/contracts/${contract.id}/signature/autentique/${Date.now()}-original.pdf`;
+  const file = await contractFile(db, contract);
+  const originalHash = sha256(file.bytes);
+  const path = `${org.id}/contracts/${contract.id}/signature/autentique/${Date.now()}-original.${file.ext}`;
   const { data: process, error } = await db
     .from("contract_signature_processes")
     .insert({ contract_id: contract.id, environment: cfg.environment, original_pdf_path: path, original_sha256: originalHash, created_by: actorId })
@@ -162,14 +182,15 @@ export async function sendContract(contractId: string, actorId: string, ip: stri
   if (error) throw new HttpError(500, "Não foi possível reservar o envio.");
 
   try {
-    const { error: upErr } = await db.storage.from(BUCKET).upload(path, pdf, { contentType: "application/pdf", upsert: false });
-    if (upErr) throw new HttpError(500, "Não foi possível guardar o PDF enviado.");
+    const { error: upErr } = await db.storage.from(BUCKET).upload(path, file.bytes, { contentType: file.contentType, upsert: false });
+    if (upErr) throw new HttpError(500, "Não foi possível guardar o contrato enviado.");
     const provider = providerOverride ?? providerFor(cfg);
     const plate = contract.content.match(/Placa:\s*([A-Z0-9-]{7,8})/i)?.[1] ?? "";
     const doc = await provider.createDocument({
       name: cleanName(`Contrato de Locação - ${client.name} - ${plate} - ${contract.id.slice(0, 8).toUpperCase()}`),
-      file: pdf,
-      filename: `contrato-${contract.id.slice(0, 8)}.pdf`,
+      file: file.bytes,
+      filename: `contrato-${contract.id.slice(0, 8)}.${file.ext}`,
+      contentType: file.contentType,
       sandbox: cfg.environment === "sandbox",
       sortable: cfg.sortable,
       reminder: cfg.reminder,
@@ -177,7 +198,7 @@ export async function sendContract(contractId: string, actorId: string, ip: stri
     });
     await db.from("contract_signature_processes").update({ provider_document_id: doc.id, status: "awaiting_signature", sent_at: new Date().toISOString(), last_synced_at: new Date().toISOString(), last_error: null }).eq("id", process.id);
     await db.from("contract_signers").insert(signers.map((s, i) => ({ process_id: process.id, role: s.role, sign_order: s.order, action: s.action, provider_public_id: doc.signers[i]?.publicId ?? null, name: s.name, email: s.email ?? null, phone_last4: s.phone?.replace(/\D/g, "").slice(-4) ?? null })));
-    await audit({ actorType: "staff", actorId, action: "contract_signature_sent", entity: "contracts", entityId: contract.id, details: { provider: "autentique", environment: cfg.environment, processId: process.id, providerDocumentId: doc.id, originalSha256: originalHash }, ip });
+    await audit({ actorType: "staff", actorId, action: "contract_signature_sent", entity: "contracts", entityId: contract.id, details: { provider: "autentique", environment: cfg.environment, processId: process.id, providerDocumentId: doc.id, originalSha256: originalHash, source: file.ext === "docx" ? "template" : "system" }, ip });
     await sendPushToClient(client.id, { title: "Contrato disponível para assinatura", body: "Abra Minha locação para ler e assinar seu contrato.", url: "/locatario/locacao", severity: "info", tag: `signature-${process.id}` }, "locacao");
     return signatureState(db, contract.id);
   } catch (e) {

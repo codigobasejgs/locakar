@@ -16,7 +16,9 @@ Documentação oficial: https://docs.autentique.com.br/api (GraphQL, `POST https
 
 | Etapa | Onde |
 |---|---|
-| Enviar | `POST /api/contracts/[id]/signature {action:"send"}` (staff `operate`). PDF via `contractPdf`, SHA-256, Storage privado `contratos/{org}/contracts/{id}/signature/autentique/`. |
+| Gerar | "Gerar contrato" emite e, com Autentique ativa, já envia (`action:"send"`). Locadora com modelo anexado nunca cai no texto padrão: sem modelo aprovado para o tipo da locação, a emissão é bloqueada. |
+| Arquivo | Contrato com `template_id`: DOCX original da locadora preenchido (`fillTemplateDocx` com `resolved_snapshot`), conferido contra o texto emitido; a Autentique converte em PDF. Sem modelo: PDF via `contractPdf`. Modelo só em PDF não é preenchível: anexar em .docx. Migration `20261031000000_contract_docx_signature.sql` libera DOCX no bucket `contratos`. |
+| Enviar | `POST /api/contracts/[id]/signature {action:"send"}` (staff `operate`). SHA-256, Storage privado `contratos/{org}/contracts/{id}/signature/autentique/`. |
 | Idempotência | índice único parcial: 1 processo ativo por contrato. Double-click → 409. |
 | Webhook | HMAC SHA-256 do corpo bruto (`x-autentique-signature`), org resolvida pelo `provider_document_id`, `signature_events.provider_event_id` único, processamento em `after()`. |
 | Reconciliação | sempre `document(id)` na Autentique; status final nunca regride. |

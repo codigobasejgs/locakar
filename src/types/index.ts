@@ -292,6 +292,11 @@ export interface Contract {
   signedAt?: string;
   signedIp?: string;
   signedUserAgent?: string;
+  /** Modelo anexado pela locadora usado na emissão (DOCX preenchido e enviado à Autentique). */
+  templateId?: string;
+  templateVersion?: number;
+  /** Trecho do modelo → texto preenchido. Reaplicado no DOCX original no envio. */
+  resolvedSnapshot?: Record<string, string>;
 }
 
 export type EmailKind = "contract_signature" | "contract_signed" | "delivery" | "return" | "receipt" | "fine" | "reservation" | "maintenance" | "alert_client" | "alert_digest" | "alert_admin" | "charge";

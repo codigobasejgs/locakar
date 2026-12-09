@@ -124,6 +124,33 @@ inTestOrg(async () => {
   assert.equal(docxText(new Uint8Array(zip)), "Locatário: {{NOME}}\nPlaca & CPF");
   assert.throws(() => docxText(new Uint8Array([1, 2, 3])));
 
+  // 5. Preenchimento do DOCX original: trecho quebrado em runs, rótulo preservado, formatação mantida
+  const { fillDocx, readZip, writeZip, zipEntry } = await import("../src/lib/server/docx");
+  const { fillPlaceholder } = await import("../src/lib/server/contract-resolver");
+  assert.equal(fillPlaceholder("Nome: ________", "Fulano"), "Nome: Fulano");
+  assert.equal(fillPlaceholder("{{NOME}}", "Fulano"), "{{NOME}}".replace("{{NOME}}", "Fulano"));
+  assert.equal(fillPlaceholder("Fulano de Tal", "Beltrano"), "Beltrano");
+  const body =
+    '<w:document><w:body><w:p><w:pPr/><w:r><w:rPr><w:b/></w:rPr><w:t>LOCATÁRIO: {{NO</w:t></w:r><w:r><w:t>ME}}, CPF </w:t></w:r><w:r><w:t xml:space="preserve">{{CPF}}</w:t></w:r></w:p>' +
+    '<w:p/><w:p><w:r><w:t>Placa:\t________ &amp; fim</w:t></w:r></w:p></w:body></w:document>';
+  const docx = writeZip([zipEntry("[Content_Types].xml", Buffer.from("<Types/>")), zipEntry("word/document.xml", Buffer.from(body))]);
+  assert.equal(docxText(docx), "LOCATÁRIO: {{NOME}}, CPF {{CPF}}\nPlaca:\t________ & fim");
+  const filled = fillDocx(docx, { "{{NOME}}": "Ana & Cia <X>", "{{CPF}}": "529.982.247-25", "Placa: ________": "Placa: ABC1D23", "{{AUSENTE}}": "x" });
+  assert.deepEqual(filled.unmatched, ["{{AUSENTE}}"]);
+  assert.equal(docxText(filled.bytes), "LOCATÁRIO: Ana & Cia <X>, CPF 529.982.247-25\nPlaca: ABC1D23 & fim");
+  const xmlOut = readZip(filled.bytes).find((e) => e.name === "word/document.xml")!;
+  const { inflateRawSync } = await import("node:zlib");
+  const outXml = inflateRawSync(xmlOut.data).toString("utf8");
+  assert.ok(outXml.includes("<w:b/>") && outXml.includes("Ana &amp; Cia &lt;X&gt;"), "formatação e escape XML");
+  assert.equal(readZip(filled.bytes).length, 2, "demais partes do DOCX preservadas");
+  // Modelo real: exemplo de cliente antigo como trecho; "SP" não pode casar dentro de "DISPOSIÇÕES"; lacuna repetida só na 1ª
+  const real = writeZip([zipEntry("word/document.xml", Buffer.from(
+    "<w:document><w:body><w:p><w:r><w:t>KM ______ KM ______</w:t></w:r></w:p><w:p><w:r><w:t>INDAIATUBA/SP. DAS DISPOSIÇÕES GERAIS. Foro de INDAIATUBA/ SP</w:t></w:r></w:p></w:body></w:document>",
+  ))]);
+  const realOut = fillDocx(real, { "KM ______": "KM 12.000", "INDAIATUBA/ SP": "Campinas/SP", INDAIATUBA: "Campinas", SP: "SP2" });
+  assert.deepEqual(realOut.unmatched, []);
+  assert.equal(docxText(realOut.bytes), "KM 12.000 KM ______\nCampinas/SP2. DAS DISPOSIÇÕES GERAIS. Foro de Campinas/SP");
+
   console.log("✓ Motor de contratos: variáveis, formatadores, resolução determinística e substituição ok");
 }).catch((e) => {
   console.error(e);

@@ -7,12 +7,17 @@ import { emailLayout, sendEmail } from "@/lib/server/email";
 import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
 import { plainText } from "@/lib/push-events";
 import { sendCharge } from "@/lib/server/charge";
-import { loadSettings, sendPushToClient } from "@/lib/server/push";
+import { loadSettings, sendPushToClient, serviceDb } from "@/lib/server/push";
 import { sendWhatsApp } from "@/lib/server/whatsapp";
 import { formatCurrency, formatDate, formatNumber, todaySP } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Client, Contract, EmailKind, Fine, FleetVehicle, Inspection, Maintenance, Rental, Reservation } from "@/types";
 import { brand, scoped } from "@/lib/server/org-context";
+import { loadSignatureConfig, readyToSend, resendSignatures, sendContract, signatureState } from "@/lib/server/signature/service";
+import { SignatureError } from "@/lib/server/signature/types";
+import { clientIp } from "@/lib/server/tenant";
+
+const ACTIVE_SIGNATURE = ["sending", "awaiting_signature", "partially_signed"];
 
 /**
  * Notificações ao cliente pelo painel (somente equipe): e-mail (Resend) + WhatsApp (Evolution API).
@@ -124,6 +129,16 @@ export const POST = scoped(async function POST(request: Request) {
     if (body.kind === "contract_signature") {
       const contract = await one<Contract>("contracts", body.contractId);
       if (contract.status !== "pending") throw new HttpError(409, "Este contrato não está aguardando assinatura.");
+      // Autentique ativa: o pedido de assinatura sai pela Autentique (e-mail/WhatsApp dela), nunca pelo link próprio.
+      const signatureCfg = await loadSignatureConfig(serviceDb());
+      if (readyToSend(signatureCfg)) {
+        const { userId } = await requireStaff("operate");
+        const current = await signatureState(serviceDb(), contract.id);
+        const processId = current?.process.id as string | undefined;
+        if (processId && ACTIVE_SIGNATURE.includes(current!.process.status)) await resendSignatures(processId, userId);
+        else await sendContract(contract.id, userId, clientIp(request));
+        return Response.json({ ok: true, to: "Autentique (e-mail/WhatsApp do locatário)", autentique: true });
+      }
       const rental = await one<Rental>("rentals", contract.rentalId);
       const client = await one<Client>("clients", rental.clientId);
       const url = `${siteUrl()}/assinar/${contract.token}`;
@@ -348,6 +363,6 @@ export const POST = scoped(async function POST(request: Request) {
 
     throw new HttpError(400, "Tipo de notificação inválido.");
   } catch (e) {
-    return errorResponse(e);
+    return errorResponse(e instanceof SignatureError ? new HttpError(e.status, e.message) : e);
   }
 });

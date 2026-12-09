@@ -1,7 +1,6 @@
 import "server-only";
 import { CONTRACT_VARIABLES, type FieldMapping } from "@/lib/contract-variables";
 import { billingOf } from "@/lib/billing";
-import { formatDate } from "@/lib/utils";
 import type { Client, CompanyProfile, FleetVehicle, Rental } from "@/types";
 
 export interface ResolvedContractData {
@@ -73,11 +72,21 @@ export function resolveContractVariables(args: {
     "company.city": company.contractCity,
 
     // Contrato
-    "contract.date": formatDate(new Date().toISOString()),
+    // ISO (yyyy-mm-dd) no fuso de Brasília; o formatter do catálogo converte para dd/mm/aaaa.
+    "contract.date": new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }),
   };
 
   const snapshot: Record<string, string> = {};
   const missingRequired: string[] = [];
+  const target = new Map<string, string>();
+  const put = (m: FieldMapping, value: string) => {
+    // Mesmo trecho ("________") mapeado para dados diferentes: impossível saber qual lacuna é qual.
+    const prev = target.get(m.originalText);
+    if (prev !== undefined && prev !== m.variableKey + (m.manualFieldLabel ?? "")) missingRequired.push(`Trecho repetido no modelo ("${m.originalText.slice(0, 40)}"): inclua o rótulo no mapeamento`);
+    target.set(m.originalText, m.variableKey + (m.manualFieldLabel ?? ""));
+    // Opcional vazio: a lacuna fica como está no modelo, para preencher à mão.
+    snapshot[m.originalText] = value.trim() ? fillPlaceholder(m.originalText, value) : m.originalText;
+  };
 
   // Mapeia cada campo configurado no template
   for (const m of mappings) {
@@ -85,7 +94,7 @@ export function resolveContractVariables(args: {
       const cleanLabel = (m.manualFieldLabel || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
       const val = manualValues[`manual.${cleanLabel}`] ?? manualValues[m.id] ?? manualValues[`manual.${m.id}`];
       if (val !== undefined && val !== null && String(val).trim() !== "") {
-        snapshot[m.originalText] = String(val);
+        put(m, String(val));
       } else {
         missingRequired.push(`Campo adicional: ${m.manualFieldLabel || m.originalText}`);
       }
@@ -102,10 +111,19 @@ export function resolveContractVariables(args: {
     }
 
     const formatted = hasValue ? (def.formatter ? def.formatter(raw) : String(raw)) : "";
-    snapshot[m.originalText] = formatted;
+    put(m, formatted);
   }
 
   return { snapshot, missingRequired };
+}
+
+/**
+ * Troca só a lacuna do trecho e preserva o rótulo: "Nome: ________" vira "Nome: Fulano".
+ * Sem lacuna reconhecível ("{{X}}", "____", "[informar]", "......", "$X$"), o trecho inteiro vira o valor.
+ */
+export function fillPlaceholder(original: string, value: string) {
+  const m = original.match(/\{\{[^}]*\}\}|_{3,}|\[[^\]]*\]|\.{4,}|\$[A-Za-z_][A-Za-z0-9_]*\$/);
+  return m?.index === undefined ? value : original.slice(0, m.index) + value + original.slice(m.index + m[0].length);
 }
 
 /**

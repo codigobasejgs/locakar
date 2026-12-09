@@ -42,12 +42,12 @@ export class AutentiqueProvider implements SignatureProvider {
   }
 
   async createDocument(input: CreateSignatureDocument) {
-    if (input.file.byteLength > MAX_PDF_BYTES) throw new SignatureError("AUTENTIQUE_FILE_TOO_LARGE", "O PDF ultrapassa o limite de 20 MB da Autentique.");
+    if (input.file.byteLength > MAX_PDF_BYTES) throw new SignatureError("AUTENTIQUE_FILE_TOO_LARGE", "O contrato ultrapassa o limite de 20 MB da Autentique.");
     const form = new FormData();
     form.append("operations", JSON.stringify({ query: CREATE_DOCUMENT, variables: { document: documentInput(input), signers: input.signers.map(signerInput), file: null } }));
     form.append("map", JSON.stringify({ file: ["variables.file"] }));
     const bytes = input.file.buffer.slice(input.file.byteOffset, input.file.byteOffset + input.file.byteLength) as ArrayBuffer;
-    form.append("file", new Blob([bytes], { type: "application/pdf" }), input.filename);
+    form.append("file", new Blob([bytes], { type: input.contentType ?? "application/pdf" }), input.filename);
     const res = await this.send(ENDPOINT, {
       method: "POST",
       headers: { Authorization: `Bearer ${this.token}`, Accept: "application/json" },

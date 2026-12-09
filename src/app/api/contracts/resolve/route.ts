@@ -5,6 +5,7 @@ import { buildContractText } from "@/lib/contract";
 import { fromRow } from "@/repositories/mapping";
 import type { Client, CompanyProfile, FleetVehicle, Rental } from "@/types";
 import { scoped } from "@/lib/server/org-context";
+import { fillTemplateDocx } from "@/lib/server/contract-template-file";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -55,8 +56,11 @@ export const POST = scoped(async function POST(request: Request) {
 
     const { data: template } = await templateQuery.maybeSingle();
 
-    // 3. Se não houver template configurado, cai para o modelo padrão estático LOCAKAR
+    // 3. Locadora que anexou modelo próprio nunca recebe o texto padrão do sistema por engano.
     if (!template || !template.mapping || !template.mapping.length) {
+      const { count } = await db.from("contract_templates").select("id", { count: "exact", head: true });
+      if (count) throw new HttpError(422, `Nenhum modelo de contrato aprovado para locação "${rental.contractType}". Em Configurações → Modelos de contrato, analise e aprove o modelo anexado (tipo "${rental.contractType}" ou "Todos").`);
+      // Sem nenhum modelo anexado: modelo padrão LOCAKAR.
       const defaultText = buildContractText({
         rental,
         client,
@@ -82,21 +86,24 @@ export const POST = scoped(async function POST(request: Request) {
       mappings: template.mapping,
     });
 
-    // Se o template tem texto bruto extraído, renderiza as substituições; senão usa padrão preenchido
-    const rendered = template.raw_extracted_text
-      ? renderContractContent(template.raw_extracted_text, snapshot)
-      : buildContractText({ rental, client, vehicle, company, issuedAt: new Date() });
+    const base = { hasTemplate: true, templateId: template.id, templateName: template.name, templateVersion: template.current_version, snapshot, manualFields: template.manual_fields ?? [] };
+    if (missingRequired.length) return Response.json({ ...base, content: "", missingRequired });
 
-    return Response.json({
-      hasTemplate: true,
-      templateId: template.id,
-      templateName: template.name,
-      templateVersion: template.current_version,
-      content: rendered,
-      snapshot,
-      missingRequired,
-      manualFields: template.manual_fields ?? [],
-    });
+    // Modelo da locadora em Word: o próprio arquivo é preenchido. O texto salvo no contrato é o do DOCX preenchido.
+    if (template.file_type === "docx") {
+      const filled = await fillTemplateDocx(db, template.id, snapshot);
+      if (filled.unmatched.length) {
+        const list = filled.unmatched.slice(0, 3).map((s) => `"${s.slice(0, 40)}"`).join(", ");
+        throw new HttpError(422, `Não encontrei no modelo os trechos ${list}. Revise o mapeamento em Configurações → Modelos de contrato.`);
+      }
+      return Response.json({ ...base, content: filled.text, missingRequired });
+    }
+
+    // Modelo em PDF: só com texto extraído. Sem ele, o sistema não emite um contrato diferente do anexado.
+    if (!template.raw_extracted_text) {
+      throw new HttpError(422, `O modelo "${template.name}" está em PDF e não pode ser preenchido automaticamente. Anexe o mesmo contrato em Word (.docx).`);
+    }
+    return Response.json({ ...base, content: renderContractContent(template.raw_extracted_text, snapshot), missingRequired });
   } catch (e) {
     return errorResponse(e);
   }

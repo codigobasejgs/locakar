@@ -1,0 +1,13 @@
+# Não enviar credenciais, arquivos brutos de clientes ou saídas de build locais.
+.env*
+**/.env*
+*.pem
+/*.xlsx
+/*.mp4
+/*.ogg
+/*.jpg
+node_modules/
+.next/
+.next-help/
+coverage/
+*.tsbuildinfo
