@@ -44,7 +44,7 @@ export class AutentiqueProvider implements SignatureProvider {
   async createDocument(input: CreateSignatureDocument) {
     if (input.file.byteLength > MAX_PDF_BYTES) throw new SignatureError("AUTENTIQUE_FILE_TOO_LARGE", "O contrato ultrapassa o limite de 20 MB da Autentique.");
     const form = new FormData();
-    form.append("operations", JSON.stringify({ query: CREATE_DOCUMENT, variables: { document: documentInput(input), signers: input.signers.map(signerInput), file: null } }));
+    form.append("operations", JSON.stringify({ query: CREATE_DOCUMENT, variables: { sandbox: input.sandbox, document: documentInput(input), signers: input.signers.map(signerInput), file: null } }));
     form.append("map", JSON.stringify({ file: ["variables.file"] }));
     const bytes = input.file.buffer.slice(input.file.byteOffset, input.file.byteOffset + input.file.byteLength) as ArrayBuffer;
     form.append("file", new Blob([bytes], { type: input.contentType ?? "application/pdf" }), input.filename);
@@ -98,8 +98,9 @@ export class AutentiqueProvider implements SignatureProvider {
   }
 }
 
-const CREATE_DOCUMENT = `mutation ($document: DocumentInput!, $signers: [SignerInput!]!, $file: Upload!) {
-  createDocument(document: $document, signers: $signers, file: $file) { ${DOCUMENT_FIELDS} }
+// `sandbox` é argumento da mutation, não campo de DocumentInput (a API rejeita o pedido inteiro se vier no document).
+const CREATE_DOCUMENT = `mutation ($sandbox: Boolean, $document: DocumentInput!, $signers: [SignerInput!]!, $file: Upload!) {
+  createDocument(sandbox: $sandbox, document: $document, signers: $signers, file: $file) { ${DOCUMENT_FIELDS} }
 }`;
 
 type RawDocument = {
@@ -126,7 +127,6 @@ function mapDocument(d: RawDocument): ProviderDocument {
 function documentInput(input: CreateSignatureDocument) {
   return {
     name: input.name,
-    sandbox: input.sandbox,
     sortable: input.sortable,
     refusable: true,
     stop_on_rejected: true,
@@ -149,7 +149,12 @@ async function parseResult<T>(res: Response, json: GraphResult<T> | Record<strin
   if (res.status === 429 || /too many/i.test(msg)) throw new SignatureError("AUTENTIQUE_RATE_LIMIT", "Limite de consultas da Autentique atingido. Tente novamente em alguns instantes.", 429, true);
   if (/document_not_found|not found/i.test(msg)) throw new SignatureError("AUTENTIQUE_DOCUMENT_NOT_FOUND", "Documento não encontrado na Autentique.", 404);
   if (/must_be_a_valid_email|format_is_invalid|validation/i.test(msg)) throw new SignatureError("AUTENTIQUE_INVALID_SIGNER", "Confira nome, e-mail, telefone e CPF dos signatários.");
-  if (!res.ok || body.errors?.length || !body.data) throw new SignatureError(fallback, "Não foi possível concluir a operação na Autentique.", res.status >= 500 ? 502 : 422, res.status >= 500);
+  if (/must_be_a_valid_file|must_be_a_file|file_sizes_exceeded/i.test(msg)) throw new SignatureError(fallback, "A Autentique não aceitou o arquivo do contrato (formato ou tamanho).");
+  if (!res.ok || body.errors?.length || !body.data) {
+    // Motivo técnico vai para o log do servidor (sem dados do contrato); o operador vê a mensagem genérica.
+    if (msg) console.error("[autentique] erro:", msg.slice(0, 300));
+    throw new SignatureError(fallback, "Não foi possível concluir a operação na Autentique.", res.status >= 500 ? 502 : 422, res.status >= 500);
+  }
   return body.data;
 }
 

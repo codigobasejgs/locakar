@@ -96,7 +96,9 @@ inTestOrg(async () => {
   assert.deepEqual(created.signers.map((s) => s.publicId), ["a", "b"]);
   const form = calls[before].init.body as FormData;
   const ops = JSON.parse(String(form.get("operations")));
-  assert.equal(ops.variables.document.sandbox, true, "Sandbox explícito");
+  assert.equal(ops.variables.sandbox, true, "Sandbox explícito");
+  assert.equal("sandbox" in ops.variables.document, false, "sandbox não é campo de DocumentInput (a API rejeita)");
+  assert.match(ops.query, /createDocument\(sandbox: \$sandbox,/, "sandbox como argumento da mutation");
   assert.equal(ops.variables.document.locale.timezone, "America/Sao_Paulo");
   assert.equal(form.get("map"), JSON.stringify({ file: ["variables.file"] }));
   assert.ok(form.get("file") instanceof Blob);
