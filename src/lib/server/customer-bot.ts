@@ -24,6 +24,7 @@ import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
 import { toCard, type CopilotConfig } from "./copilot";
 import { isWhaileysEnabled, whaileysSend, whaileysStatus, type OutgoingCard } from "./whaileys";
+import { pageOfButtons, type CardOption } from "@/lib/whatsapp/evolution-cards";
 import { recordMessage } from "./whatsapp-inbox";
 
 /** Link do App Oficial da locadora (mesmo padrão da página pública /l/<slug>). */
@@ -321,10 +322,18 @@ export async function runCustomerBot(
 
   if (opts.evolutionHandoff) {
     for (const reply of replies) {
-      if (reply.list && reply.list.rows.length < 10) reply.list.rows.push({ id: "human", title: "Falar com atendente" });
+      const rows = reply.list?.rows ?? [];
+      const isMain = rows.some((o) => o.id.startsWith("c:") || o.id.startsWith("v:"));
+      if (reply.list && isMain && rows.length < 10 && !rows.some((o) => o.id === "human")) {
+        reply.list.rows.push({ id: "human", title: "🙋 Atendente" });
+      }
     }
     const last = replies.at(-1);
-    next.data.opts = (last?.list?.rows ?? last?.buttons ?? []).map((o) => o.id);
+    const allOpts: CardOption[] = (last?.list?.rows ?? last?.buttons ?? []).map((o) => ({ id: o.id, title: o.title, description: o.description }));
+    const visible = pageOfButtons(allOpts, 0);
+    next.data.opts = visible.map((o) => o.id);
+    if (allOpts.length > 3) next.data.evoPages = allOpts;
+    else delete next.data.evoPages;
   }
   if (!opts.dryRun) {
     // verified_until/pin ficam só com a função do banco; aqui grava passo e cliente.

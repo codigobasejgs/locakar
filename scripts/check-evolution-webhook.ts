@@ -92,14 +92,23 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://frota.test";
   await hook(msg("MSGA3", "oi"));
   await flush();
   assert.equal(sent.length, 0, "conversa em modo humano: robô não responde");
-  // Equipe põe a conversa em "botões": agora o teste vale.
+  // Equipe põe a conversa em "botões": sempre sendButtons (nunca sendList), sem lista numerada no corpo.
   T.whatsapp_conversations[0].mode = "buttons";
   await hook(msg("MSGA4", "oi"));
   await flush();
-  assert.ok(sent.some((s) => s.path === "/message/sendList" || s.path === "/message/sendButtons"), "número de teste recebe botão/lista nativo");
-  assert.ok(!sent.some((s) => s.path === "/message/sendText"), "sem texto duplicado quando o nativo funciona");
-  const list = sent.find((s) => s.path === "/message/sendList");
-  if (list) assert.ok(JSON.stringify(list.body).includes("\"rowId\":\"human\""), "lista inclui 'Falar com atendente'");
+  assert.ok(sent.some((s) => s.path === "/message/sendButtons"), "número de teste recebe sendButtons");
+  assert.ok(!sent.some((s) => s.path === "/message/sendList"), "nunca envia lista (sendList)");
+  assert.ok(!sent.some((s) => s.path === "/message/sendText"), "sem texto duplicado quando o botão funciona");
+  const firstBtn = sent.find((s) => s.path === "/message/sendButtons")!;
+  assert.equal(/\n1\. /.test(String(firstBtn.body.description)), false, "corpo do botão limpo, sem lista 1..N");
+  assert.ok(JSON.stringify(firstBtn.body.buttons).includes("\"id\":\"evo_more:2\""), "pagina em 3 botões com 'Mais opções'");
+  // Clique em "Mais opções" (evo_more:2): abre a 2ª página de botões com "Atendente".
+  sent.length = 0;
+  await hook({ key: { id: "MSGA4M", remoteJid: "5511999990000@s.whatsapp.net", fromMe: false }, message: { interactiveResponseMessage: { nativeFlowResponseMessage: { paramsJson: JSON.stringify({ id: "evo_more:2" }) } } } });
+  await flush();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].path, "/message/sendButtons");
+  assert.ok(JSON.stringify(sent[0].body.buttons).includes("\"id\":\"human\""), "página seguinte traz botão Atendente");
   // Mesma mensagem de novo: nada.
   sent.length = 0;
   await hook(msg("MSGA4", "oi"));

@@ -60,32 +60,32 @@ export function EvolutionTestSettings() {
         <Badge tone={state.enabled ? "success" : "neutral"}>{state.enabled ? "Ligado" : "Desligado"}</Badge>
       </div>
       <p className="text-xs text-muted">
-        Só os números abaixo recebem o menu com botões tocáveis. Se o botão falhar, o mesmo menu vai em texto numerado. Todas as outras conversas continuam como hoje.
+        Envia <strong>botões clicáveis</strong> (até 3 por mensagem, com “Mais opções”) nas conversas colocadas em <strong>Botões (menu)</strong> na tela Conversas. Opcionalmente, adicione números abaixo para restringir o teste só a eles.
       </p>
       {!state.migrationReady && <p className="text-xs text-amber-300">Falta aplicar a migration do teste no banco.</p>}
       <ul className="flex flex-wrap gap-2">
         {phones.map((p) => (
           <li key={p} className="flex items-center gap-1 rounded-lg border border-line px-2 py-1 font-mono text-xs">
             {maskPhone(p.replace(/^55/, ""))}
-            <button type="button" className="text-muted hover:text-white" aria-label={`Remover ${p}`} disabled={busy} onClick={() => save(state.enabled && phones.length > 1, phones.filter((x) => x !== p))}>
+            <button type="button" className="text-muted hover:text-white" aria-label={`Remover ${p}`} disabled={busy} onClick={() => save(state.enabled, phones.filter((x) => x !== p))}>
               ×
             </button>
           </li>
         ))}
-        {!phones.length && <li className="text-xs text-muted">Nenhum número de teste.</li>}
+        {!phones.length && <li className="text-xs text-muted">Sem filtro de número: vale para as conversas em modo Botões.</li>}
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         <Input aria-label="Celular de teste" placeholder="(11) 99999-9999" inputMode="tel" value={phone} onChange={(e) => setPhone(maskPhone(e.target.value))} className="h-9 max-w-48" />
         <Button size="sm" variant="outline" disabled={busy || phones.length >= 10} onClick={add}>
-          Adicionar número
+          Restringir a número
         </Button>
         {state.enabled ? (
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => save(false, phones)}>
-            {busy ? <Loader2 className="animate-spin" /> : null} Desligar teste
+            {busy ? <Loader2 className="animate-spin" /> : null} Desligar botões
           </Button>
         ) : (
-          <Button size="sm" disabled={busy || !phones.length} onClick={() => save(true, phones)}>
-            {busy ? <Loader2 className="animate-spin" /> : null} Ligar teste
+          <Button size="sm" disabled={busy} onClick={() => save(true, phones)}>
+            {busy ? <Loader2 className="animate-spin" /> : null} Ligar botões
           </Button>
         )}
       </div>

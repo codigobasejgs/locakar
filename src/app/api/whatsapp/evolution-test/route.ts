@@ -28,7 +28,6 @@ export const POST = scoped(async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as { enabled?: unknown; phones?: unknown };
     const phones = normalizeTestPhones(body.phones);
     const enabled = body.enabled === true;
-    if (enabled && !phones.length) throw new HttpError(400, "Informe ao menos um telefone de teste com DDD.");
     const cfg = await loadCopilotConfig();
     const { error } = await serviceDb()
       .from("copilot_config")

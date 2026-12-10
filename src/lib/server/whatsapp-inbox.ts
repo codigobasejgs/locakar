@@ -6,7 +6,7 @@ import { serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
 import { evo, isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
 import { isWhaileysEnabled, whaileysSend, whaileysStatus } from "@/lib/server/whaileys";
-import { evolutionInteractive, numberedText, type CardLike } from "@/lib/whatsapp/evolution-cards";
+import { evolutionInteractive, numberedText, stripNumberedTail, type CardLike } from "@/lib/whatsapp/evolution-cards";
 
 /**
  * Conversas do WhatsApp no painel. Tudo pelo serviceDb() (já filtrado pela locadora do contexto).
@@ -16,7 +16,6 @@ import { evolutionInteractive, numberedText, type CardLike } from "@/lib/whatsap
 
 type Row = Record<string, unknown>;
 const str = (v: unknown) => (typeof v === "string" ? v : "");
-const delivered = (status: unknown) => ["DELIVERY_ACK", "READ", "PLAYED", 3, 4, 5].some((ack) => ack === status);
 
 const toChat = (r: Row): Chat => ({
   id: r.jid as string,
@@ -147,30 +146,19 @@ export async function updateConversation(provider: Provider, jid: string, patch:
 }
 
 /**
- * Card do autoatendimento pela Evolution. `interactive`: tenta botão/lista nativo; se a Evolution recusar
- * (bug conhecido da 2.3.7) ou não confirmar o envio, manda o mesmo menu em texto numerado. Nunca as duas coisas.
- * Retorna o canal usado, para diagnóstico do teste.
+ * Card do autoatendimento pela Evolution. `interactive`: envia botões clicáveis (sendButtons, até 3 por tela,
+ * com paginação "➕ Mais opções" quando houver mais itens). Se a API recusar, envia o menu em texto numerado.
  */
-export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean): Promise<"native" | "text"> {
+export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean, offset = 0): Promise<"native" | "text"> {
   if (interactive && isWhatsAppEnabled()) {
     const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
-    const req = evolutionInteractive(card, number);
+    const req = evolutionInteractive(card, number, offset);
     if (req) {
       const r = await evo(`/message/${req.path}/${evoInstance()}`, { method: "POST", body: JSON.stringify(req.body) }, 30_000).catch(() => null);
       const id = str(r?.json?.key?.id);
       if (r?.ok && id) {
-        await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: numberedText(card) } });
-        // A versão 2.3.7 também pode aceitar o card sem entregá-lo. Só dispense a reserva após o recibo.
-        if (!delivered(r.json?.status)) {
-          await new Promise((resolve) => setTimeout(resolve, 2500));
-          const check = await evo(`/chat/findMessages/${evoInstance()}`, { method: "POST", body: JSON.stringify({ where: { key: { id, remoteJid: jid } }, page: 1, offset: 1 }) }, 4000).catch(() => null);
-          const records = check?.json?.messages?.records ?? check?.json;
-          const ack = Array.isArray(records) && records.find((m) => m?.key?.id === id && m.key.remoteJid === jid);
-          if (!ack || !delivered(ack.status)) {
-            await sendText("evolution", jid, numberedText(card));
-            return "text";
-          }
-        }
+        const summary = `${stripNumberedTail(card.text)}\n\n${req.pageButtons.map((b) => `[${b.title}]`).join(" ")}`.trim();
+        await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
         return "native";
       }
       console.error(`[evolution-buttons] ${req.path} recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);

@@ -9,7 +9,7 @@ import { serviceDb } from "@/lib/server/push";
 import { isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
 import { replyWithAi } from "@/lib/server/whatsapp-ai";
 import { recordMessage, sendEvolutionCard, sendText, verifyEvolutionHook } from "@/lib/server/whatsapp-inbox";
-import { isHumanRequest, isTestPhone, type CardLike } from "@/lib/whatsapp/evolution-cards";
+import { isEvolutionButtonsActive, isHumanRequest, pageOfButtons, parseMoreOffset, type CardLike, type CardOption } from "@/lib/whatsapp/evolution-cards";
 import { notifyStaff } from "@/lib/server/push";
 import { updateConversation } from "@/lib/server/whatsapp-inbox";
 
@@ -61,13 +61,29 @@ export const POST = scoped(async function POST(request: Request) {
       const jid = m.key.remoteJid;
       const send = async (text: string) => { await sendText("evolution", jid, text); };
       const { data: s } = await serviceDb().from("customer_bot_sessions").select("data").eq("phone", route.phone).maybeSingle();
-      const numbered = Array.isArray((s?.data as { opts?: unknown })?.opts) ? (s!.data as { opts: string[] }).opts : [];
+      const sessionData = (s?.data as { opts?: unknown; evoPages?: unknown } | null) ?? null;
+      const numbered = Array.isArray(sessionData?.opts) ? (sessionData.opts as string[]) : [];
       const ev = parseMessage(m.message, numbered);
       if (ev.kind === "ignored") continue;
-      const native = cfg.evolution_interactive === true && isTestPhone(route.phone, cfg.evolution_test_phones ?? []);
+      const native = isEvolutionButtonsActive(cfg.evolution_interactive, cfg.evolution_test_phones, saved.phone ?? route.phone);
       if (native && isHumanRequest(ev)) {
         jobs.push(() => handOffToHuman(jid, route.phone, m.pushName ?? null, (card) => send(card.text)));
         continue;
+      }
+      const moreOffset = native ? parseMoreOffset(ev) : null;
+      if (moreOffset !== null) {
+        const pages = Array.isArray(sessionData?.evoPages) ? (sessionData.evoPages as CardOption[]) : [];
+        if (pages.length > 3) {
+          jobs.push(async () => {
+            const visible = pageOfButtons(pages, moreOffset);
+            await serviceDb()
+              .from("customer_bot_sessions")
+              .update({ data: { ...(s?.data as Record<string, unknown>), opts: visible.map((o) => o.id) }, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() })
+              .eq("phone", route.phone);
+            await sendEvolutionCard(jid, { text: "Escolha uma opção:", buttons: pages }, true, moreOffset);
+          });
+          continue;
+        }
       }
       if (saved.mode === "ai" && aiPlan && ev.kind === "text" && !isMenuCommand(ev.text)) {
         jobs.push(() => replyWithAi("evolution", jid, route.phone, cfg.customer_rate_per_hour ?? 30, send));
