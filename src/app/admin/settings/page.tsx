@@ -41,6 +41,7 @@ import { PixSettingsFields } from "@/components/admin/pix-settings";
 import { PushSettings } from "@/components/admin/push-settings";
 import { SelsynSettings } from "@/components/admin/selsyn-settings";
 import { WhatsAppConnection } from "@/components/admin/whatsapp-connection";
+import { EvolutionTestSettings } from "@/components/admin/evolution-test-settings";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -347,6 +348,7 @@ export default function SettingsPage() {
             </Section>
             <Section tour="settings-whatsapp" icon={MessageCircle} title="WhatsApp das notificações" description="Número que envia contratos, termos, comprovantes, multas e alertas automáticos aos clientes.">
               <WhatsAppConnection />
+              <PlanGate feature="whatsapp_buttons"><EvolutionTestSettings /></PlanGate>
             </Section>
             <Section tour="settings-copilot" icon={Bot} title="Copiloto Frota Easy (WhatsApp com botões)" description="Administre a locadora pelo WhatsApp: cobranças, baixas, despesas, manutenções e relatórios por botões e listas. IA só quando você escolher.">
               <PlanGate feature="whatsapp_buttons"><CopilotSettings /></PlanGate>

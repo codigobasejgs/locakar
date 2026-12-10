@@ -288,7 +288,7 @@ export async function runCustomerBot(
   ev: CopilotEvent,
   phone: string,
   cfg: CopilotConfig & { customer_rate_per_hour?: number },
-  opts: { media?: { mimetype: string; data: string }; dryRun?: boolean; session?: CustomerSession; transport: (card: OutgoingCard) => Promise<void> },
+  opts: { media?: { mimetype: string; data: string }; dryRun?: boolean; session?: CustomerSession; evolutionHandoff?: boolean; transport: (card: OutgoingCard) => Promise<void> },
 ) {
   const db = serviceDb();
   const orgId = requireOrg().org.id;
@@ -319,6 +319,13 @@ export async function runCustomerBot(
   const flowCfg: CustomerConfig = { orgName: brand().name, appUrl: appUrlFor(), today: todaySP(), methods: await methods(), periodicCheckin: await hasPlanFeature(requireOrg().org.id, "periodic_checkin") };
   const { replies, session: next } = await handleCustomer(ev, session, flowCfg, ports(phone, Boolean(opts.dryRun)), opts.media);
 
+  if (opts.evolutionHandoff) {
+    for (const reply of replies) {
+      if (reply.list && reply.list.rows.length < 10) reply.list.rows.push({ id: "human", title: "Falar com atendente" });
+    }
+    const last = replies.at(-1);
+    next.data.opts = (last?.list?.rows ?? last?.buttons ?? []).map((o) => o.id);
+  }
   if (!opts.dryRun) {
     // verified_until/pin ficam só com a função do banco; aqui grava passo e cliente.
     await db.from("customer_bot_sessions").upsert({ phone, client_id: next.clientId, step: next.step, data: next.data, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }, { onConflict: "organization_id,phone" });

@@ -8,7 +8,17 @@ import { hasPlanFeature } from "@/lib/server/plan";
 import { serviceDb } from "@/lib/server/push";
 import { isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
 import { replyWithAi } from "@/lib/server/whatsapp-ai";
-import { recordMessage, sendText, verifyEvolutionHook } from "@/lib/server/whatsapp-inbox";
+import { recordMessage, sendEvolutionCard, sendText, verifyEvolutionHook } from "@/lib/server/whatsapp-inbox";
+import { isHumanRequest, isTestPhone, type CardLike } from "@/lib/whatsapp/evolution-cards";
+import { notifyStaff } from "@/lib/server/push";
+import { updateConversation } from "@/lib/server/whatsapp-inbox";
+
+/** Passa a conversa para a equipe: modo Humano (robô pausado), aviso no sino e confirmação ao cliente. */
+async function handOffToHuman(jid: string, phone: string, name: string | null, transport: (card: CardLike) => Promise<void>) {
+  await updateConversation("evolution", jid, { mode: "human" });
+  await notifyStaff([{ type: "whatsapp.human", category: "reservations", severity: "warning", title: "Cliente pediu atendimento humano", body: `${name ?? "Cliente"} · ${phone}`, url: `/admin/conversas?c=${encodeURIComponent(jid)}`, dedupeKey: `human:${phone}:${new Date().toISOString().slice(0, 13)}` }], { companyAlert: false });
+  await transport({ text: "🙋 Certo! Um atendente vai continuar esta conversa em instantes. Pode escrever sua dúvida aqui." });
+}
 
 /**
  * Webhook da Evolution API (evento MESSAGES_UPSERT), ligado pela caixa de Conversas.
@@ -24,7 +34,7 @@ export const POST = scoped(async function POST(request: Request) {
   if (!isWhatsAppEnabled()) return Response.json({ error: "disabled" }, { status: 503 });
   const url = new URL(request.url);
   const orgId = url.searchParams.get("org") ?? "";
-  if (!verifyEvolutionHook(orgId, url.searchParams.get("token"))) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!verifyEvolutionHook(orgId, request.headers.get("x-evo-secret") ?? url.searchParams.get("token"))) return Response.json({ error: "unauthorized" }, { status: 401 });
   const raw = await request.text();
   if (raw.length > 2_000_000) return Response.json({ error: "payload muito grande" }, { status: 413 });
   let body: { event?: string; instance?: string; data?: EvoMessage | EvoMessage[] };
@@ -54,11 +64,19 @@ export const POST = scoped(async function POST(request: Request) {
       const numbered = Array.isArray((s?.data as { opts?: unknown })?.opts) ? (s!.data as { opts: string[] }).opts : [];
       const ev = parseMessage(m.message, numbered);
       if (ev.kind === "ignored") continue;
+      const native = cfg.evolution_interactive === true && isTestPhone(route.phone, cfg.evolution_test_phones ?? []);
+      if (native && isHumanRequest(ev)) {
+        jobs.push(() => handOffToHuman(jid, route.phone, m.pushName ?? null, (card) => send(card.text)));
+        continue;
+      }
       if (saved.mode === "ai" && aiPlan && ev.kind === "text" && !isMenuCommand(ev.text)) {
         jobs.push(() => replyWithAi("evolution", jid, route.phone, cfg.customer_rate_per_hour ?? 30, send));
       } else if (saved.mode === "buttons" || saved.mode === "ai") {
-        // Evolution não exibe botões nativos: o menu vai em texto numerado (o cliente responde "1", "2"...).
-        jobs.push(async () => { await runCustomerBot(ev, route.phone, cfg, { transport: (card) => send(card.text + numberedOptions(card)) }); });
+        // Botão/lista nativo só nas conversas de teste com a chave ligada; demais seguem com o menu numerado
+        // (o cliente responde "1", "2"...). O toque no botão nativo chega como ação e entra no mesmo fluxo.
+        jobs.push(async () => {
+          await runCustomerBot(ev, route.phone, cfg, { evolutionHandoff: native, transport: (card) => sendEvolutionCard(jid, card, native).then(() => undefined) });
+        });
       }
     }
     if (jobs.length) after(() => runWithOrg({ org }, async () => {
@@ -67,10 +85,3 @@ export const POST = scoped(async function POST(request: Request) {
     return Response.json({ received: list.length });
   });
 });
-
-/** Card do autoatendimento → opções numeradas no texto (o `toCard` já numera; aqui só completa quando faltar). */
-function numberedOptions(card: { text: string; buttons?: { title: string }[]; sections?: { rows: { title: string }[] }[] }) {
-  const opts = card.sections?.flatMap((s) => s.rows) ?? card.buttons ?? [];
-  if (!opts.length || /\n1\. /.test(card.text)) return "";
-  return `\n\n${opts.map((o, i) => `${i + 1}. ${o.title}`).join("\n")}\n_Responda com o número._`;
-}

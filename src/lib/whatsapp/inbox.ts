@@ -53,7 +53,9 @@ export function textOf(raw: unknown): string {
     (m.stickerMessage ? "Figurinha" : "") ||
     (m.locationMessage ? "📍 Localização" : "") ||
     (m.contactMessage ? `👤 ${s(m.contactMessage.displayName) || "Contato"}` : "") ||
-    s(m.buttonsMessage?.contentText) || s(m.listMessage?.description) || s(m.interactiveMessage?.body?.text);
+    s(m.buttonsMessage?.contentText) || s(m.listMessage?.description) || s(m.interactiveMessage?.body?.text) ||
+    // Toque em botão/lista sem o texto da opção (só o id): ainda é uma resposta e precisa chegar ao robô.
+    (m.listResponseMessage || m.buttonsResponseMessage || m.templateButtonReplyMessage || m.interactiveResponseMessage ? "Opção escolhida" : "");
   return out.slice(0, 4096);
 }
 

@@ -22,6 +22,8 @@ export interface CopilotConfig {
   connected_jid: string | null; connected_lid: string | null;
   /** Autoatendimento do locatário (migration 20261024). Ausente = desligado. */
   customer_bot_enabled?: boolean; charge_buttons_enabled?: boolean; customer_rate_per_hour?: number;
+  /** Evolution: botões/listas nativos só nas conversas de teste (migration 20261211). Ausente = menu numerado. */
+  evolution_interactive?: boolean; evolution_test_phones?: string[];
 }
 
 export async function loadCopilotConfig(): Promise<CopilotConfig> {
