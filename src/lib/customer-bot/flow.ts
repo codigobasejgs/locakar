@@ -213,38 +213,32 @@ export async function handleCustomer(
 
   const clientMenu = () =>
     say({
-      text: `Olá, ${firstName(client?.name ?? candidates[0]?.name)}! 👋\nCentral completa da *${cfg.orgName}* no WhatsApp. Todos os botões estão abaixo:`,
+      text: `Olá, ${firstName(client?.name ?? candidates[0]?.name)}! 👋\nCentral completa da *${cfg.orgName}* no WhatsApp. Toque abaixo para abrir todas as opções:`,
+      buttonText: "Abrir opções",
       sections: [
         {
-          title: "1/4 • Principal e Atendente",
+          title: "Pagamentos e Locação",
           rows: [
-            { id: "c:pay", title: "💰 Pagar / 2ª via", description: "Pix, boleto ou cartão" },
-            { id: "c:rental", title: "🚗 Minha locação", description: "Resumo, parcelas e status" },
-            HUMAN_BTN,
+            { id: "c:pay", title: "💰 Pagar / 2ª via", description: "Pix, boleto, cartão ou comprovante" },
+            { id: "c:history", title: "🧾 Recibos e histórico", description: "Parcelas pagas e comprovantes" },
+            { id: "c:rental", title: "🚗 Minha locação", description: "Resumo, parcelas e meu cadastro" },
+            { id: "c:contract", title: "✍️ Contrato", description: "Assinar ou baixar contrato PDF" },
           ],
         },
         {
-          title: "2/4 • Recibos, Multas e Contrato",
+          title: "Veículo e Suporte",
           rows: [
-            { id: "c:history", title: "🧾 Recibos e histórico", description: "Pagas e comprovantes" },
             { id: "c:fines", title: "⚠️ Minhas multas", description: "Autos, prazos e valores" },
-            { id: "c:contract", title: "✍️ Contrato", description: "Assinar ou baixar PDF" },
-          ],
-        },
-        {
-          title: "3/4 • Veículo, Vistoria e Suporte",
-          rows: [
-            { id: "c:vehicle", title: "🔧 Meu veículo", description: "Ficha, KM e vistorias" },
-            { id: "c:inspection", title: "📸 Fazer vistoria", description: "Fotos, KM e combustível" },
+            { id: "c:vehicle", title: "🔧 Veículo e vistoria", description: "Ficha, KM e enviar vistoria" },
             { id: "c:incident", title: "🛠️ Ocorrências", description: "Acompanhar ou abrir nova" },
           ],
         },
         {
-          title: "4/4 • Documentos, Reservas e Conta",
+          title: "Documentos e Atendimento",
           rows: [
-            { id: "c:docs", title: "📄 Documentos", description: "Status e envio de CNH" },
+            { id: "c:docs", title: "📄 Documentos", description: "Status e envio de CNH/endereço" },
             { id: "c:reserve", title: "📅 Reservas e locação", description: "Reservar ou solicitar carro" },
-            { id: "c:profile", title: "👤 Meu cadastro", description: "Dados e encerrar sessão" },
+            HUMAN_BTN,
           ],
         },
       ],
@@ -396,7 +390,7 @@ export async function handleCustomer(
         fines.length ? `⚠️ Multas em aberto: ${fines.map((f) => `${formatDate(f.infractionDate)} ${formatCurrency(f.amount)}`).join(" · ")}` : "",
       ].filter(Boolean).join("\n");
     });
-    say(done(cfg, `📋 *Minha locação*\n\n${blocks.join("\n\n")}`, open.length ? [{ id: "c:pay", title: "💰 Pagar" }] : []));
+    say(done(cfg, `📋 *Minha locação*\n\n${blocks.join("\n\n")}`, open.length ? [{ id: "c:pay", title: "💰 Pagar" }] : [{ id: "c:profile", title: "👤 Meu cadastro" }]));
   };
 
   const finesScreen = async () => {
@@ -485,7 +479,13 @@ export async function handleCustomer(
       : "";
     say({
       text: `📄 *Meus documentos*${summary}\nQual documento você quer enviar ou atualizar?`,
-      list: { button: "Documento", rows: Object.entries(DOCUMENT_KIND).map(([k, v]) => ({ id: `doc_k:${k}`, title: v })) },
+      list: {
+        button: "Documento",
+        rows: [
+          ...Object.entries(DOCUMENT_KIND).map(([k, v]) => ({ id: `doc_k:${k}`, title: v })),
+          { id: "c:profile", title: "👤 Meu cadastro / Sair", description: "Ver dados e encerrar sessão" },
+        ],
+      },
     });
   };
 

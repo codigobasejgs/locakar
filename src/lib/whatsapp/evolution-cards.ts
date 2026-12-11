@@ -1,9 +1,9 @@
 /**
- * Card do autoatendimento / Copiloto → botões nativos completos da Evolution API v2 (puro).
- * - 1 a 3 opções: `sendButtons` (1 bolha com até 3 botões clicáveis).
- * - 4 a 30 opções: `sendCarousel` (1 única mensagem com cards deslizáveis de até 3 botões cada,
- *   mostrando TODOS os botões de uma só vez, sem precisar clicar em "Mais opções").
- * - Reserva: se o envio interativo falhar, envia o menu completo em texto numerado.
+ * Card do autoatendimento / Copiloto → 1 ÚNICA mensagem interativa na Evolution API v2 (mesmo padrão do Tubarão V2):
+ * - 1 a 3 opções: `POST /message/sendButtons/<inst>` (1 mensagem com até 3 botões `reply` direto na bolha).
+ * - 4 a 10 opções: `POST /message/sendList/<inst>` (1 única mensagem `SINGLE_SELECT` V2 com todas as até 10 opções
+ *   organizadas por seção, sem "Mais opções", sem múltiplas mensagens e 100% compatível com Android, iOS e Web).
+ * - Reserva: se o envio interativo falhar, envia 1 única mensagem em texto numerado.
  */
 export interface CardOption {
   id: string;
@@ -24,10 +24,9 @@ export interface CardLike {
 }
 
 export const MAX_REPLY_BUTTONS = 3;
-export const MAX_CAROUSEL_CARDS = 10;
-export const MAX_INTERACTIVE_OPTIONS = MAX_REPLY_BUTTONS * MAX_CAROUSEL_CARDS; // 30 botões
+export const MAX_LIST_ROWS = 10; // limite oficial LIMITS.maxRowsTotal do motor INTERACTIVE_V2
 
-/** Todas as opções do card, na ordem exata em que aparecem (mesma ordem para resposta por número "1", "2"...). */
+/** Opções únicas do card (até 10, na mesma ordem usada para resposta por número "1", "2"...). */
 export function cardOptions(c: CardLike): CardOption[] {
   const raw = c.sections?.flatMap((s) => s.rows) ?? c.buttons ?? [];
   const seen = new Set<string>();
@@ -36,12 +35,12 @@ export function cardOptions(c: CardLike): CardOption[] {
     if (!o?.id || seen.has(o.id)) continue;
     seen.add(o.id);
     out.push(o);
-    if (out.length >= MAX_INTERACTIVE_OPTIONS) break;
+    if (out.length >= MAX_LIST_ROWS) break;
   }
   return out;
 }
 
-/** Remove a lista numerada anexada por `toCard`/`render` para que a bolha com botões fique limpa. */
+/** Remove a lista numerada anexada por `toCard`/`render` para que a mensagem interativa não duplique texto. */
 export function stripNumberedTail(text: string): string {
   return text.replace(/\n\n1\. [\s\S]*?\n_Responda com o número[^_]*_$/u, "").trim();
 }
@@ -59,9 +58,7 @@ const clip = (s: string, n: number) => {
   return clean.length > n ? `${clean.slice(0, n - 1).trimEnd()}…` : clean;
 };
 
-/**
- * Títulos de 1 a 20 caracteres sem repetição dentro do mesmo card (exigência do validador V2 da Evolution).
- */
+/** Títulos de 1 a 20 caracteres sem repetição (exigência do validateV2Buttons da Evolution V2). */
 export function uniqueButtonTitles(buttons: CardOption[]): { id: string; displayText: string }[] {
   const used = new Set<string>();
   return buttons.slice(0, MAX_REPLY_BUTTONS).map((b, idx) => {
@@ -77,100 +74,92 @@ export function uniqueButtonTitles(buttons: CardOption[]): { id: string; display
   });
 }
 
-/** Agrupa as opções em blocos de até 3 botões para o carrossel, respeitando seções temáticas quando já cabem. */
-export function groupIntoCards(c: CardLike): { title: string; rows: CardOption[] }[] {
-  const seen = new Set<string>();
-  const takeUnique = (rows: CardOption[]) =>
-    rows.filter((r) => {
-      if (!r?.id || seen.has(r.id)) return false;
-      seen.add(r.id);
-      return true;
-    });
-
-  const sections = (c.sections ?? []).map((s) => ({ title: s.title, rows: takeUnique(s.rows) })).filter((s) => s.rows.length > 0);
-  if (sections.length > 1 && sections.every((s) => s.rows.length <= MAX_REPLY_BUTTONS)) {
-    return sections.slice(0, MAX_CAROUSEL_CARDS);
-  }
-
-  const flat = sections.length ? sections.flatMap((s) => s.rows) : takeUnique(c.buttons ?? []);
-  const cards: { title: string; rows: CardOption[] }[] = [];
-  for (let i = 0; i < flat.length && cards.length < MAX_CAROUSEL_CARDS; i += MAX_REPLY_BUTTONS) {
-    const chunk = flat.slice(i, i + MAX_REPLY_BUTTONS);
-    const singleTitle = sections.length === 1 && sections[0].title && sections[0].title !== "Opções" ? sections[0].title : "Opções";
-    const totalPages = Math.min(MAX_CAROUSEL_CARDS, Math.ceil(flat.length / MAX_REPLY_BUTTONS));
-    cards.push({ title: totalPages > 1 ? `${singleTitle} (${cards.length + 1}/${totalPages})` : singleTitle, rows: chunk });
-  }
-  return cards;
-}
-
-export type EvolutionButtonBlock = {
-  body: Record<string, unknown>;
-  buttons: CardOption[];
-  summaryText: string;
-};
-
 export type EvolutionInteractiveRequest = {
-  path: "sendButtons";
-  blocks: EvolutionButtonBlock[];
+  path: "sendButtons" | "sendList";
+  /** Texto excedente (> 960 chars) enviado antes, se houver, para respeitar LIMITS.maxBodyText = 1024. */
+  overflowHead: string | null;
+  body: Record<string, unknown>;
   allOptions: CardOption[];
 };
 
+/** Divide corpo muito longo (> 960 chars) para nunca estourar LIMITS.maxBodyText (1024) da Evolution V2. */
+function splitBody(text: string, max = 960): [string | null, string] {
+  const clean = text.trim() || "Escolha uma opção:";
+  if (clean.length <= max) return [null, clean];
+  const cut = clean.length - max;
+  const nl = clean.indexOf("\n", cut);
+  if (nl > 0 && nl < clean.length - 20) {
+    const head = clean.slice(0, nl).trim();
+    const tail = clean.slice(nl + 1).trim();
+    if (head && tail && tail.length <= max) return [head, tail];
+  }
+  return [clean.slice(0, clean.length - max).trim(), clean.slice(-max).trim()];
+}
+
 /**
- * Monta os blocos `sendButtons` compatíveis com TODOS os celulares (Android, iOS e WhatsApp Web):
- * - Nunca usa `sendCarousel` sem mídia (que exibe "Esta mensagem não é compatível com esta versão do WhatsApp").
- * - Até 3 opções → 1 único `sendButtons`.
- * - 4..30 opções → blocos temáticos de até 3 botões `sendButtons` enviados juntos, mostrando todos os botões
- *   de uma vez, sem "Mais opções" e com "Falar com atendente" logo no 1º bloco.
+ * Monta 1 ÚNICA mensagem interativa compatível com o motor INTERACTIVE_V2 da Evolution:
+ * - 1..3 opções → `sendButtons` (botões clicáveis direto na bolha);
+ * - 4..10 opções → `sendList` (menu completo em 1 única mensagem, respeitando todos os limites estritos V2:
+ *   section.title <= 24, row.title <= 24, row.description <= 72, buttonText <= 20, maxRowsTotal <= 10).
  */
 export function evolutionInteractive(c: CardLike, number: string): EvolutionInteractiveRequest | null {
   const allOptions = cardOptions(c);
   if (!allOptions.length) return null;
-  const clean = stripNumberedTail(c.text) || "Escolha uma opção:";
+  const [overflowHead, cleanBody] = splitBody(stripNumberedTail(c.text) || "Escolha uma opção:");
 
   if (allOptions.length <= MAX_REPLY_BUTTONS) {
     const buttons = uniqueButtonTitles(allOptions).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id }));
     return {
       path: "sendButtons",
+      overflowHead,
       allOptions,
-      blocks: [
-        {
-          buttons: allOptions,
-          summaryText: clean,
-          body: {
-            number,
-            title: "",
-            description: clip(clean, 1024),
-            footer: "Toque em um botão abaixo.",
-            buttons,
-          },
-        },
-      ],
-    };
-  }
-
-  const groups = groupIntoCards(c);
-  const blocks: EvolutionButtonBlock[] = groups.map((g, idx) => {
-    const details = g.rows.map((r) => `• *${r.title}*${r.description ? ` — ${r.description}` : ""}`).join("\n");
-    const header = g.title ? `*${g.title}*\n${details}` : details;
-    const desc = idx === 0 ? `${clean}\n\n${header}` : header;
-    const buttons = uniqueButtonTitles(g.rows).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id }));
-    return {
-      buttons: g.rows,
-      summaryText: desc,
       body: {
         number,
         title: "",
-        description: clip(desc, 1024),
-        footer: idx === 0 ? "Toque em qualquer botão:" : `Bloco ${idx + 1} de ${groups.length}`,
+        description: cleanBody,
+        footer: "Toque em uma opção abaixo",
         buttons,
       },
     };
-  });
+  }
+
+  let remaining = MAX_LIST_ROWS;
+  const seenIds = new Set<string>();
+  const rawSections: CardSection[] = c.sections?.length ? c.sections : [{ title: "Opções", rows: allOptions }];
+  const sections = rawSections
+    .slice(0, 10)
+    .map((s, si) => {
+      const rows = (s.rows ?? [])
+        .filter((r) => {
+          if (remaining <= 0 || !r?.id || seenIds.has(r.id)) return false;
+          seenIds.add(r.id);
+          remaining--;
+          return true;
+        })
+        .map((r, ri) => ({
+          title: clip(r.title || `Opção ${ri + 1}`, 24) || `Opção ${ri + 1}`,
+          rowId: r.id.slice(0, 256),
+          ...(r.description?.trim() ? { description: clip(r.description, 72) } : {}),
+        }));
+      return {
+        title: clip(s.title || `Menu ${si + 1}`, 24) || `Menu ${si + 1}`,
+        rows,
+      };
+    })
+    .filter((s) => s.rows.length > 0);
 
   return {
-    path: "sendButtons",
+    path: "sendList",
+    overflowHead,
     allOptions,
-    blocks,
+    body: {
+      number,
+      title: "",
+      description: cleanBody,
+      footerText: "Toque no botão abaixo para escolher",
+      buttonText: clip(c.buttonText || "Abrir menu", 20) || "Abrir menu",
+      sections,
+    },
   };
 }
 
@@ -187,24 +176,15 @@ export function isHumanRequest(ev: { kind: string; id?: string; text?: string })
 }
 
 /**
- * Garante que "🙋 Falar com atendente" esteja no PRIMEIRO card dos menus principais (`c:*` ou `v:*`),
- * para que o cliente fale com a equipe em 1 toque sem precisar navegar por várias opções.
+ * Garante que "🙋 Falar com atendente" esteja presente nos menus principais (`c:*` ou `v:*`) dentro do limite de 10 opções.
  */
 export function withHumanOption<C extends CardLike>(c: C): C {
   const opts = cardOptions(c);
   const isMainMenu = opts.some((o) => o.id.startsWith("c:") || o.id.startsWith("v:"));
-  if (!isMainMenu || opts.some((o) => o.id === HUMAN_ID) || opts.length >= MAX_INTERACTIVE_OPTIONS) return c;
+  if (!isMainMenu || opts.some((o) => o.id === HUMAN_ID) || opts.length >= MAX_LIST_ROWS) return c;
   if (c.sections?.length) {
-    const first = c.sections[0];
-    if (first.rows.length < MAX_REPLY_BUTTONS) {
-      return { ...c, sections: [{ ...first, rows: [...first.rows, HUMAN_OPT] }, ...c.sections.slice(1)] };
-    }
-    // Se o 1º card já tem 3 itens, coloca o Atendente como 3º botão do 1º card e empurra o excedente para o próximo.
-    const displaced = first.rows[MAX_REPLY_BUTTONS - 1];
-    const head = { ...first, rows: [...first.rows.slice(0, MAX_REPLY_BUTTONS - 1), HUMAN_OPT] };
-    const rest = c.sections.slice(1);
-    const tail = rest.length ? [{ ...rest[0], rows: [displaced, ...rest[0].rows] }, ...rest.slice(1)] : [{ title: "Mais serviços", rows: [displaced] }];
-    return { ...c, sections: [head, ...tail] };
+    const sections = c.sections.map((s, i) => (i === c.sections!.length - 1 ? { ...s, rows: [...s.rows, HUMAN_OPT] } : s));
+    return { ...c, sections };
   }
   return { ...c, buttons: [...(c.buttons ?? []), HUMAN_OPT] };
 }

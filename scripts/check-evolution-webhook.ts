@@ -92,7 +92,7 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
   const path = url.replace(/^https:\/\/evo\.test/, "").split("/").slice(0, 3).join("/");
   sent.push({ path, body });
   const json = (status: number, b: unknown) => new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json" } });
-  if ((path === "/message/sendButtons" || path === "/message/sendCarousel") && nativeFails) return json(400, { response: { message: "rejected" } });
+  if ((path === "/message/sendButtons" || path === "/message/sendList") && nativeFails) return json(400, { response: { message: "rejected" } });
   if (path.startsWith("/message/")) return json(201, { key: { id: `OUT${sent.length}` }, status: "DELIVERY_ACK" });
   return json(404, {});
 }) as typeof fetch;
@@ -121,16 +121,16 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://frota.test";
   await flush();
   assert.equal(sent.length, 0);
 
-  // Modo "buttons": menu completo sai em 4 bolhas sendButtons (nunca sendCarousel!), com Atendente na 1ª bolha e zero 'Mais opções'.
+  // Modo "buttons": menu completo sai em 1 ÚNICA MENSAGEM sendList V2 com todas as 10 opções juntas (nunca 4 mensagens!).
   T.whatsapp_conversations[0].mode = "buttons";
   await hook(msg("MSGA4", "oi"));
   await flush();
-  assert.equal(sent.some((s) => s.path === "/message/sendCarousel"), false, "nunca usa sendCarousel (incompatível sem imagem)");
-  const btnBlocks = sent.filter((s) => s.path === "/message/sendButtons");
-  assert.equal(btnBlocks.length, 4, "4 blocos sendButtons com todos os 12 botões visíveis");
-  assert.equal(JSON.stringify(btnBlocks).includes("Mais opções"), false, "sem 'Mais opções'");
-  const firstCardBtns = (btnBlocks[0].body.buttons as { id: string }[]).map((b) => b.id);
-  assert.deepEqual(firstCardBtns, ["c:pay", "c:rental", "human"], "Atendente já na 1ª bolha");
+  assert.equal(sent.length, 1, "EXATAMENTE 1 única mensagem enviada, nunca múltiplas mensagens");
+  assert.equal(sent[0].path, "/message/sendList");
+  assert.equal(JSON.stringify(sent[0].body).includes("Mais opções"), false);
+  const allRowIds = (sent[0].body.sections as { rows: { rowId: string }[] }[]).flatMap((s) => s.rows.map((r) => r.rowId));
+  assert.equal(allRowIds.length, 10);
+  assert.ok(allRowIds.includes("human") && allRowIds.includes("c:pay"), "todas as opções + Atendente na mesma mensagem única");
 
   // Clique em c:pay exige validação por e-mail antes de mostrar qualquer dado!
   sent.length = 0;
@@ -174,7 +174,7 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://frota.test";
   assert.ok(sent.some((c) => /e-mail cadastrado/i.test(JSON.stringify(c.body))), "gestor também passa pela validação de e-mail antes de ver o painel");
   assert.ok(!T.whatsapp_conversations.some((r) => r.phone === "5511988881234"));
 
-  console.log("✓ evolution webhook: carrossel completo sem 'Mais opções', Atendente em 1 clique, 2FA por e-mail para cliente e gestor");
+  console.log("✓ evolution webhook: 1 única mensagem interativa (zero múltiplas mensagens / zero 'Mais opções') + 2FA por e-mail");
 })().catch((e) => {
   console.error(e);
   process.exitCode = 1;

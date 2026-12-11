@@ -121,7 +121,7 @@ async function notifyClient(rentalId: string, receiptId: string) {
 /** Resposta do fluxo → card (seções/carrossel, lista ou botões; texto numerado sempre presente como reserva). */
 export function toCard(r: Reply): OutgoingCard {
   const { text } = render(r);
-  if (r.sections?.length) return { text, sections: r.sections };
+  if (r.sections?.length) return { text, sections: r.sections, ...(r.buttonText ? { buttonText: r.buttonText } : {}) };
   if (r.list) return { text, buttonText: r.list.button, sections: [{ title: "Opções", rows: r.list.rows }] };
   if (r.buttons?.length) return { text, buttons: r.buttons };
   return { text };

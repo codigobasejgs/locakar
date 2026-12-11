@@ -13,7 +13,7 @@ import { isMenuCommand, parseAmount, type CopilotEvent } from "./parse";
 
 export interface Opt { id: string; title: string; description?: string }
 export interface ReplySection { title: string; rows: Opt[] }
-export interface Reply { text: string; buttons?: Opt[]; list?: { button: string; rows: Opt[] }; sections?: ReplySection[] }
+export interface Reply { text: string; buttons?: Opt[]; list?: { button: string; rows: Opt[] }; sections?: ReplySection[]; buttonText?: string }
 export interface Session { step: string; data: Record<string, unknown> }
 export interface FlowConfig { level: number; mode: "buttons" | "hybrid"; aiAvailable: boolean; orgName: string }
 export interface FlowData { vehicles: FleetVehicle[]; clients: Client[]; rentals: Rental[]; reservations: Reservation[]; expenses: Expense[]; maintenance: Maintenance[]; fines: Fine[] }
@@ -101,7 +101,7 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
       text: `🚗 *PAINEL — ${cfg.orgName}*\n\n💵 Recebido hoje: ${formatCurrency(paidToday)}\n⚠️ Em aberto hoje: ${formatCurrency(dueToday)}\n🚨 Inadimplentes: ${late} cliente(s)\n🔧 Manutenções abertas: ${openMnt}${openFines ? `\n⚠️ Multas abertas: ${openFines}` : ""}`,
       sections: [
         {
-          title: "1/3 • Financeiro",
+          title: "Financeiro",
           rows: [
             { id: "m:charges", title: "💰 Cobranças e Baixas", description: "Quem deve hoje, atrasados e baixa" },
             { id: "m:fin", title: "📊 Resumo Financeiro", description: "Faturamento, custos e lucro" },
@@ -109,7 +109,7 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
           ],
         },
         {
-          title: "2/3 • Frota e Operação",
+          title: "Frota e Operação",
           rows: [
             { id: "m:fleet", title: "🚗 Frota e Locações", description: "Status, KM e contratos" },
             { id: "m:mnt", title: "🔧 Manutenções", description: "Pendências e lançamentos" },
@@ -117,7 +117,7 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
           ],
         },
         {
-          title: "3/3 • Clientes e Agenda",
+          title: "Clientes e Agenda",
           rows: [
             { id: "m:clients", title: "👥 Clientes", description: "Buscar cliente e CNH" },
             { id: "m:rentals", title: "🔑 Locações ativas", description: "Contratos em andamento" },

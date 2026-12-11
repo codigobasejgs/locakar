@@ -6,7 +6,7 @@ import { requireOrg, siteUrl } from "@/lib/server/org-context";
 import { serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
 import { evo, isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
-import { evolutionInteractive, numberedText, type CardLike } from "@/lib/whatsapp/evolution-cards";
+import { evolutionInteractive, numberedText, stripNumberedTail, type CardLike } from "@/lib/whatsapp/evolution-cards";
 
 /**
  * Conversas do WhatsApp no painel. Tudo pelo serviceDb() (já filtrado pela locadora do contexto).
@@ -163,32 +163,27 @@ export async function updateConversation(provider: Provider, jid: string, patch:
 }
 
 /**
- * Card do autoatendimento / Copiloto pela Evolution:
- * - envia 1 ou mais blocos `sendButtons` (até 3 botões clicáveis por bolha, 100% compatível com Android/iOS/Web);
- * - se o primeiro bloco falhar na API, envia o menu completo em texto numerado.
+ * Envia 1 ÚNICA mensagem interativa pela Evolution API v2:
+ * - até 3 opções → `/message/sendButtons/<inst>` (botões direto na bolha);
+ * - 4 a 10 opções → `/message/sendList/<inst>` (todas as opções em 1 única mensagem interativa);
+ * - se a API recusar, envia 1 mensagem em texto numerado.
  */
 export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean, record = true): Promise<"native" | "text"> {
   if (interactive && isWhatsAppEnabled()) {
     const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
     const req = evolutionInteractive(card, number);
     if (req) {
-      let sentCount = 0;
-      for (const block of req.blocks) {
-        const r = await evo(`/message/sendButtons/${evoInstance()}`, { method: "POST", body: JSON.stringify(block.body) }, 30_000).catch(() => null);
-        const id = str(r?.json?.key?.id);
-        if (!r?.ok || !id) {
-          if (sentCount === 0) {
-            console.error(`[evolution-buttons] sendButtons recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);
-          }
-          break;
-        }
-        sentCount++;
+      if (req.overflowHead) await sendText("evolution", jid, req.overflowHead, record);
+      const r = await evo(`/message/${req.path}/${evoInstance()}`, { method: "POST", body: JSON.stringify(req.body) }, 30_000).catch(() => null);
+      const id = str(r?.json?.key?.id);
+      if (r?.ok && id) {
         if (record) {
-          const summary = `${block.summaryText}\n\n${block.buttons.map((b) => `[${b.title}]`).join(" ")}`.trim();
+          const summary = `${stripNumberedTail(card.text)}\n\n${req.allOptions.map((b) => `[${b.title}]`).join(" ")}`.trim();
           await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
         }
+        return "native";
       }
-      if (sentCount > 0) return "native";
+      console.error(`[evolution-buttons] ${req.path} recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);
     }
   }
   await sendText("evolution", jid, numberedText(card), record);
