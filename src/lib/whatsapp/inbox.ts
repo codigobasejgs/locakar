@@ -1,14 +1,18 @@
-/** Caixa de conversas do WhatsApp (Evolution e Whaileys). Puro: tipos e regras usados no painel, na API e nos webhooks. */
-export type Provider = "evolution" | "whaileys";
+/**
+ * Caixa de conversas do WhatsApp (Evolution API v2). Puro: tipos e regras usados no painel, na API e nos webhooks.
+ * O motor Whaileys foi desligado em 11/12/2026: conversas antigas dele ficam no banco (provider = 'whaileys'), fora da tela.
+ */
+export type Provider = "evolution";
 export type Mode = "human" | "buttons" | "ai";
 export type Chat = { id: string; name: string; phone: string | null; lastMessage: string; lastAt: string | null; mode: Mode; labels: string[] };
 export type Message = { id: string; text: string; fromMe: boolean; at: string };
 export type Action = { action: "send"; text: string } | { action: "mode"; mode: Mode } | { action: "labels"; labels: string[] };
 
-export const PROVIDERS: Provider[] = ["evolution", "whaileys"];
+export const PROVIDERS: Provider[] = ["evolution"];
 export const MODES: Mode[] = ["human", "buttons", "ai"];
-/** Conversa nova: Whaileys segue o autoatendimento (comportamento de sempre); Evolution só responde gente. */
-export const defaultMode = (p: Provider): Mode => (p === "whaileys" ? "buttons" : "human");
+/** Conversa nova: só a equipe responde, até alguém ligar Botões ou IA naquela conversa. */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- assinatura mantida para os chamadores
+export const defaultMode = (_p: Provider): Mode => "human";
 export const MODE_LABEL: Record<Mode, string> = { human: "Humano", buttons: "Botões (menu)", ai: "IA" };
 /** Etiquetas sugeridas para classificar leads; a equipe pode criar outras. */
 export const LEAD_LABELS = ["Lead", "Novo lead", "Em negociação", "Cliente", "Proposta enviada", "Perdido"];

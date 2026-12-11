@@ -3,7 +3,11 @@ import { createHash, randomUUID } from "node:crypto";
 import { billingOf, chargeFor, PERIOD_UNIT } from "@/lib/billing";
 import { chargeButtons, handleCustomer, type CustomerConfig, type CustomerPorts, type CustomerSession, type OpenInstallment } from "@/lib/customer-bot/flow";
 import { matchClients } from "@/lib/customer-bot/identify";
+import { OTP_TTL_MS, emailMatches, generateOtp, hashOtp } from "@/lib/customer-bot/otp";
 import type { CopilotEvent } from "@/lib/copilot/parse";
+import { INSPECTION_ITEMS } from "@/lib/contract";
+import { PHOTO_SLOTS, TENANT_INSPECTION_KIND } from "@/lib/tenant";
+import { emailLayout, sendEmail } from "@/lib/server/email";
 import { normalizeHandle } from "@/lib/infinitepay";
 import { infinitePayState, pixState } from "@/lib/payment-methods";
 import { bankSlipLine, createCharge, loadAsaasConfig, pixQrCode, readyForCharges } from "@/lib/server/asaas";
@@ -22,10 +26,10 @@ import { cancelReservation, createIncident, requestReservation, submitDocument }
 import { daysBetween, formatCurrency, formatDate, todaySP, toWhatsAppNumber } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
-import { toCard, type CopilotConfig } from "./copilot";
-import { isWhaileysEnabled, whaileysSend, whaileysStatus, type OutgoingCard } from "./whaileys";
-import { pageOfButtons, type CardOption } from "@/lib/whatsapp/evolution-cards";
-import { recordMessage } from "./whatsapp-inbox";
+import { toCard, type CopilotConfig, type OutgoingCard } from "./copilot";
+import { cardOptions, isEvolutionButtonsActive, withHumanOption } from "@/lib/whatsapp/evolution-cards";
+import { isWhatsAppEnabled } from "./whatsapp";
+import { conversationMode, sendEvolutionCard } from "./whatsapp-inbox";
 
 /** Link do App Oficial da locadora (mesmo padrão da página pública /l/<slug>). */
 export const appUrlFor = () => `${siteUrl()}/locatario?org=${brand().slug ?? ""}`;
@@ -54,10 +58,36 @@ function ports(phone: string, dryRun: boolean): CustomerPorts {
   };
   return {
     async candidates() {
-      // ponytail: lê os telefones da locadora e casa em memória (máscaras variadas no cadastro impedem filtro SQL exato).
-      // Escala bem até alguns milhares de clientes; acima disso, gravar telefone normalizado em coluna indexada.
-      const { data } = await db.from("clients").select("id,name,phone,backup_phone,cpf").limit(5000);
-      return matchClients(phone, (data ?? []).map((c) => ({ id: c.id as string, name: c.name as string, phone: c.phone as string, backupPhone: c.backup_phone as string | null, cpf: c.cpf as string })));
+      const { data } = await db.from("clients").select("id,name,phone,backup_phone,cpf,email").limit(5000);
+      return matchClients(phone, (data ?? []).map((c) => ({ id: c.id as string, name: c.name as string, phone: c.phone as string, backupPhone: c.backup_phone as string | null, cpf: c.cpf as string, email: (c.email as string | null) ?? null })));
+    },
+    async sendEmailOtp(clientId, email) {
+      const { data: row } = await db.from("clients").select("id,name,email").eq("id", clientId).maybeSingle();
+      if (!row || !emailMatches(email, row.email as string | null)) throw new HttpError(403, "E-mail não corresponde ao cadastro.");
+      const code = dryRun ? "123456" : generateOtp();
+      const expiresAt = Date.now() + OTP_TTL_MS;
+      if (!dryRun) {
+        const co = brand();
+        await sendEmail(db, {
+          kind: "alert_client",
+          to: String(row.email).trim(),
+          subject: `Código de segurança WhatsApp — ${co.name}`,
+          html: emailLayout({
+            title: `Olá, ${String(row.name ?? "Cliente").split(" ")[0]}!`,
+            intro: `Use o código abaixo no WhatsApp para confirmar sua identidade e acessar seus dados na ${co.name}:`,
+            rows: [
+              ["Código de 6 dígitos", code],
+              ["Validade", "10 minutos (uso único)"],
+            ],
+            footerNote: "Nunca compartilhe este código com terceiros. Se não foi você, ignore este e-mail.",
+          }),
+        });
+      }
+      return { hash: hashOtp(code, `client:${clientId}`), expiresAt };
+    },
+    async revokeAuth(clientId) {
+      if (dryRun) return;
+      await db.from("customer_bot_sessions").update({ verified_until: null, step: "menu", data: {} }).eq("phone", phone).eq("client_id", clientId);
     },
     async installments(clientId) {
       const { data } = await db.from("rentals").select("*").eq("client_id", clientId).neq("status", "cancelled");
@@ -164,13 +194,15 @@ function ports(phone: string, dryRun: boolean): CustomerPorts {
         // Igual à view do app: só do carro atual, sem custo nem fornecedor.
         active.length ? db.from("maintenance").select("vehicle_id,date,description,status").in("vehicle_id", active).order("date", { ascending: false }).limit(10) : Promise.resolve({ data: [] as Record<string, unknown>[] }),
         db.from("fines").select("vehicle_id,infraction_date,description,amount,status,due_date").eq("client_id", clientId).order("infraction_date", { ascending: false }).limit(20),
-        db.from("contracts").select("rental_id,status,contract_signature_processes(id,status,created_at)").in("rental_id", ids).neq("status", "cancelled"),
+        db.from("contracts").select("rental_id,status,token,contract_signature_processes(id,status,created_at)").in("rental_id", ids).neq("status", "cancelled"),
       ]);
       const vehicle = new Map((vs.data ?? []).map((v) => [v.id as string, { name: v.name as string, plate: v.plate as string, odometer: (v.odometer as number | null) ?? null }]));
-      const contractOf = new Map<string, { processId: string; status: string }>();
+      const contractOf = new Map<string, { processId: string; status: string; selfSignUrl?: string | null }>();
       for (const c of contracts.data ?? []) {
+        if (contractOf.has(c.rental_id as string)) continue;
         const p = ((c.contract_signature_processes ?? []) as { id: string; status: string; created_at: string }[]).sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
-        if (p && !contractOf.has(c.rental_id as string)) contractOf.set(c.rental_id as string, { processId: p.id, status: p.status });
+        if (p) contractOf.set(c.rental_id as string, { processId: p.id, status: p.status });
+        else if (c.token && c.status === "pending") contractOf.set(c.rental_id as string, { processId: "", status: "pending", selfSignUrl: `${siteUrl()}/assinar/${c.token}` });
       }
       return rows.map((r) => ({
         id: r.id as string,
@@ -259,6 +291,172 @@ function ports(phone: string, dryRun: boolean): CustomerPorts {
       if (error) throw new HttpError(500, "Não foi possível registrar seu interesse.");
       await notifyStaff([{ type: "lead.whatsapp", category: "reservations", severity: "info", title: "Novo interessado pelo WhatsApp", body: `${name} · ${phone}${v ? ` · ${v.name}` : ""}${startDate ? ` · ${formatDate(startDate)}${endDate ? ` a ${formatDate(endDate)}` : ""}` : ""}`, url: "/admin/requests?tab=leads", dedupeKey: `lead:${phone}:${new Date().toISOString().slice(0, 13)}` }], { companyAlert: false });
     },
+
+    /* ---------- Paridade 100% com o Aplicativo (sempre filtrado por client_id autenticado) ---------- */
+    async paymentHistory(clientId) {
+      const [{ data: rentalRows }, { data: proofs }, settings] = await Promise.all([
+        db.from("rentals").select("*").eq("client_id", clientId).neq("status", "cancelled"),
+        db.from("payment_receipts").select("amount,payment_date,status,rejection_reason,created_at").eq("client_id", clientId).order("created_at", { ascending: false }).limit(8),
+        loadSettings(db),
+      ]);
+      const rentals = (rentalRows ?? []).map((r) => fromRow<Rental>(r));
+      const plates = new Map<string, string>();
+      if (rentals.length) {
+        const { data: vs } = await db.from("vehicles").select("id,plate").in("id", [...new Set(rentals.map((r) => r.vehicleId))]);
+        for (const v of vs ?? []) plates.set(v.id as string, v.plate as string);
+      }
+      const today = todaySP();
+      let paidTotal = 0, openTotal = 0, paidCount = 0, openCount = 0;
+      const recentPaid: { label: string; paidAt: string; amount: number; plate?: string }[] = [];
+      for (const r of rentals) {
+        const unit = PERIOD_UNIT[billingOf(r).period];
+        r.receipts.forEach((x, idx) => {
+          if (x.cancelled) return;
+          if (x.paid) {
+            const val = x.amountPaid ?? x.amount;
+            paidTotal += val;
+            paidCount++;
+            recentPaid.push({ label: `${unit} ${idx + 1}`, paidAt: x.paidAt ?? x.dueDate, amount: val, plate: plates.get(r.vehicleId) });
+          } else {
+            openTotal += chargeFor(r, x.id, settings.pix, today)?.total ?? x.amount;
+            openCount++;
+          }
+        });
+      }
+      recentPaid.sort((a, b) => b.paidAt.localeCompare(a.paidAt));
+      return {
+        paidTotal,
+        openTotal,
+        paidCount,
+        openCount,
+        recentPaid: recentPaid.slice(0, 5),
+        proofs: (proofs ?? []).map((p) => ({
+          amount: Number(p.amount),
+          date: (p.payment_date as string | null) ?? String(p.created_at).slice(0, 10),
+          status: p.status as string,
+          rejectionReason: (p.rejection_reason as string | null) ?? null,
+        })),
+      };
+    },
+    async fines(clientId) {
+      const { data: rows } = await db.from("fines").select("id,vehicle_id,notice_number,infraction_date,due_date,driver_id_deadline,discount_deadline,description,amount,status").eq("client_id", clientId).order("infraction_date", { ascending: false }).limit(20);
+      const vIds = [...new Set((rows ?? []).map((f) => f.vehicle_id as string))];
+      const { data: vs } = vIds.length ? await db.from("vehicles").select("id,plate").in("id", vIds) : { data: [] };
+      const plate = new Map((vs ?? []).map((v) => [v.id as string, v.plate as string]));
+      return (rows ?? []).map((f) => ({
+        id: f.id as string,
+        noticeNumber: f.notice_number as string,
+        infractionDate: f.infraction_date as string,
+        dueDate: f.due_date as string,
+        driverIdDeadline: (f.driver_id_deadline as string | null) ?? null,
+        discountDeadline: (f.discount_deadline as string | null) ?? null,
+        description: f.description as string,
+        amount: Number(f.amount),
+        status: f.status as string,
+        plate: plate.get(f.vehicle_id as string),
+      }));
+    },
+    async vehicleDetails(clientId) {
+      const { data: r } = await db.from("rentals").select("id,vehicle_id,km_start,status").eq("client_id", clientId).in("status", ["active", "late", "pending"]).order("start_date", { ascending: false }).limit(1).maybeSingle();
+      if (!r) return null;
+      const [{ data: v }, { data: maint }, { data: insp }] = await Promise.all([
+        db.from("vehicles").select("id,name,plate,year,year_model,transmission,fuel,seats,odometer").eq("id", r.vehicle_id).maybeSingle(),
+        db.from("maintenance").select("date,description,status").eq("vehicle_id", r.vehicle_id).order("date", { ascending: false }).limit(5),
+        db.from("tenant_inspections").select("kind,km,fuel,status,admin_notes,created_at").eq("client_id", clientId).eq("rental_id", r.id).order("created_at", { ascending: false }).limit(5),
+      ]);
+      if (!v) return null;
+      return {
+        name: v.name as string,
+        plate: v.plate as string,
+        year: v.year_model ? `${v.year}/${v.year_model}` : String(v.year ?? ""),
+        transmission: (v.transmission as string | null) ?? undefined,
+        fuel: (v.fuel as string | null) ?? undefined,
+        seats: (v.seats as number | null) ?? null,
+        kmStart: (r.km_start as number | null) ?? null,
+        odometer: (v.odometer as number | null) ?? null,
+        maintenance: (maint ?? []).map((m) => ({ date: m.date as string, description: m.description as string, status: m.status as string })),
+        inspections: (insp ?? []).map((i) => ({ kind: i.kind as string, km: Number(i.km), fuel: i.fuel as string, status: i.status as string, adminNotes: (i.admin_notes as string | null) ?? null, createdAt: i.created_at as string })),
+      };
+    },
+    async incidentsList(clientId) {
+      const { data } = await db.from("vehicle_incidents").select("id,category,description,status,admin_notes,created_at").eq("client_id", clientId).order("created_at", { ascending: false }).limit(5);
+      return (data ?? []).map((i) => ({ id: i.id as string, category: i.category as string, description: i.description as string, status: i.status as string, adminNotes: (i.admin_notes as string | null) ?? null, createdAt: i.created_at as string }));
+    },
+    async documentsList(clientId) {
+      const { data } = await db.from("tenant_documents").select("kind,status,rejection_reason,created_at").eq("client_id", clientId).order("created_at", { ascending: false }).limit(10);
+      const seen = new Set<string>();
+      return (data ?? []).filter((d) => !seen.has(d.kind as string) && seen.add(d.kind as string)).map((d) => ({ kind: d.kind as string, status: d.status as string, rejectionReason: (d.rejection_reason as string | null) ?? null, createdAt: d.created_at as string }));
+    },
+    async submitInspection(clientId, p) {
+      const { data: rental } = await db.from("rentals").select("id,vehicle_id,status,km_start").eq("id", p.rentalId).eq("client_id", clientId).maybeSingle();
+      if (!rental || rental.status === "cancelled") throw new HttpError(404, "Locação não encontrada.");
+      if (p.kind !== "delivery" && rental.km_start != null && p.km < Number(rental.km_start)) {
+        throw new HttpError(422, `A quilometragem não pode ser menor que a da retirada (${rental.km_start} km).`);
+      }
+      if (dryRun) return { id: "simulacao" };
+      const photos = PHOTO_SLOTS.filter((s) => p.photos[s.key]).map((s) => ({ slot: s.key, path: p.photos[s.key] }));
+      const items = INSPECTION_ITEMS.map((it) => ({ key: it.key, label: it.label, ok: true }));
+      const { data: created, error } = await db
+        .from("tenant_inspections")
+        .insert({ rental_id: rental.id, client_id: clientId, vehicle_id: rental.vehicle_id, kind: p.kind, km: p.km, fuel: p.fuel, items, photos, damages: p.notes, notes: p.notes, request_id: p.requestId })
+        .select("id")
+        .single();
+      if (error) {
+        if (error.code === "23505") {
+          const { data: prev } = await db.from("tenant_inspections").select("id").eq("client_id", clientId).eq("request_id", p.requestId).single();
+          return { id: prev?.id as string };
+        }
+        throw new HttpError(500, "Não foi possível salvar a vistoria.");
+      }
+      await audit({ actorType: "client", actorId: clientId, action: "inspection.submitted", entity: "tenant_inspections", entityId: created.id, details: { rentalId: rental.id, kind: p.kind, km: p.km, via: "whatsapp" } });
+      const [{ data: c }, { data: v }] = await Promise.all([
+        db.from("clients").select("name").eq("id", clientId).maybeSingle(),
+        db.from("vehicles").select("name,plate").eq("id", rental.vehicle_id).maybeSingle(),
+      ]);
+      await notifyStaff([{ type: "inspection.submitted", category: "vehicles", severity: "info", title: `Vistoria enviada (${TENANT_INSPECTION_KIND[p.kind] ?? p.kind})`, body: `${c?.name ?? "Cliente"} pelo WhatsApp · ${v?.name ?? ""} ${v?.plate ?? ""} · ${p.km} km`, url: `/admin/rentals/${rental.id}`, dedupeKey: `tenant_inspection:${created.id}` }]);
+      return { id: created.id as string };
+    },
+    async rentalRequests(clientId) {
+      const { data } = await db.from("rental_requests").select("id,vehicle_id,plan_type,start_date,end_date,rate_amount,status,rejection_reason,correction_notes").eq("client_id", clientId).order("created_at", { ascending: false }).limit(5);
+      const ids = [...new Set((data ?? []).map((r) => r.vehicle_id as string))];
+      const { data: vs } = ids.length ? await db.from("vehicles").select("id,name").in("id", ids) : { data: [] };
+      const name = new Map((vs ?? []).map((v) => [v.id as string, v.name as string]));
+      return (data ?? []).map((r) => ({ id: r.id as string, vehicleName: name.get(r.vehicle_id as string) ?? "Veículo", planType: r.plan_type as string, startDate: r.start_date as string, endDate: r.end_date as string, rateAmount: Number(r.rate_amount), status: r.status as string, rejectionReason: (r.rejection_reason as string | null) ?? null, correctionNotes: (r.correction_notes as string | null) ?? null }));
+    },
+    async createRentalRequest(clientId, p) {
+      const { data: vehicle } = await db.from("vehicles").select("id,name,daily_rate,weekly_rate,status").eq("id", p.vehicleId).maybeSingle();
+      if (!vehicle || vehicle.status === "sold") throw new HttpError(404, "Veículo indisponível.");
+      const { count } = await db.from("rental_requests").select("id", { count: "exact", head: true }).eq("client_id", clientId).eq("status", "pending");
+      if ((count ?? 0) >= 2) throw new HttpError(429, `Você já possui uma solicitação em análise na ${brand().name}.`);
+      const weekly = Number(vehicle.weekly_rate ?? 650);
+      const rateAmount = p.planType === "daily" ? Number(vehicle.daily_rate ?? 120) : p.planType === "monthly" ? weekly * 4 : p.planType === "annual" ? weekly * 52 : weekly;
+      if (dryRun) return { id: "simulacao", vehicleName: vehicle.name as string, rateAmount };
+      const { data: created, error } = await db
+        .from("rental_requests")
+        .insert({ client_id: clientId, vehicle_id: p.vehicleId, start_date: p.startDate, end_date: p.endDate, plan_type: p.planType, rate_amount: rateAmount, deposit_amount: 1000, cnh_number: p.cnhNumber, cnh_category: p.cnhCategory, cnh_expiry: p.cnhExpiry, cnh_front_path: p.cnhFrontPath, cnh_back_path: p.cnhBackPath, address_proof_path: p.addressProofPath, selfie_path: p.selfiePath, status: "pending" })
+        .select("id")
+        .single();
+      if (error) throw new HttpError(500, "Não foi possível registrar sua solicitação.");
+      await audit({ actorType: "client", actorId: clientId, action: "rental_request.submitted", entity: "rental_requests", entityId: created.id, details: { vehicleId: p.vehicleId, planType: p.planType, via: "whatsapp" } });
+      const { data: c } = await db.from("clients").select("name").eq("id", clientId).maybeSingle();
+      await notifyStaff([{ type: "rental.requested", category: "rentals", severity: "info", title: "Nova solicitação de locação (WhatsApp)", body: `${c?.name ?? "Cliente"} · ${vehicle.name} · ${formatDate(p.startDate)} a ${formatDate(p.endDate)}`, url: "/admin/requests", dedupeKey: `rental_request:${created.id}` }]);
+      return { id: created.id as string, vehicleName: vehicle.name as string, rateAmount };
+    },
+    async profile(clientId) {
+      const { data: c } = await db.from("clients").select("name,cpf,email,phone,cnh_number,cnh_category,cnh_expiry").eq("id", clientId).maybeSingle();
+      if (!c) return null;
+      const cpfDigits = String(c.cpf ?? "").replace(/\D/g, "");
+      const cnhDigits = String(c.cnh_number ?? "").replace(/\D/g, "");
+      return {
+        name: c.name as string,
+        cpfMasked: cpfDigits.length === 11 ? `***.${cpfDigits.slice(3, 6)}.${cpfDigits.slice(6, 9)}-**` : "—",
+        email: (c.email as string | null) ?? null,
+        phone: (c.phone as string | null) ?? "—",
+        cnhMasked: cnhDigits.length > 4 ? `••••••${cnhDigits.slice(-4)}` : "—",
+        cnhCategory: (c.cnh_category as string | null) ?? null,
+        cnhExpiry: (c.cnh_expiry as string | null) ?? null,
+      };
+    },
   };
 }
 
@@ -289,7 +487,7 @@ export async function runCustomerBot(
   ev: CopilotEvent,
   phone: string,
   cfg: CopilotConfig & { customer_rate_per_hour?: number },
-  opts: { media?: { mimetype: string; data: string }; dryRun?: boolean; session?: CustomerSession; evolutionHandoff?: boolean; transport: (card: OutgoingCard) => Promise<void> },
+  opts: { media?: { mimetype: string; data: string }; dryRun?: boolean; emailOtp?: boolean; session?: CustomerSession; evolutionHandoff?: boolean; transport: (card: OutgoingCard) => Promise<void> },
 ) {
   const db = serviceDb();
   const orgId = requireOrg().org.id;
@@ -317,59 +515,61 @@ export async function runCustomerBot(
       };
     }
   }
-  const flowCfg: CustomerConfig = { orgName: brand().name, appUrl: appUrlFor(), today: todaySP(), methods: await methods(), periodicCheckin: await hasPlanFeature(requireOrg().org.id, "periodic_checkin") };
+  const flowCfg: CustomerConfig = {
+    orgName: brand().name,
+    appUrl: appUrlFor(),
+    today: todaySP(),
+    emailOtp: opts.emailOtp ?? true,
+    methods: await methods(),
+    periodicCheckin: await hasPlanFeature(requireOrg().org.id, "periodic_checkin"),
+  };
   const { replies, session: next } = await handleCustomer(ev, session, flowCfg, ports(phone, Boolean(opts.dryRun)), opts.media);
 
-  if (opts.evolutionHandoff) {
-    for (const reply of replies) {
-      const rows = reply.list?.rows ?? [];
-      const isMain = rows.some((o) => o.id.startsWith("c:") || o.id.startsWith("v:"));
-      if (reply.list && isMain && rows.length < 10 && !rows.some((o) => o.id === "human")) {
-        reply.list.rows.push({ id: "human", title: "🙋 Atendente" });
-      }
-    }
-    const last = replies.at(-1);
-    const allOpts: CardOption[] = (last?.list?.rows ?? last?.buttons ?? []).map((o) => ({ id: o.id, title: o.title, description: o.description }));
-    const visible = pageOfButtons(allOpts, 0);
-    next.data.opts = visible.map((o) => o.id);
-    if (allOpts.length > 3) next.data.evoPages = allOpts;
-    else delete next.data.evoPages;
-  }
+  const cards = replies.map((r) => {
+    const c = toCard(r);
+    return opts.evolutionHandoff ? withHumanOption(c) : c;
+  });
+  const last = cards.at(-1);
+  if (last) next.data.opts = cardOptions(last).map((o) => o.id);
+
   if (!opts.dryRun) {
     // verified_until/pin ficam só com a função do banco; aqui grava passo e cliente.
     await db.from("customer_bot_sessions").upsert({ phone, client_id: next.clientId, step: next.step, data: next.data, expires_at: new Date(Date.now() + 30 * 60_000).toISOString() }, { onConflict: "organization_id,phone" });
   }
-  for (const r of replies) {
-    const card = toCard(r);
+  for (const card of cards) {
     if (!opts.dryRun) await humanDelay(card.text);
     await opts.transport(card);
   }
-  return { replies: replies.map(toCard), session: next };
+  return { replies: cards, session: next };
 }
 
-/** Horário comercial (8h–20h, São Paulo): fora dele a cobrança segue pela Evolution, como sempre. */
+/** Horário comercial (8h–20h, São Paulo): fora dele a cobrança segue em texto + QR Code, como sempre. */
 export const businessHours = (now = new Date()) => {
   const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hourCycle: "h23" }).format(now));
   return h >= 8 && h < 20;
 };
 
 /**
- * Cobrança com botões pelo número do Copiloto (opcional, padrão desligado).
- * Retorna false quando não deve/consegue enviar — o chamador usa a Evolution (fallback, comportamento de sempre).
+ * Cobrança com botões ([Pagar Pix] [Cartão] [Abrir App]) pelo número da locadora na Evolution (opcional, padrão desligado).
+ * Só envia com a opção ligada, botões da Evolution ativos para o número, horário comercial e dentro do limite por hora.
+ * Retorna false quando não deve/consegue enviar: o chamador manda a cobrança normal (texto + QR Code).
  */
 export async function sendChargeWithButtons(phone: string, rentalId: string, receiptId: string, text: string): Promise<boolean> {
   try {
     const db = serviceDb();
-    const { data: cfg } = await db.from("copilot_config").select("enabled,customer_bot_enabled,charge_buttons_enabled,customer_rate_per_hour,instance_key").maybeSingle();
-    if (!cfg?.enabled || !cfg.customer_bot_enabled || !cfg.charge_buttons_enabled || !isWhaileysEnabled() || !businessHours()) return false;
+    const { data: cfg } = await db.from("copilot_config").select("enabled,customer_bot_enabled,charge_buttons_enabled,customer_rate_per_hour,evolution_interactive,evolution_test_phones").maybeSingle();
+    if (!cfg?.enabled || !cfg.customer_bot_enabled || !cfg.charge_buttons_enabled || !isWhatsAppEnabled() || !businessHours()) return false;
     const to = toWhatsAppNumber(phone);
-    if (!to || (await whaileysStatus(cfg.instance_key as string)).state !== "open") return false;
+    if (!to || !isEvolutionButtonsActive(Boolean(cfg.evolution_interactive), (cfg.evolution_test_phones as string[] | null) ?? [], to)) return false;
+    if (await conversationMode("evolution", `${to}@s.whatsapp.net`) === "human") return false;
     const { data: gate } = await db.rpc("customer_bot_take", { p_org: requireOrg().org.id, p_phone: to, p_limit: cfg.customer_rate_per_hour ?? 30 });
     if (gate !== "ok") return false;
     const buttons = chargeButtons(`${rentalId}|${receiptId}`, await methods());
-    const card = toCard({ text: `${text}\n\n📱 *App Oficial:* ${appUrlFor()}`, buttons });
-    const { messageId } = await whaileysSend(cfg.instance_key as string, to, card);
-    await db.from("copilot_messages").insert({ phone: to, direction: "out", provider_id: messageId, kind: "buttons", text: null });
+    const card = toCard({ text: `${text}
+
+📱 *App Oficial:* ${appUrlFor()}`, buttons });
+    // Botão recusado pela Evolution vira texto numerado dentro do próprio envio; aqui só interessa se saiu com botões.
+    await sendEvolutionCard(`${to}@s.whatsapp.net`, card, true);
     // Número digitado ("1", "2") também funciona: as opções ficam na sessão do cliente.
     await db.from("customer_bot_sessions").upsert({ phone: to, step: "menu", data: { opts: buttons.map((b) => b.id) }, expires_at: new Date(Date.now() + 24 * 3600_000).toISOString() }, { onConflict: "organization_id,phone" });
     return true;
@@ -377,14 +577,4 @@ export async function sendChargeWithButtons(phone: string, rentalId: string, rec
     console.error("[charge-buttons]", (e as Error).message);
     return false;
   }
-}
-
-/** Envio real pela instância do Copiloto + registro do id (anti-loop). */
-export function customerTransport(cfg: CopilotConfig, phone: string, to: string) {
-  return async (card: OutgoingCard) => {
-    const { messageId } = await whaileysSend(cfg.instance_key, to, card);
-    await serviceDb().from("copilot_messages").insert({ phone, direction: "out", provider_id: messageId, kind: card.sections ? "list" : card.buttons ? "buttons" : "text", text: null });
-    // O motor não reenvia as próprias mensagens: a resposta do robô entra no histórico do painel aqui.
-    await recordMessage({ provider: "whaileys", key: { remoteJid: to, fromMe: true, id: messageId }, message: { conversation: card.text } }).catch(() => null);
-  };
 }

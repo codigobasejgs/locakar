@@ -10,7 +10,6 @@ import { LEAD_LABELS, MODE_LABEL, cleanLabels, type Action, type Chat, type Mess
 import { createInbox, type ChatList, type Inbox } from "@/lib/whatsapp/inbox-client";
 import { cn } from "@/lib/utils";
 
-const PROVIDER_LABEL: Record<Provider, string> = { evolution: "Evolution (notificações)", whaileys: "Whaileys (Copiloto · botões)" };
 const MODE_HINT: Record<Mode, string> = {
   human: "Robô pausado: só a equipe responde este contato.",
   buttons: "Autoatendimento por menu: o cliente escolhe opções (pagar, 2ª via, locação…).",
@@ -33,16 +32,11 @@ function usePoll(fn: () => void, ms: number) {
 
 export function WhatsAppInbox({ demo = false }: { demo?: boolean }) {
   const api = useMemo(() => createInbox(demo), [demo]);
-  const [provider, setProvider] = useState<Provider>("evolution");
+  // Um único número: o WhatsApp da locadora (Evolution API v2).
   return (
     <section className="min-w-0 space-y-4" aria-label="Conversas do WhatsApp">
-      <div data-tour="conversations-provider" className="flex flex-wrap items-center gap-2">
-        {(["evolution", "whaileys"] as Provider[]).map((p) => (
-          <Button key={p} size="sm" variant={p === provider ? "primary" : "outline"} aria-pressed={p === provider} onClick={() => setProvider(p)}>{PROVIDER_LABEL[p]}</Button>
-        ))}
-        {demo && <Badge tone="info">Demonstração: nada é enviado pelo WhatsApp</Badge>}
-      </div>
-      <ProviderInbox key={provider} api={api} provider={provider} />
+      {demo && <Badge tone="info">Demonstração: nada é enviado pelo WhatsApp</Badge>}
+      <ProviderInbox api={api} provider="evolution" />
     </section>
   );
 }
@@ -72,16 +66,14 @@ function ProviderInbox({ api, provider }: { api: Inbox; provider: Provider }) {
   if (caps && !caps[provider]) {
     return (
       <div className="rounded-xl border border-line bg-panel p-5 text-sm text-muted">
-        {provider === "whaileys"
-          ? "O WhatsApp por botões (Copiloto) não está ativo nesta locadora. Disponível nos planos Profissional e Completo; conecte o número em Configurações → Copiloto."
-          : "O WhatsApp de notificações não está configurado. Conecte o número em Configurações → WhatsApp."}
+        O WhatsApp da locadora não está configurado. Conecte o número em Configurações → WhatsApp.
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      {data && <Notices provider={provider} data={data} />}
+      {data && <Notices data={data} />}
       <div className="grid min-w-0 overflow-hidden rounded-xl border border-line bg-panel lg:grid-cols-[minmax(17rem,32%)_minmax(0,1fr)]">
         <aside aria-label="Contatos" className={cn(chat ? "hidden lg:block" : "block", "min-w-0 lg:border-r lg:border-line")}>
           <div data-tour="conversations-filters" className="grid gap-2 border-b border-line p-3">
@@ -131,12 +123,11 @@ function ProviderInbox({ api, provider }: { api: Inbox; provider: Provider }) {
   );
 }
 
-function Notices({ provider, data }: { provider: Provider; data: ChatList }) {
+function Notices({ data }: { data: ChatList }) {
   const items: string[] = [];
   if (!data.capabilities.autoReply) items.push("Respostas automáticas (botões e IA) desligadas: ligue “Autoatendimento de clientes” em Configurações → Copiloto. O atendimento humano funciona normalmente.");
-  if (provider === "evolution" && data.hook === "foreign") items.push("Este número já envia eventos para outro sistema: o histórico aparece aqui, mas respostas automáticas pela Evolution ficam desligadas.");
-  if (provider === "evolution" && !data.live) items.push("Não foi possível ler o histórico ao vivo da Evolution agora; mostrando as conversas já registradas.");
-  if (provider === "whaileys") items.push("O histórico do Whaileys começa a partir da ativação desta tela (o motor não guarda mensagens antigas).");
+  if (data.hook === "foreign") items.push("Este número já envia eventos para outro sistema: o histórico aparece aqui, mas respostas automáticas pela Evolution ficam desligadas.");
+  if (!data.live) items.push("Não foi possível ler o histórico ao vivo da Evolution agora; mostrando as conversas já registradas.");
   return items.length ? <ul className="space-y-1 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-xs text-amber-200">{items.map((t) => <li key={t}>{t}</li>)}</ul> : null;
 }
 

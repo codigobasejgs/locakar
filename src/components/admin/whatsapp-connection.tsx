@@ -1,12 +1,13 @@
 "use client";
 
-import { CheckCircle2, LogOut, RefreshCw, Send, Smartphone } from "lucide-react";
+import { CheckCircle2, KeyRound, LogOut, QrCode, RefreshCw, Send, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/form";
+import { useOrganization } from "@/hooks/use-organization";
 import { COMPANY } from "@/lib/company";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { maskPhone } from "@/lib/utils";
@@ -27,18 +28,21 @@ const pretty = (n?: string) => (n?.startsWith("55") ? maskPhone(n.slice(2)) : n)
  * Enquanto desconectado busca um QR novo a cada 20s (o QR expira); conectado, confere a cada 60s.
  */
 export function WhatsAppConnection() {
+  const { org } = useOrganization();
+  const orgName = org?.branding?.displayName || org?.name || COMPANY.name;
+  const defaultPhone = maskPhone((org?.whatsapp || org?.phone || COMPANY.whatsapp.e164).replace(/^55(?=\d{10,11}$)/, ""));
   const [status, setStatus] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const [testPhone, setTestPhone] = useState(maskPhone(COMPANY.whatsapp.e164.slice(2)));
+  const [testPhone, setTestPhone] = useState(defaultPhone);
 
-  const [pairPhone, setPairPhone] = useState("");
+  const [pairPhone, setPairPhone] = useState(defaultPhone);
   const [pairing, setPairing] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (forceQr = false) => {
     try {
       // Com código de pareamento na tela, só consulta o estado: pedir QR novo invalidaria o código.
-      const res = await fetch(pairing ? "/api/whatsapp?check=1" : "/api/whatsapp", { cache: "no-store" });
+      const res = await fetch(!forceQr && pairing ? "/api/whatsapp?check=1" : "/api/whatsapp", { cache: "no-store" });
       const json = (await res.json()) as Status;
       setStatus((old) => (res.ok ? { ...json, qr: json.qr ?? (json.connected ? undefined : old?.qr) } : { error: json.error ?? "Falha ao consultar o WhatsApp." }));
       if (json.connected) setPairing(null);
@@ -51,9 +55,11 @@ export function WhatsAppConnection() {
     setBusy(true);
     try {
       const res = await fetch("/api/whatsapp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "pair", phone: pairPhone }) });
-      const json = await res.json().catch(() => ({}));
+      const json = (await res.json().catch(() => ({}))) as { pairingCode?: string; qr?: string; error?: string };
       if (!res.ok || !json.pairingCode) throw new Error(json.error ?? "Não foi possível gerar o código.");
-      setPairing(json.pairingCode as string);
+      setPairing(json.pairingCode);
+      if (json.qr) setStatus((old) => (old ? { ...old, qr: json.qr } : old));
+      toast.success("Código de pareamento gerado. Digite no WhatsApp em até 1 minuto.");
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -83,8 +89,11 @@ export function WhatsAppConnection() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error ?? "Falha na operação.");
       if (action === "test") toast.success(`Mensagem de teste enviada para ${testPhone}.`);
-      if (action === "logout") toast.success("WhatsApp desconectado.");
-      await load();
+      if (action === "logout") {
+        setPairing(null);
+        toast.success("WhatsApp desconectado. Conecte pelo QR Code ou pelo código de pareamento.");
+      }
+      await load(action === "logout");
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -97,7 +106,7 @@ export function WhatsAppConnection() {
     return (
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <p className="text-sm text-red-300">{status.error}</p>
-        <Button variant="outline" size="sm" onClick={load}>
+        <Button variant="outline" size="sm" onClick={() => void load()}>
           <RefreshCw /> Tentar novamente
         </Button>
       </div>
@@ -133,6 +142,9 @@ export function WhatsAppConnection() {
           <Button variant="outline" onClick={() => act("test")} disabled={busy}>
             <Send /> Enviar teste
           </Button>
+          <Button variant="outline" onClick={() => setConfirmLogout(true)} disabled={busy}>
+            <QrCode /> Reconectar (QR ou código)
+          </Button>
           <Button variant="ghost" onClick={() => setConfirmLogout(true)} disabled={busy}>
             <LogOut /> Desconectar
           </Button>
@@ -140,9 +152,9 @@ export function WhatsAppConnection() {
         <ConfirmDialog
           open={confirmLogout}
           onOpenChange={setConfirmLogout}
-          title="Desconectar o WhatsApp?"
-          description="As notificações por WhatsApp param até você escanear o QR Code novamente. Os e-mails continuam funcionando."
-          confirmLabel="Desconectar"
+          title="Desconectar para gerar novo QR Code / código?"
+          description="A sessão atual será encerrada e aparecerão imediatamente o QR Code e o gerador de código de pareamento por número de telefone."
+          confirmLabel="Desconectar e gerar"
           onConfirm={() => act("logout")}
         />
       </>
@@ -151,41 +163,44 @@ export function WhatsAppConnection() {
 
   return (
     <div className="grid gap-5 sm:col-span-2 md:grid-cols-[240px_1fr]">
-      <div className="grid aspect-square w-full max-w-60 place-items-center rounded-xl bg-white p-3">
-        {status.qr ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={status.qr} alt="QR Code para conectar o WhatsApp da LOCAKAR" className="size-full" />
-        ) : (
-          <RefreshCw className="size-8 animate-spin text-zinc-400" aria-label="Gerando QR Code" />
-        )}
-      </div>
-      <div className="space-y-3 text-sm text-zinc-300">
-        <p className="flex items-center gap-2 font-medium text-white">
-          <Smartphone className="size-4 text-brand-soft" aria-hidden /> Conecte o WhatsApp da LOCAKAR <Badge tone="warning">Desconectado</Badge>
-        </p>
-        <ol className="list-decimal space-y-1.5 pl-5">
-          <li>
-            No celular com o número <strong>{COMPANY.whatsapp.display}</strong>, abra o WhatsApp.
-          </li>
-          <li>
-            Toque em <strong>⋮ (Android)</strong> ou <strong>Configurações (iPhone)</strong> → <strong>Dispositivos conectados</strong> → <strong>Conectar dispositivo</strong>.
-          </li>
-          <li>Aponte a câmera para o QR Code ao lado.</li>
-        </ol>
-        <p className="text-xs text-muted">O QR Code se renova sozinho a cada 20 segundos. Esta tela muda para “Conectado” assim que o celular ler o código.</p>
-        <Button variant="outline" size="sm" onClick={() => { setPairing(null); void load(); }} disabled={busy}>
+      <div className="space-y-2">
+        <div className="grid aspect-square w-full max-w-60 place-items-center rounded-xl bg-white p-3">
+          {status.qr ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={status.qr} alt={`QR Code para conectar o WhatsApp de ${orgName}`} className="size-full" />
+          ) : (
+            <RefreshCw className="size-8 animate-spin text-zinc-400" aria-label="Gerando QR Code" />
+          )}
+        </div>
+        <Button variant="outline" size="sm" className="w-full max-w-60" onClick={() => { setPairing(null); void load(true); }} disabled={busy}>
           <RefreshCw /> Gerar novo QR Code
         </Button>
-        <div className="space-y-2 border-t border-line pt-3">
-          <p className="font-medium text-white">Sem câmera? Conecte por código</p>
+      </div>
+      <div className="space-y-4 text-sm text-zinc-300">
+        <p className="flex flex-wrap items-center gap-2 font-medium text-white">
+          <Smartphone className="size-4 text-brand-soft" aria-hidden /> Conecte o WhatsApp — {orgName} <Badge tone="warning">Aguardando conexão</Badge>
+        </p>
+        <div className="space-y-1.5 rounded-xl border border-line bg-white/[0.02] p-3">
+          <p className="flex items-center gap-1.5 font-medium text-white"><QrCode className="size-4 text-brand-soft" aria-hidden /> Opção 1 — Ler QR Code com a câmera</p>
+          <ol className="list-decimal space-y-1 pl-5 text-xs text-zinc-300">
+            <li>Abra o WhatsApp no celular da locadora ({defaultPhone}).</li>
+            <li>Toque em <strong>⋮ (Android)</strong> ou <strong>Configurações (iPhone)</strong> → <strong>Dispositivos conectados</strong> → <strong>Conectar dispositivo</strong>.</li>
+            <li>Aponte a câmera para o QR Code ao lado (renova a cada 20s enquanto nenhum código estiver aberto).</li>
+          </ol>
+        </div>
+        <div className="space-y-2.5 rounded-xl border border-line bg-white/[0.02] p-3">
+          <p className="flex items-center gap-1.5 font-medium text-white"><KeyRound className="size-4 text-brand-soft" aria-hidden /> Opção 2 — Código de pareamento por número</p>
+          <p className="text-xs text-muted">Digite o número do WhatsApp com DDD para gerar o código de 8 caracteres e conectar sem câmera.</p>
           <div className="flex flex-wrap items-end gap-2">
             <Input aria-label="Celular do WhatsApp que será conectado" placeholder="(11) 99999-9999" inputMode="tel" value={pairPhone} onChange={(e) => setPairPhone(maskPhone(e.target.value))} className="h-9 max-w-48" />
-            <Button variant="outline" size="sm" onClick={pair} disabled={busy || pairPhone.replace(/\D/g, "").length < 10}>Gerar código</Button>
+            <Button size="sm" onClick={pair} disabled={busy || pairPhone.replace(/\D/g, "").length < 10}>
+              <KeyRound /> {pairing ? "Gerar novo código" : "Gerar código"}
+            </Button>
           </div>
           {pairing && (
-            <div role="status" className="space-y-1 rounded-xl border border-line bg-white/[0.03] p-3">
-              <p className="font-mono text-2xl tracking-[0.3em] text-white">{pairing}</p>
-              <p className="text-xs text-muted">No celular: Dispositivos conectados → Conectar dispositivo → <strong>Conectar com número de telefone</strong> → digite o código. Vale por cerca de 1 minuto.</p>
+            <div role="status" className="space-y-1 rounded-xl border border-brand/40 bg-brand/10 p-3">
+              <p className="font-mono text-2xl font-semibold tracking-[0.3em] text-white">{pairing}</p>
+              <p className="text-xs text-zinc-200">No celular: <strong>Dispositivos conectados → Conectar dispositivo → Conectar com número de telefone</strong> e digite o código acima (válido por ~1 minuto).</p>
             </div>
           )}
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, LogOut, Paperclip, RefreshCw, Send, Smartphone } from "lucide-react";
+import { Paperclip, Send, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ interface State {
   aiAvailable: boolean;
   /** Plano inclui o Copiloto IA (ausente = servidor antigo: liberado). */
   aiPlan?: boolean;
-  session: { engine: boolean; state?: string; qr?: string | null; pairingCode?: string | null; me?: { id: string | null } | null; error?: string };
+  session: { engine: boolean; state?: string; error?: string };
 }
 
 const LEVELS = [
@@ -31,13 +31,12 @@ async function api<T>(body?: object): Promise<T> {
   return json as T;
 }
 
-/** Copiloto da locadora no WhatsApp (motor Whaileys). Independente da conexão de notificações (Evolution). */
+/** Copiloto da locadora no WhatsApp: responde pelo número da locadora (Evolution API v2) aos gestores autorizados. */
 export function CopilotSettings() {
   const [s, setS] = useState<State | null>(null);
   const [draft, setDraft] = useState<State["config"] | null>(null);
   const [phones, setPhones] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pairPhone, setPairPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   // Falha de carga vira aviso fixo no cartão (sem toast repetido a cada atualização).
@@ -74,48 +73,28 @@ export function CopilotSettings() {
 
   return (
     <div className="grid gap-5 sm:col-span-2">
-      <p className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
-        Use um número diferente do WhatsApp de notificações acima. O mesmo chip conectado nos dois motores ao mesmo tempo derruba as conexões.
-      </p>
-
-      {/* Sessão */}
-      <div className="grid gap-3 md:grid-cols-[200px_1fr]">
-        {!s.session.engine ? (
-          <p className="text-sm text-amber-300 md:col-span-2">Motor do Copiloto não configurado no servidor (WHAILEYS_API_URL, WHAILEYS_API_KEY e WHAILEYS_WEBHOOK_SECRET).</p>
-        ) : connected ? (
-          <div className="flex items-center gap-3 md:col-span-2">
-            <Smartphone className="size-8 text-emerald-300" aria-hidden />
-            <div>
-              <p className="flex items-center gap-2 font-medium">Copiloto conectado <Badge tone="success">Ativo</Badge></p>
-              <p className="text-sm text-muted">{s.session.me?.id?.split(/[:@]/)[0] ?? "número conectado"} · abra a conversa com você mesmo e digite <strong>menu</strong>.</p>
-            </div>
-            <div className="ml-auto flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" disabled={busy} onClick={() => act({ action: "test" }, "Card de teste enviado ao seu WhatsApp.")}><Send /> Testar botões</Button>
-              <Button variant="ghost" size="sm" disabled={busy} onClick={() => confirm("Desconectar o Copiloto deste WhatsApp?") && act({ action: "disconnect" }, "Copiloto desconectado.")}><LogOut /> Desconectar</Button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <div className="grid aspect-square w-full max-w-48 place-items-center rounded-xl bg-white p-2">
-              {s.session.qr ? (
-                // eslint-disable-next-line @next/next/no-img-element -- QR em data URL gerado pelo motor
-                <img src={s.session.qr} alt="QR Code para conectar o WhatsApp do Copiloto" className="size-full" />
-              ) : <Bot className="size-10 text-zinc-400" aria-hidden />}
-            </div>
-            <div className="space-y-3 text-sm text-zinc-300">
-              <p className="flex items-center gap-2 font-medium text-white">Conecte o WhatsApp do Copiloto <Badge tone="warning">{s.session.state === "connecting" ? "Aguardando leitura" : "Desconectado"}</Badge></p>
-              {s.session.error && <p className="text-xs text-red-300">{s.session.error}</p>}
-              <p>WhatsApp → Dispositivos conectados → Conectar dispositivo → leia o QR. Ou use o código de pareamento.</p>
-              {s.session.pairingCode && <p className="font-mono text-lg tracking-widest text-white">{s.session.pairingCode}</p>}
-              <div className="flex flex-wrap items-end gap-2">
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => act({ action: "connect" })}><RefreshCw /> Gerar QR Code</Button>
-                <Input aria-label="Telefone para código de pareamento" placeholder="(11) 99999-9999" inputMode="tel" value={pairPhone} onChange={(e) => setPairPhone(e.target.value)} className="h-9 max-w-44" />
-                <Button variant="ghost" size="sm" disabled={busy || !pairPhone} onClick={() => act({ action: "connect", phone: pairPhone })}>Código de pareamento</Button>
-              </div>
-            </div>
-          </>
-        )}
+      {/* Canal: o número da locadora (conectado em "WhatsApp das notificações") */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Smartphone className={connected ? "size-8 text-emerald-300" : "size-8 text-zinc-500"} aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2 font-medium">
+            Copiloto pelo WhatsApp da locadora <Badge tone={connected ? "success" : "warning"}>{connected ? "Conectado" : "Desconectado"}</Badge>
+          </p>
+          <p className="text-sm text-muted">
+            {!s.session.engine
+              ? "WhatsApp não configurado no servidor."
+              : connected
+                ? "Gestores autorizados escrevem para o número da locadora e digitam menu."
+                : "Conecte o número em WhatsApp das notificações (acima) para o Copiloto responder."}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" disabled={busy || !connected || !draft.adminPhones.length} onClick={() => act({ action: "test" }, "Card de teste enviado ao primeiro gestor autorizado.")}>
+          <Send /> Testar botões
+        </Button>
       </div>
+      <p className="rounded-xl border border-amber-400/30 bg-amber-400/5 p-3 text-xs text-amber-200">
+        O Copiloto só responde a celulares da lista de gestores autorizados, diferentes do chip conectado. Mensagens enviadas pelo próprio número da locadora nunca são comandos.
+      </p>
 
       {/* Configuração */}
       <div className="grid gap-4 sm:grid-cols-2">
@@ -127,14 +106,14 @@ export function CopilotSettings() {
           <Select id="cp-mode" value={draft.mode} options={[{ value: "hybrid", label: "Híbrido: botões + IA só para áudio, foto, PDF e texto livre (recomendado)" }, { value: "buttons", label: "Somente botões e menus (zero IA)" }]} onChange={(e) => setDraft({ ...draft, mode: e.target.value as "buttons" | "hybrid" })} />
         </Field>
         {s.aiPlan === false && <UpgradeCard feature="ai_copilot" />}
-        <Field label="Gestores autorizados (um por linha)" htmlFor="cp-phones" className="sm:col-span-2" hint="Além da conversa com você mesmo, só estes números podem usar o Copiloto. Nenhum outro número recebe dados.">
+        <Field label="Gestores autorizados (um por linha)" htmlFor="cp-phones" className="sm:col-span-2" hint="Só estes números podem usar o Copiloto, escrevendo para o WhatsApp da locadora. Nenhum outro número recebe dados da gestão.">
           <Textarea id="cp-phones" value={phones} onChange={(e) => setPhones(e.target.value)} placeholder="(11) 99999-9999" />
         </Field>
         <div className="grid gap-3 rounded-xl border border-line p-4 sm:col-span-2">
-          <Checkbox label="Autoatendimento de clientes neste número (pagar, locação, ocorrência, documentos, vistoria, reserva, contrato e app oficial)" checked={draft.customerBot} onChange={(e) => setDraft({ ...draft, customerBot: e.target.checked })} />
-          <p className="text-xs text-muted">Clientes e visitantes que escreverem para o número do Copiloto recebem menus com botões, sem IA. Gestores e a conversa com você mesmo continuam no Copiloto. Dados pessoais só após os 4 primeiros dígitos do CPF.</p>
-          <Checkbox label="Cobrança com botões por este número ([Pagar Pix] [Cartão] [Abrir App])" disabled={!draft.customerBot} checked={draft.customerBot && draft.chargeButtons} onChange={(e) => setDraft({ ...draft, chargeButtons: e.target.checked })} />
-          <p className="text-xs text-muted">Só das 8h às 20h e com o WhatsApp do Copiloto conectado. Fora disso, ou se falhar, a cobrança sai pela Evolution como sempre.</p>
+          <Checkbox label="Autoatendimento de clientes no WhatsApp da locadora (pagar, locação, ocorrência, documentos, vistoria, reserva, contrato e app oficial)" checked={draft.customerBot} onChange={(e) => setDraft({ ...draft, customerBot: e.target.checked })} />
+          <p className="text-xs text-muted">Clientes e visitantes recebem o menu nas conversas em modo Botões (tela Conversas), sem IA. Gestores autorizados continuam no Copiloto. Dados pessoais só após os 4 primeiros dígitos do CPF.</p>
+          <Checkbox label="Cobrança com botões ([Pagar Pix] [Cartão] [Abrir App])" disabled={!draft.customerBot} checked={draft.customerBot && draft.chargeButtons} onChange={(e) => setDraft({ ...draft, chargeButtons: e.target.checked })} />
+          <p className="text-xs text-muted">Só das 8h às 20h e com “Botões e listas no WhatsApp” ligado acima. Fora disso, ou se o botão falhar, a cobrança sai em texto com QR Code, como sempre.</p>
           <Field label="Máximo de respostas por hora para cada cliente" htmlFor="cp-rate" hint="Protege o chip contra bloqueio (5 a 200).">
             <Input id="cp-rate" type="number" min={5} max={200} value={draft.customerRate} onChange={(e) => setDraft({ ...draft, customerRate: Number(e.target.value) })} className="max-w-32" />
           </Field>

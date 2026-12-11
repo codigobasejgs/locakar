@@ -12,7 +12,8 @@ import { allowed } from "./guard";
 import { isMenuCommand, parseAmount, type CopilotEvent } from "./parse";
 
 export interface Opt { id: string; title: string; description?: string }
-export interface Reply { text: string; buttons?: Opt[]; list?: { button: string; rows: Opt[] } }
+export interface ReplySection { title: string; rows: Opt[] }
+export interface Reply { text: string; buttons?: Opt[]; list?: { button: string; rows: Opt[] }; sections?: ReplySection[] }
 export interface Session { step: string; data: Record<string, unknown> }
 export interface FlowConfig { level: number; mode: "buttons" | "hybrid"; aiAvailable: boolean; orgName: string }
 export interface FlowData { vehicles: FleetVehicle[]; clients: Client[]; rentals: Rental[]; reservations: Reservation[]; expenses: Expense[]; maintenance: Maintenance[]; fines: Fine[] }
@@ -53,7 +54,7 @@ const MAX_ROWS = 10;
 
 /** Texto final: opções numeradas sempre presentes (aparelhos sem botões respondem com o número). */
 export function render(r: Reply) {
-  const opts = r.list?.rows ?? r.buttons ?? [];
+  const opts = r.sections?.flatMap((s) => s.rows) ?? r.list?.rows ?? r.buttons ?? [];
   const numbered = opts.length ? `\n\n${opts.map((o, i) => `${i + 1}. ${o.title}${o.description ? ` — ${o.description}` : ""}`).join("\n")}\n_Responda com o número ou toque na opção._` : "";
   return { text: r.text + numbered, options: opts };
 }
@@ -95,16 +96,35 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
     const dueToday = openReceipts(d, today, "today").reduce((s, o) => s + o.amount, 0);
     const late = new Set(openReceipts(d, today, "late").map((o) => o.rental.clientId)).size;
     const openMnt = d.maintenance.filter((m) => m.status !== "done").length;
+    const openFines = d.fines.filter((f) => f.status !== "paid" && f.status !== "contested").length;
     say({
-      text: `🚗 *PAINEL — ${cfg.orgName}*\n\n💵 Recebido hoje: ${formatCurrency(paidToday)}\n⚠️ Em aberto hoje: ${formatCurrency(dueToday)}\n🚨 Inadimplentes: ${late} cliente(s)\n🔧 Manutenções abertas: ${openMnt}`,
-      list: { button: "Abrir menu", rows: [
-        { id: "m:charges", title: "💰 Cobranças e Baixas", description: "Quem deve hoje, atrasados e baixa" },
-        { id: "m:fin", title: "📊 Resumo Financeiro", description: "Faturamento, custos e lucro" },
-        ...(canWrite ? [{ id: "m:exp", title: "💸 Registrar Despesa", description: "Passo a passo guiado" }] : []),
-        { id: "m:mnt", title: "🔧 Manutenções", description: "Pendências e lançamentos" },
-        { id: "m:fleet", title: "🚗 Frota e Locações", description: "Status, KM e contratos" },
-        { id: "m:clients", title: "👥 Clientes", description: "Buscar cliente" },
-      ] },
+      text: `🚗 *PAINEL — ${cfg.orgName}*\n\n💵 Recebido hoje: ${formatCurrency(paidToday)}\n⚠️ Em aberto hoje: ${formatCurrency(dueToday)}\n🚨 Inadimplentes: ${late} cliente(s)\n🔧 Manutenções abertas: ${openMnt}${openFines ? `\n⚠️ Multas abertas: ${openFines}` : ""}`,
+      sections: [
+        {
+          title: "1/3 • Financeiro",
+          rows: [
+            { id: "m:charges", title: "💰 Cobranças e Baixas", description: "Quem deve hoje, atrasados e baixa" },
+            { id: "m:fin", title: "📊 Resumo Financeiro", description: "Faturamento, custos e lucro" },
+            ...(canWrite ? [{ id: "m:exp", title: "💸 Registrar Despesa", description: "Passo a passo guiado" }] : []),
+          ],
+        },
+        {
+          title: "2/3 • Frota e Operação",
+          rows: [
+            { id: "m:fleet", title: "🚗 Frota e Locações", description: "Status, KM e contratos" },
+            { id: "m:mnt", title: "🔧 Manutenções", description: "Pendências e lançamentos" },
+            { id: "m:fines", title: "⚠️ Multas", description: "Autos, prazos e valores" },
+          ],
+        },
+        {
+          title: "3/3 • Clientes e Agenda",
+          rows: [
+            { id: "m:clients", title: "👥 Clientes", description: "Buscar cliente e CNH" },
+            { id: "m:rentals", title: "🔑 Locações ativas", description: "Contratos em andamento" },
+            { id: "m:res", title: "📅 Reservas", description: "Pedidos e agenda da frota" },
+          ],
+        },
+      ],
     });
   };
 
@@ -222,6 +242,39 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
         if (arg === "mnt") return say({ text: "🔧 *Manutenções*", buttons: [{ id: "mnt:open", title: "⚠️ Alertas e abertas" }, ...(canWrite ? [{ id: "mnt:new", title: "➕ Nova manutenção" }] : []), MENU] });
         if (arg === "fleet") return say({ text: "🚗 *Frota e Locações*", buttons: [{ id: "fleet:available", title: "✅ Disponíveis" }, { id: "fleet:rented", title: "🔑 Alugados" }, { id: "fleet:maintenance", title: "🔧 Em manutenção" }] });
         if (arg === "clients") { next = { step: "clients:search", data: {} }; return say({ text: "👥 Digite nome, telefone ou CPF do cliente:", buttons: [MENU] }); }
+        if (arg === "fines") {
+          const d = await data();
+          const open = d.fines.filter((f) => f.status !== "paid" && f.status !== "contested").sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+          if (!open.length) return say({ text: "⚠️ *Multas*\n\nNenhuma multa em aberto. ✅", buttons: [MENU] });
+          const lines = open.slice(0, 12).map((f) => {
+            const pl = d.vehicles.find((v) => v.id === f.vehicleId)?.plate ?? "—";
+            const cl = d.clients.find((c) => c.id === f.clientId)?.name.split(" ")[0] ?? "Sem motorista";
+            return `• *${pl}* (${cl}) — ${formatCurrency(f.amount)} · auto ${f.noticeNumber} · vence ${formatDate(f.dueDate)}${f.dueDate < today ? " (vencida)" : ""}`;
+          });
+          return say({ text: `⚠️ *Multas em aberto* (${open.length})\nTotal: ${formatCurrency(open.reduce((s, f) => s + f.amount, 0))}\n\n${lines.join("\n")}`, buttons: [MENU] });
+        }
+        if (arg === "rentals") {
+          const d = await data();
+          const active = d.rentals.filter((r) => r.status === "active" || r.status === "late" || r.status === "pending");
+          if (!active.length) return say({ text: "🔑 *Locações ativas*\n\nNenhuma locação em andamento.", buttons: [MENU] });
+          const lines = active.slice(0, 12).map((r) => {
+            const pl = d.vehicles.find((v) => v.id === r.vehicleId)?.plate ?? "—";
+            const cl = d.clients.find((c) => c.id === r.clientId)?.name ?? "Cliente";
+            return `• *${pl}* — ${cl} · ${formatCurrency(billingOf(r).amount)} · ${r.status === "late" ? "🚨 em atraso" : "✅ ativa"} (até ${formatDate(r.endDate)})`;
+          });
+          return say({ text: `🔑 *Locações em andamento* (${active.length})\n\n${lines.join("\n")}`, buttons: [{ id: "m:charges", title: "💰 Cobranças" }, MENU] });
+        }
+        if (arg === "res") {
+          const d = await data();
+          const open = d.reservations.filter((r) => r.status === "pending" || r.status === "confirmed").sort((a, b) => a.startDate.localeCompare(b.startDate));
+          if (!open.length) return say({ text: "📅 *Reservas*\n\nNenhuma reserva pendente ou confirmada.", buttons: [MENU] });
+          const lines = open.slice(0, 12).map((r) => {
+            const v = d.vehicles.find((x) => x.id === r.vehicleId)?.name ?? "Veículo";
+            const cl = d.clients.find((c) => c.id === r.clientId)?.name ?? "Cliente";
+            return `• *${v}* — ${cl} · ${formatDate(r.startDate)} a ${formatDate(r.endDate)} (${r.status === "pending" ? "aguardando" : "confirmada"})`;
+          });
+          return say({ text: `📅 *Reservas ativas* (${open.length})\n\n${lines.join("\n")}`, buttons: [MENU] });
+        }
         return menu();
       case "ch":
         if (arg === "today") return receiptsList("today", `📅 *Vencendo hoje (${formatDate(today)})*`);

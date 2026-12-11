@@ -1,8 +1,9 @@
 /**
- * Card do autoatendimento → botões nativos da Evolution API v2 (puro; testado em scripts/check-evolution-cards.ts).
- * Sempre usa sendButtons (até 3 botões clicáveis na bolha, nunca gaveta de lista "Ver opções").
- * Quando um menu tem mais de 3 opções, pagina em blocos de botões com "➕ Mais opções" (evo_more:<offset>).
- * Se a Evolution recusar o envio interativo, envia uma única vez o menu completo em texto numerado.
+ * Card do autoatendimento / Copiloto → botões nativos completos da Evolution API v2 (puro).
+ * - 1 a 3 opções: `sendButtons` (1 bolha com até 3 botões clicáveis).
+ * - 4 a 30 opções: `sendCarousel` (1 única mensagem com cards deslizáveis de até 3 botões cada,
+ *   mostrando TODOS os botões de uma só vez, sem precisar clicar em "Mais opções").
+ * - Reserva: se o envio interativo falhar, envia o menu completo em texto numerado.
  */
 export interface CardOption {
   id: string;
@@ -10,29 +11,47 @@ export interface CardOption {
   description?: string;
 }
 
+export interface CardSection {
+  title: string;
+  rows: CardOption[];
+}
+
 export interface CardLike {
   text: string;
   buttons?: CardOption[];
-  sections?: { title: string; rows: CardOption[] }[];
+  sections?: CardSection[];
   buttonText?: string;
 }
 
 export const MAX_REPLY_BUTTONS = 3;
-export const MORE_PREFIX = "evo_more:";
+export const MAX_CAROUSEL_CARDS = 10;
+export const MAX_INTERACTIVE_OPTIONS = MAX_REPLY_BUTTONS * MAX_CAROUSEL_CARDS; // 30 botões
 
-/** Opções do card, na ordem em que aparecem (a mesma usada para "1", "2", ...). */
-export const cardOptions = (c: CardLike): CardOption[] => c.sections?.flatMap((s) => s.rows) ?? c.buttons ?? [];
+/** Todas as opções do card, na ordem exata em que aparecem (mesma ordem para resposta por número "1", "2"...). */
+export function cardOptions(c: CardLike): CardOption[] {
+  const raw = c.sections?.flatMap((s) => s.rows) ?? c.buttons ?? [];
+  const seen = new Set<string>();
+  const out: CardOption[] = [];
+  for (const o of raw) {
+    if (!o?.id || seen.has(o.id)) continue;
+    seen.add(o.id);
+    out.push(o);
+    if (out.length >= MAX_INTERACTIVE_OPTIONS) break;
+  }
+  return out;
+}
 
 /** Remove a lista numerada anexada por `toCard`/`render` para que a bolha com botões fique limpa. */
 export function stripNumberedTail(text: string): string {
   return text.replace(/\n\n1\. [\s\S]*?\n_Responda com o número[^_]*_$/u, "").trim();
 }
 
-/** Texto com todas as opções numeradas (reserva caso o envio de botões falhe, ou quando o teste está desligado). */
+/** Texto com todas as opções numeradas (reserva caso o envio interativo falhe, ou quando botões estão desligados). */
 export function numberedText(c: CardLike): string {
   const opts = cardOptions(c);
-  if (!opts.length || /\n1\. /.test(c.text)) return c.text;
-  return `${c.text}\n\n${opts.map((o, i) => `${i + 1}. ${o.title}`).join("\n")}\n_Responda com o número._`;
+  const base = stripNumberedTail(c.text) || c.text;
+  if (!opts.length || /\n1\. /.test(base)) return base;
+  return `${base}\n\n${opts.map((o, i) => `${i + 1}. ${o.title}${o.description ? ` — ${o.description}` : ""}`).join("\n")}\n_Responda com o número._`;
 }
 
 const clip = (s: string, n: number) => {
@@ -41,7 +60,7 @@ const clip = (s: string, n: number) => {
 };
 
 /**
- * Títulos de 1 a 20 caracteres sem repetição (a validação V2 da Evolution rejeita displayText vazio, >20 ou duplicado).
+ * Títulos de 1 a 20 caracteres sem repetição dentro do mesmo card (exigência do validador V2 da Evolution).
  */
 export function uniqueButtonTitles(buttons: CardOption[]): { id: string; displayText: string }[] {
   const used = new Set<string>();
@@ -58,61 +77,101 @@ export function uniqueButtonTitles(buttons: CardOption[]): { id: string; display
   });
 }
 
-/**
- * Fatia uma lista de opções em uma página de até 3 botões clicáveis.
- * - <= 3 opções: devolve todas em 1 tela, sem paginação.
- * - > 3 opções: mostra 2 opções + "➕ Mais opções" (`evo_more:<próximo>`), ou os 3 finais na última página.
- */
-export function pageOfButtons(all: CardOption[], offset = 0): CardOption[] {
-  if (all.length <= MAX_REPLY_BUTTONS) return all;
-  const safeOffset = offset >= 0 && offset < all.length ? offset : 0;
-  const rest = all.slice(safeOffset);
-  if (rest.length <= MAX_REPLY_BUTTONS) {
-    if (rest.length < MAX_REPLY_BUTTONS && safeOffset > 0 && !rest.some((o) => o.id === `${MORE_PREFIX}0`)) {
-      return [...rest, { id: `${MORE_PREFIX}0`, title: "↩️ Início" }];
-    }
-    return rest;
+/** Agrupa as opções em blocos de até 3 botões para o carrossel, respeitando seções temáticas quando já cabem. */
+export function groupIntoCards(c: CardLike): { title: string; rows: CardOption[] }[] {
+  const seen = new Set<string>();
+  const takeUnique = (rows: CardOption[]) =>
+    rows.filter((r) => {
+      if (!r?.id || seen.has(r.id)) return false;
+      seen.add(r.id);
+      return true;
+    });
+
+  const sections = (c.sections ?? []).map((s) => ({ title: s.title, rows: takeUnique(s.rows) })).filter((s) => s.rows.length > 0);
+  if (sections.length > 1 && sections.every((s) => s.rows.length <= MAX_REPLY_BUTTONS)) {
+    return sections.slice(0, MAX_CAROUSEL_CARDS);
   }
-  return [rest[0], rest[1], { id: `${MORE_PREFIX}${safeOffset + 2}`, title: "➕ Mais opções" }];
+
+  const flat = sections.length ? sections.flatMap((s) => s.rows) : takeUnique(c.buttons ?? []);
+  const cards: { title: string; rows: CardOption[] }[] = [];
+  for (let i = 0; i < flat.length && cards.length < MAX_CAROUSEL_CARDS; i += MAX_REPLY_BUTTONS) {
+    const chunk = flat.slice(i, i + MAX_REPLY_BUTTONS);
+    const singleTitle = sections.length === 1 && sections[0].title && sections[0].title !== "Opções" ? sections[0].title : "Opções";
+    const totalPages = Math.min(MAX_CAROUSEL_CARDS, Math.ceil(flat.length / MAX_REPLY_BUTTONS));
+    cards.push({ title: totalPages > 1 ? `${singleTitle} (${cards.length + 1}/${totalPages})` : singleTitle, rows: chunk });
+  }
+  return cards;
 }
 
+export type EvolutionInteractiveRequest = {
+  path: "sendButtons" | "sendCarousel";
+  body: Record<string, unknown>;
+  allOptions: CardOption[];
+  /** Grupos de até 3 botões caso a instância precise enviar bolhas `sendButtons` em vez de carrossel. */
+  fallbackButtonGroups: { text: string; buttons: CardOption[] }[];
+};
+
 /**
- * Corpo do POST `/message/sendButtons/<inst>` compatível com o motor INTERACTIVE_V2 da Evolution:
- * - sempre botões clicáveis (mesmo quando o fluxo original declarou `sections`/`list`);
- * - title vazio + description limpa (até 1024 chars), footer <= 60 chars, até 3 botões reply únicos.
+ * Monta a requisição interativa para a Evolution API v2:
+ * - <= 3 opções → `sendButtons` (1 bolha com todos os botões);
+ * - 4..30 opções → `sendCarousel` (1 mensagem com cards deslizáveis de até 3 botões; zero "Mais opções").
  */
-export function evolutionInteractive(c: CardLike, number: string, offset = 0): { path: "sendButtons"; body: Record<string, unknown>; pageButtons: CardOption[] } | null {
-  const all = cardOptions(c);
-  if (!all.length) return null;
-  const pageButtons = pageOfButtons(all, offset);
+export function evolutionInteractive(c: CardLike, number: string): EvolutionInteractiveRequest | null {
+  const allOptions = cardOptions(c);
+  if (!allOptions.length) return null;
   const clean = stripNumberedTail(c.text) || "Escolha uma opção:";
-  const buttons = uniqueButtonTitles(pageButtons).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id }));
+
+  if (allOptions.length <= MAX_REPLY_BUTTONS) {
+    const buttons = uniqueButtonTitles(allOptions).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id }));
+    return {
+      path: "sendButtons",
+      allOptions,
+      fallbackButtonGroups: [],
+      body: {
+        number,
+        title: "",
+        description: clip(clean, 1024),
+        footer: "Toque em um botão abaixo.",
+        buttons,
+      },
+    };
+  }
+
+  const groups = groupIntoCards(c);
+  const cards = groups.map((g, idx) => {
+    const lines = g.rows.map((r) => `• *${r.title}*${r.description ? ` — ${r.description}` : ""}`).join("\n");
+    return {
+      title: clip(g.title || `Opções ${idx + 1}`, 60),
+      body: clip(lines || "Escolha abaixo:", 1024),
+      footer: "Toque para selecionar",
+      buttons: uniqueButtonTitles(g.rows).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id })),
+    };
+  });
+
+  const fallbackButtonGroups = groups.map((g, idx) => ({
+    text: idx === 0 ? `${clean}\n\n*${g.title}*` : `*${g.title}*`,
+    buttons: g.rows,
+  }));
+
   return {
-    path: "sendButtons",
-    pageButtons,
+    path: "sendCarousel",
+    allOptions,
+    fallbackButtonGroups,
     body: {
       number,
-      title: "",
-      description: clip(clean, 1024),
-      footer: "Toque em um botão abaixo.",
-      buttons,
+      body: clip(clean, 1024),
+      footer: "Deslize pro lado para ver todos os botões",
+      cards,
     },
   };
-}
-
-/** Extrai o offset de um clique em `evo_more:<offset>`, ou null se não for paginação. */
-export function parseMoreOffset(ev: { kind: string; id?: string }): number | null {
-  if (ev.kind !== "action" || !ev.id?.startsWith(MORE_PREFIX)) return null;
-  const n = Number(ev.id.slice(MORE_PREFIX.length));
-  return Number.isInteger(n) && n >= 0 && n < 100 ? n : null;
 }
 
 /* ---------- Atendimento humano ---------- */
 
 export const HUMAN_ID = "human";
-const HUMAN_OPT: CardOption = { id: HUMAN_ID, title: "🙋 Atendente", description: "Falar com a equipe" };
+const HUMAN_OPT: CardOption = { id: HUMAN_ID, title: "🙋 Falar com atendente", description: "Atendimento humano da equipe" };
 
-/** Toque em "Atendente" ou texto pedindo uma pessoa. */
+/** Toque em "Falar com atendente" ou texto pedindo uma pessoa. */
 export function isHumanRequest(ev: { kind: string; id?: string; text?: string }) {
   if (ev.kind === "action") return ev.id === HUMAN_ID;
   if (ev.kind === "text") return /^(atendente|humano|pessoa|suporte|falar com (um |uma )?(atendente|pessoa|humano))$/i.test((ev.text ?? "").trim());
@@ -120,23 +179,30 @@ export function isHumanRequest(ev: { kind: string; id?: string; text?: string })
 }
 
 /**
- * Acrescenta "🙋 Atendente" apenas nos menus principais (`c:*` ou `v:*`), preservando submenus curtos
- * (como documentos, parcelas e formas de pagamento) em uma única tela de até 3 botões.
+ * Garante que "🙋 Falar com atendente" esteja no PRIMEIRO card dos menus principais (`c:*` ou `v:*`),
+ * para que o cliente fale com a equipe em 1 toque sem precisar navegar por várias opções.
  */
 export function withHumanOption<C extends CardLike>(c: C): C {
   const opts = cardOptions(c);
   const isMainMenu = opts.some((o) => o.id.startsWith("c:") || o.id.startsWith("v:"));
-  if (!isMainMenu || opts.some((o) => o.id === HUMAN_ID) || opts.length >= 10) return c;
+  if (!isMainMenu || opts.some((o) => o.id === HUMAN_ID) || opts.length >= MAX_INTERACTIVE_OPTIONS) return c;
   if (c.sections?.length) {
-    const sections = c.sections.map((s, i) => (i === c.sections!.length - 1 ? { ...s, rows: [...s.rows, HUMAN_OPT] } : s));
-    return { ...c, sections };
+    const first = c.sections[0];
+    if (first.rows.length < MAX_REPLY_BUTTONS) {
+      return { ...c, sections: [{ ...first, rows: [...first.rows, HUMAN_OPT] }, ...c.sections.slice(1)] };
+    }
+    // Se o 1º card já tem 3 itens, coloca o Atendente como 3º botão do 1º card e empurra o excedente para o próximo.
+    const displaced = first.rows[MAX_REPLY_BUTTONS - 1];
+    const head = { ...first, rows: [...first.rows.slice(0, MAX_REPLY_BUTTONS - 1), HUMAN_OPT] };
+    const rest = c.sections.slice(1);
+    const tail = rest.length ? [{ ...rest[0], rows: [displaced, ...rest[0].rows] }, ...rest.slice(1)] : [{ title: "Mais serviços", rows: [displaced] }];
+    return { ...c, sections: [head, ...tail] };
   }
   return { ...c, buttons: [...(c.buttons ?? []), HUMAN_OPT] };
 }
 
 /* ---------- Controle de ativação por conversa / telefone ---------- */
 
-/** Telefones de teste (dígitos) normalizados: "(11) 9 9999-0000" → "5511999990000". Vazios e inválidos saem. */
 export function normalizeTestPhones(input: unknown): string[] {
   if (!Array.isArray(input)) return [];
   const out = new Set<string>();
@@ -150,7 +216,6 @@ export function normalizeTestPhones(input: unknown): string[] {
   return [...out];
 }
 
-/** Números equivalentes no Brasil (com e sem o 9º dígito do celular). */
 export function phoneVariants(phone: string): string[] {
   const d = phone.replace(/\D/g, "");
   const m = /^55(\d{2})(9?)(\d{8})$/.exec(d);
@@ -158,17 +223,9 @@ export function phoneVariants(phone: string): string[] {
   return [...new Set([`55${m[1]}9${m[3]}`, `55${m[1]}${m[3]}`])];
 }
 
-/** A conversa está na lista restrita de telefones? */
 export const isTestPhone = (phone: string | null | undefined, list: string[]) =>
   Boolean(phone) && phoneVariants(phone!).some((v) => list.some((t) => phoneVariants(t).includes(v)));
 
-/**
- * Define se esta conversa usa botões nativos na Evolution:
- * - `enabled = false` → desligado geral (reversão imediata para texto numerado).
- * - `enabled = true` e `phones` vazio → vale para qualquer conversa que a equipe pôs em modo "Botões" na tela Conversas
- *   (as demais conversas da Evolution nascem e ficam em "Humano").
- * - `enabled = true` e `phones` preenchido → restringe apenas aos telefones listados.
- */
 export function isEvolutionButtonsActive(enabled: boolean | undefined, phones: string[] | undefined, phone: string | null | undefined): boolean {
   if (!enabled) return false;
   if (!phones?.length) return true;

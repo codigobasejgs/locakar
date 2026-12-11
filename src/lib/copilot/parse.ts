@@ -1,4 +1,4 @@
-/** Mensagem do WhatsApp (Baileys/Whaileys) → evento do Copiloto. Puro, sem I/O. */
+/** Mensagem do WhatsApp (formato Baileys, entregue pela Evolution) → evento do Copiloto. Puro, sem I/O. */
 export type CopilotEvent =
   | { kind: "action"; id: string }
   | { kind: "text"; text: string }

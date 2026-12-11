@@ -1,6 +1,6 @@
 // Caixa de conversas do WhatsApp: etiquetas, modos por plano, resposta automática, texto/telefone das mensagens, junção de históricos.
 import assert from "node:assert/strict";
-import { allowedModes, autoReplyFor, cleanLabels, defaultMode, isDirectJid, isoAt, mergeChats, mergeMessages, phoneOf, textOf, type Chat } from "../src/lib/whatsapp/inbox";
+import { PROVIDERS, allowedModes, autoReplyFor, cleanLabels, defaultMode, isDirectJid, isoAt, mergeChats, mergeMessages, phoneOf, textOf, type Chat } from "../src/lib/whatsapp/inbox";
 
 // Etiquetas
 assert.deepEqual(cleanLabels(["Lead", " lead ", "", "Em   negociação"]), ["Lead", "Em negociação"], "sem vazias/repetidas, espaços normalizados");
@@ -14,7 +14,7 @@ assert.deepEqual(allowedModes({ buttons: false, ai: false }), ["human"], "Essenc
 assert.deepEqual(allowedModes({ buttons: true, ai: false }), ["human", "buttons"]);
 assert.deepEqual(allowedModes({ buttons: false, ai: true }), ["human"], "IA exige WhatsApp por botões");
 assert.deepEqual(allowedModes({ buttons: true, ai: true }), ["human", "buttons", "ai"]);
-assert.equal(defaultMode("whaileys"), "buttons", "Whaileys mantém o autoatendimento de sempre");
+assert.deepEqual(PROVIDERS, ["evolution"], "Somente a Evolution é selecionável");
 assert.equal(defaultMode("evolution"), "human", "Evolution nunca respondia sozinha");
 
 // Resposta automática: humano pausa; própria mensagem nunca; modo fora do plano não responde

@@ -1,17 +1,16 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { defaultMode, isDirectJid, isoAt, mergeChats, mergeMessages, phoneOf, textOf, type Chat, type Message, type Mode, type Provider } from "@/lib/whatsapp/inbox";
+import { samePhone } from "@/lib/copilot/guard";
 import { requireOrg, siteUrl } from "@/lib/server/org-context";
 import { serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
 import { evo, isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
-import { isWhaileysEnabled, whaileysSend, whaileysStatus } from "@/lib/server/whaileys";
 import { evolutionInteractive, numberedText, stripNumberedTail, type CardLike } from "@/lib/whatsapp/evolution-cards";
 
 /**
  * Conversas do WhatsApp no painel. Tudo pelo serviceDb() (já filtrado pela locadora do contexto).
- * Evolution: histórico lido ao vivo da própria Evolution + o que passou pelo webhook.
- * Whaileys: o motor não guarda histórico; vale o que passou pelo webhook a partir da ativação.
+ * Histórico lido ao vivo da própria Evolution + o que passou pelo webhook.
  */
 
 type Row = Record<string, unknown>;
@@ -116,6 +115,22 @@ export async function ensureEvolutionWebhook(): Promise<"ours" | "foreign" | "of
 
 /* ---------- Leitura para o painel ---------- */
 
+async function managerPhones(): Promise<string[]> {
+  const { data, error } = await serviceDb().from("copilot_config").select("admin_phones").maybeSingle();
+  if (error) throw new HttpError(503, "Não foi possível verificar as permissões da conversa.");
+  return data?.admin_phones ?? [];
+}
+function customerThread(jid: string, phone: string | null, admins: string[]) {
+  const pn = phone ?? phoneOf({ remoteJid: jid });
+  return pn ? !admins.some((a) => samePhone(a, pn)) : admins.length === 0;
+}
+export async function requireCustomerThread(jid: string) {
+  const admins = await managerPhones();
+  if (!admins.length) return;
+  const { data } = await serviceDb().from("whatsapp_conversations").select("phone").eq("provider", "evolution").eq("jid", jid).maybeSingle();
+  if (!customerThread(jid, data?.phone ?? null, admins)) throw new HttpError(403, "Conversa reservada à gestão.");
+}
+
 async function savedChats(provider: Provider): Promise<Chat[]> {
   const { data } = await serviceDb().from("whatsapp_conversations").select("jid,name,phone,last_text,last_at,mode,labels").eq("provider", provider).order("last_at", { ascending: false, nullsFirst: false }).limit(150);
   return (data ?? []).map(toChat);
@@ -123,9 +138,11 @@ async function savedChats(provider: Provider): Promise<Chat[]> {
 
 export async function listChats(provider: Provider): Promise<{ chats: Chat[]; live: boolean }> {
   const saved = await savedChats(provider);
-  if (provider !== "evolution" || !isWhatsAppEnabled()) return { chats: saved, live: false };
-  try { return { chats: mergeChats(await evolutionChats(), saved), live: true }; }
-  catch { return { chats: saved, live: false }; }
+  const admins = await managerPhones();
+  const visible = (chats: Chat[]) => chats.filter((c) => customerThread(c.id, c.phone, admins));
+  if (!isWhatsAppEnabled()) return { chats: visible(saved), live: false };
+  try { return { chats: visible(mergeChats(await evolutionChats(), saved)), live: true }; }
+  catch { return { chats: visible(saved), live: false }; }
 }
 
 export async function listMessages(provider: Provider, jid: string): Promise<Message[]> {
@@ -146,43 +163,73 @@ export async function updateConversation(provider: Provider, jid: string, patch:
 }
 
 /**
- * Card do autoatendimento pela Evolution. `interactive`: envia botões clicáveis (sendButtons, até 3 por tela,
- * com paginação "➕ Mais opções" quando houver mais itens). Se a API recusar, envia o menu em texto numerado.
+ * Card do autoatendimento / Copiloto pela Evolution:
+ * - até 3 botões → `sendButtons`;
+ * - 4 a 30 botões → `sendCarousel` (1 mensagem com todos os botões visíveis, sem "Mais opções");
+ * - se `sendCarousel` falhar, envia os blocos de até 3 botões via `sendButtons`; se `sendButtons` falhar, texto numerado.
  */
-export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean, offset = 0): Promise<"native" | "text"> {
+export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean, record = true): Promise<"native" | "text"> {
   if (interactive && isWhatsAppEnabled()) {
     const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
-    const req = evolutionInteractive(card, number, offset);
+    const req = evolutionInteractive(card, number);
     if (req) {
       const r = await evo(`/message/${req.path}/${evoInstance()}`, { method: "POST", body: JSON.stringify(req.body) }, 30_000).catch(() => null);
       const id = str(r?.json?.key?.id);
       if (r?.ok && id) {
-        const summary = `${stripNumberedTail(card.text)}\n\n${req.pageButtons.map((b) => `[${b.title}]`).join(" ")}`.trim();
-        await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
+        const summary = `${stripNumberedTail(card.text)}\n\n${req.allOptions.map((b) => `[${b.title}]`).join(" ")}`.trim();
+        if (record) await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
         return "native";
+      }
+      if (req.path === "sendCarousel" && req.fallbackButtonGroups.length) {
+        let allSent = true;
+        for (const group of req.fallbackButtonGroups) {
+          const sub = evolutionInteractive({ text: group.text, buttons: group.buttons }, number);
+          if (!sub) continue;
+          const sr = await evo(`/message/sendButtons/${evoInstance()}`, { method: "POST", body: JSON.stringify(sub.body) }, 30_000).catch(() => null);
+          const sid = str(sr?.json?.key?.id);
+          if (!sr?.ok || !sid) { allSent = false; break; }
+          if (record) {
+            const sum = `${group.text}\n\n${group.buttons.map((b) => `[${b.title}]`).join(" ")}`.trim();
+            await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id: sid }, message: { conversation: sum } });
+          }
+        }
+        if (allSent) return "native";
       }
       console.error(`[evolution-buttons] ${req.path} recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);
     }
   }
-  await sendText("evolution", jid, numberedText(card));
+  await sendText("evolution", jid, numberedText(card), record);
   return "text";
 }
 
-/** Envia texto pelo provedor e grava no histórico. `whaileysKey` = instância do Copiloto da locadora. */
-export async function sendText(provider: Provider, jid: string, text: string, whaileysKey?: string): Promise<string> {
-  let id: string | undefined;
-  if (provider === "evolution") {
-    if (!isWhatsAppEnabled()) throw new HttpError(409, "WhatsApp (Evolution) não configurado.");
-    const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
-    const r = await evo(`/message/sendText/${evoInstance()}`, { method: "POST", body: JSON.stringify({ number, text, linkPreview: false }) }, 30_000);
-    if (!r.ok) throw new HttpError(502, "A Evolution não enviou a mensagem. Confira se o WhatsApp está conectado.");
-    id = str(r.json?.key?.id);
-  } else {
-    if (!isWhaileysEnabled() || !whaileysKey) throw new HttpError(409, "Motor Whaileys não configurado.");
-    if ((await whaileysStatus(whaileysKey)).state !== "open") throw new HttpError(409, "WhatsApp do Copiloto desconectado. Conecte em Configurações.");
-    id = (await whaileysSend(whaileysKey, jid, { text })).messageId;
-  }
-  id ||= `out-${Date.now()}`;
-  await recordMessage({ provider, key: { remoteJid: jid, fromMe: true, id }, message: { conversation: text } });
+const MEDIA_MAX = 8 * 1024 * 1024;
+const MEDIA_TYPES = /^(audio\/|image\/(jpeg|png)$|application\/pdf$)/;
+
+/**
+ * Baixa a mídia (áudio, foto ou PDF, até 8 MB) de uma mensagem recebida, pela Evolution.
+ * `inline` = base64 que já veio no webhook (webhookBase64 ligado). Sem mídia válida → undefined
+ * (o fluxo avisa o usuário para reenviar); nunca lança.
+ */
+export async function evolutionMedia(key: { id?: string | null }, message: unknown, inline?: unknown): Promise<{ mimetype: string; data: string } | undefined> {
+  const m = (message && typeof message === "object" ? message : {}) as Record<string, { mimetype?: string } | undefined>;
+  const inner = (m.documentWithCaptionMessage as { message?: typeof m } | undefined)?.message ?? m;
+  const declared = str((inner.audioMessage ?? inner.imageMessage ?? inner.documentMessage)?.mimetype).split(";")[0].trim();
+  const ok = (mimetype: string, data: unknown) =>
+    typeof data === "string" && data.length > 0 && data.length <= Math.ceil(MEDIA_MAX / 3) * 4 + 4 && MEDIA_TYPES.test(mimetype) ? { mimetype, data } : undefined;
+  if (typeof inline === "string" && declared) return ok(declared, inline);
+  if (!key.id || !isWhatsAppEnabled()) return undefined;
+  const r = await evo(`/chat/getBase64FromMediaMessage/${evoInstance()}`, { method: "POST", body: JSON.stringify({ message: { key: { id: key.id } }, convertToMp4: false }) }, 30_000).catch(() => null);
+  if (!r?.ok) return undefined;
+  return ok(str(r.json?.mimetype).split(";")[0].trim() || declared, r.json?.base64);
+}
+
+/** Envia texto pela Evolution e grava no histórico (`record = false`: conversa do gestor com o Copiloto, fora da caixa de clientes). */
+export async function sendText(provider: Provider, jid: string, text: string, record = true): Promise<string> {
+  if (!isWhatsAppEnabled()) throw new HttpError(409, "WhatsApp (Evolution) não configurado.");
+  const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
+  const r = await evo(`/message/sendText/${evoInstance()}`, { method: "POST", body: JSON.stringify({ number, text, linkPreview: false }) }, 30_000);
+  if (!r.ok) throw new HttpError(502, "A Evolution não enviou a mensagem. Confira se o WhatsApp está conectado.");
+  const id = str(r.json?.key?.id) || `out-${Date.now()}`;
+  if (record) await recordMessage({ provider, key: { remoteJid: jid, fromMe: true, id }, message: { conversation: text } });
   return id;
 }

@@ -1,7 +1,8 @@
 /** Identificação do locatário pelo telefone. Puro: nenhuma consulta aqui. */
 import { samePhone } from "../copilot/guard";
+import { emailMatches } from "./otp";
 
-export interface ClientRef { id: string; name: string; phone?: string | null; backupPhone?: string | null; cpf?: string | null }
+export interface ClientRef { id: string; name: string; phone?: string | null; backupPhone?: string | null; cpf?: string | null; email?: string | null }
 
 /**
  * Clientes cujo telefone (principal ou reserva) é o do WhatsApp, com ou sem o 9º dígito.
@@ -28,6 +29,12 @@ export function pickByCpf(input: string, candidates: ClientRef[]) {
   const cpf = input.replace(/\D/g, "");
   if (cpf.length !== 11) return undefined;
   const found = candidates.filter((c) => (c.cpf ?? "").replace(/\D/g, "") === cpf);
+  return found.length === 1 ? found[0] : undefined;
+}
+
+/** Confirma o cliente cujo telefone JÁ bateu com o WhatsApp E cujo e-mail bate exclusivamente com o digitado. */
+export function pickByEmail(input: string, candidates: ClientRef[]): ClientRef | undefined {
+  const found = candidates.filter((c) => emailMatches(input, c.email));
   return found.length === 1 ? found[0] : undefined;
 }
 

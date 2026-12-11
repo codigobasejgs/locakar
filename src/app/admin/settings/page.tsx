@@ -346,7 +346,7 @@ export default function SettingsPage() {
             <Section id="config-autentique" tour="settings-autentique" icon={FileSignature} title="Autentique — Assinatura eletrônica" description="Envia o contrato da locação para assinatura do locatário e da locadora. Token e segredo ficam cifrados no servidor.">
               <PlanGate feature="smart_contracts"><AutentiqueSettings /></PlanGate>
             </Section>
-            <Section tour="settings-whatsapp" icon={MessageCircle} title="WhatsApp das notificações" description="Número que envia contratos, termos, comprovantes, multas e alertas automáticos aos clientes.">
+            <Section tour="settings-whatsapp" icon={MessageCircle} title="WhatsApp da locadora — Evolution API v2" description="Conexão única para notificações, atendimento de clientes e Copiloto dos gestores.">
               <WhatsAppConnection />
               <PlanGate feature="whatsapp_buttons"><EvolutionTestSettings /></PlanGate>
             </Section>

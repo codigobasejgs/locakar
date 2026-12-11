@@ -322,5 +322,71 @@ const appInLast = (rs: { text: string; buttons?: { id: string }[] }[]) => {
     // Número digitado após a cobrança (opções gravadas na sessão).
     assert.deepEqual(parseMessage({ conversation: "2" }, ["m:asaas_pix:r1|r1-r2", "m:ip:r1|r1-r2", "app"]), { kind: "action", id: "m:ip:r1|r1-r2" });
   }
+  // Etapa 5: Modo produção (emailOtp=true) — valida SEMPRE número + e-mail + token de 6 dígitos enviado por e-mail,
+  // garante isolamento estrito entre clientes e cobre 100% das telas do Aplicativo.
+  {
+    const { hashOtp } = await import("../src/lib/customer-bot/otp");
+    const mariaEmail = { ...maria, email: "maria@cliente.com" };
+    const joaoEmail = { ...joao, email: "joao@cliente.com" };
+    const { p, calls } = ports([mariaEmail, joaoEmail]);
+    let sentCode = "";
+    p.sendEmailOtp = async (cid, email) => {
+      sentCode = "482915";
+      calls.push(`otp:${cid}:${email}`);
+      return { hash: hashOtp(sentCode, `client:${cid}`), expiresAt: Date.now() + 600_000 };
+    };
+    p.paymentHistory = async () => ({ paidTotal: 720, openTotal: 378, paidCount: 2, openCount: 1, recentPaid: [{ label: "Semana 1", paidAt: "2026-10-30", amount: 360, plate: "ABC1D23" }], proofs: [{ amount: 378, date: "2026-11-10", status: "pending_review" }] });
+    p.fines = async (cid) => (cid === "c1" ? [{ id: "f1", noticeNumber: "AUTO99", infractionDate: "2026-10-15", dueDate: "2026-12-01", driverIdDeadline: "2026-11-25", description: "Velocidade", amount: 130.16, status: "pending", plate: "ABC1D23" }] : []);
+    p.vehicleDetails = async (cid) => (cid === "c1" ? { name: "Kwid Zen", plate: "ABC1D23", year: "2024", transmission: "Manual", fuel: "Flex", seats: 5, kmStart: 1000, odometer: 45230, maintenance: [{ date: "2026-10-20", description: "Óleo", status: "done" }], inspections: [{ kind: "delivery", km: 1000, fuel: "full", status: "reviewed", createdAt: "2026-10-01T10:00:00Z" }] } : null);
+    p.profile = async (cid) => (cid === "c1" ? { name: "Maria Souza", cpfMasked: "***.982.247-**", email: "maria@cliente.com", phone: "(11) 90000-1111", cnhMasked: "••••••1234", cnhCategory: "B", cnhExpiry: "2029-05-01" } : null);
+    p.revokeAuth = async (cid) => { calls.push(`revoke:${cid}`); };
+    const prodCfg: CustomerConfig = { ...cfg(), emailOtp: true };
+
+    // 1. Mesmo c:pay (pagamentos) exige e-mail + token antes de mostrar qualquer valor!
+    const askEmail = await handleCustomer({ kind: "action", id: "c:pay" }, fresh(), prodCfg, p);
+    assert.equal(askEmail.session.step, "auth_email");
+    assert.ok(!askEmail.replies[0].text.includes("378"), "nenhum valor exibido antes do token");
+
+    // 2. E-mail que não pertence a este número é recusado.
+    const wrongEmail = await handleCustomer({ kind: "text", text: "invasor@outro.com" }, askEmail.session, prodCfg, p);
+    assert.equal(wrongEmail.session.step, "auth_email");
+    assert.match(wrongEmail.replies[0].text, /não corresponde/);
+
+    // 3. E-mail correto da Maria envia o token para maria@cliente.com e pede os 6 dígitos.
+    const sent = await handleCustomer({ kind: "text", text: "MARIA@cliente.com" }, wrongEmail.session, prodCfg, p);
+    assert.equal(sent.session.step, "auth_otp");
+    assert.ok(calls.includes("otp:c1:maria@cliente.com"));
+
+    // 4. Token errado não libera.
+    const badOtp = await handleCustomer({ kind: "text", text: "000000" }, sent.session, prodCfg, p);
+    assert.equal(badOtp.session.verified, false);
+    assert.equal(badOtp.session.step, "auth_otp");
+
+    // 5. Token correto confirma identidade, fixa clientId="c1" (Maria, não João!) e já abre as parcelas de Maria.
+    const okOtp = await handleCustomer({ kind: "text", text: sentCode }, badOtp.session, prodCfg, p);
+    assert.equal(okOtp.session.verified, true);
+    assert.equal(okOtp.session.clientId, "c1");
+    assert.ok(okOtp.replies.some((r) => /Parcelas em aberto/.test(r.text) && /378,00/.test(r.text)));
+
+    // 6. Isolamento: se outro número tentar reutilizar um session.clientId que não pertence aos candidates dele, é revogado na hora.
+    const hijacked = await handleCustomer({ kind: "action", id: "c:fines" }, okOtp.session, prodCfg, ports([]).p);
+    assert.equal(hijacked.session.clientId, null);
+    assert.equal(hijacked.session.verified, false);
+    assert.match(hijacked.replies[0].text, /Bem-vindo/);
+
+    // 7. Telas novas do aplicativo (histórico, multas, veículo, perfil e logout) funcionam para Maria autenticada.
+    const authed = okOtp.session;
+    const hist = await handleCustomer({ kind: "action", id: "c:history" }, authed, prodCfg, p);
+    assert.match(hist.replies[0].text, /Pagas: 2[\s\S]*Em análise/);
+    const fines = await handleCustomer({ kind: "action", id: "c:fines" }, authed, prodCfg, p);
+    assert.match(fines.replies[0].text, /AUTO99[\s\S]*Indicação de condutor/);
+    const veh = await handleCustomer({ kind: "action", id: "c:vehicle" }, authed, prodCfg, p);
+    assert.match(veh.replies[0].text, /Kwid Zen[\s\S]*Conferida/);
+    const prof = await handleCustomer({ kind: "action", id: "c:profile" }, authed, prodCfg, p);
+    assert.match(prof.replies[0].text, /\*\*\*\.982\.247-\*\*/);
+    const out = await handleCustomer({ kind: "action", id: "c:logout" }, authed, prodCfg, p);
+    assert.equal(out.session.verified, false);
+    assert.ok(calls.includes("revoke:c1"));
+  }
   console.log("✓ customer-bot ok");
 })().catch((e) => { console.error(e); process.exit(1); });

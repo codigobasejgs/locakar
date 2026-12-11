@@ -87,7 +87,7 @@ export async function sendCharge(
     `Recebedor: ${settings.pix.name}`,
   ].join("\n");
   // Opcional (Copiloto → "Cobrança com botões"): card com [Pagar Pix] [Cartão] [App] que cai direto no pagamento.
-  // Desligado, fora do horário ou motor fora do ar: Evolution exatamente como antes.
+  // Desligado, fora do horário ou botão recusado: texto + QR Code exatamente como antes.
   const { sendChargeWithButtons } = await import("@/lib/server/customer-bot"); // dinâmico: evita ciclo charge ↔ copilot
   const btnText = waText.replace("Pague pelo QR Code acima ou copie o código PIX da próxima mensagem.", "Toque em uma opção abaixo para pagar agora.");
   if (await sendChargeWithButtons(client.phone, rental.id, receipt.id, btnText)) {

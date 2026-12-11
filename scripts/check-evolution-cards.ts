@@ -1,79 +1,71 @@
-/** Evolution: sempre sendButtons (nunca lista), texto limpo, paginação "Mais opções" e ativação por conversa/telefone. */
+/** Evolution: <=3 opções em sendButtons, 4..30 opções em sendCarousel (todos os botões visíveis, zero 'Mais opções', Atendente no 1º card). */
 import assert from "node:assert/strict";
 import { parseMessage } from "../src/lib/copilot/parse";
+import { emailMatches, hashOtp, maskEmail, normalizeEmail, verifyOtp } from "../src/lib/customer-bot/otp";
 import {
   cardOptions,
   evolutionInteractive,
+  groupIntoCards,
   isEvolutionButtonsActive,
   isHumanRequest,
   isTestPhone,
   normalizeTestPhones,
   numberedText,
-  pageOfButtons,
-  parseMoreOffset,
   phoneVariants,
   stripNumberedTail,
   uniqueButtonTitles,
   withHumanOption,
 } from "../src/lib/whatsapp/evolution-cards";
 
-const menu = { text: "Olá! Como posso ajudar?", buttons: [{ id: "pay", title: "💰 Pagar" }, { id: "rental", title: "🚗 Minha locação" }, { id: "human", title: "🙋 Atendente" }] };
 const shortList = {
   text: "Escolha a parcela:\n\n1. Semana 12 • ABC1D23 — R$ 700,00\n2. Semana 13 • ABC1D23 — R$ 700,00\n_Responda com o número ou toque na opção._",
   buttonText: "Ver parcelas",
-  sections: [{ title: "Opções", rows: [{ id: "pay:r1|p1", title: "Semana 12 • ABC1D23", description: "R$ 700,00" }, { id: "pay:r1|p2", title: "Semana 13 • ABC1D23" }] }],
+  sections: [{ title: "Opções", rows: [{ id: "pay:r1|p1", title: "Semana 12 • ABC1D23", description: "R$ 700,00" }, { id: "pay:r1|p2", title: "Semana 13 • ABC1D23", description: "R$ 700,00" }] }],
 };
-const clientMenu = {
-  text: "Olá, JEFFERSON!\nAtendimento automático da *LOCAKAR*. Escolha uma opção:\n\n1. 💰 Pagar / 2ª via\n2. 🚗 Minha locação\n_Responda com o número ou toque na opção._",
-  sections: [{
-    title: "Opções",
-    rows: [
-      { id: "c:pay", title: "💰 Pagar / 2ª via" },
-      { id: "c:rental", title: "🚗 Minha locação" },
-      { id: "c:incident", title: "🛠️ Abrir ocorrência" },
-      { id: "c:docs", title: "📄 Enviar documentos" },
-      { id: "c:inspection", title: "📸 Vistoria" },
-      { id: "c:reserve", title: "📅 Reserva" },
-      { id: "c:contract", title: "✍️ Contrato" },
-      { id: "app", title: "📱 App Oficial" },
-    ],
-  }],
+
+const fullClientMenu = {
+  text: "Olá, JEFFERSON!\nCentral completa da *LOCAKAR*:",
+  sections: [
+    { title: "1/4 • Principal e Atendente", rows: [{ id: "c:pay", title: "💰 Pagar / 2ª via" }, { id: "c:rental", title: "🚗 Minha locação" }, { id: "human", title: "🙋 Falar com atendente" }] },
+    { title: "2/4 • Recibos, Multas e Contrato", rows: [{ id: "c:history", title: "🧾 Recibos e histórico" }, { id: "c:fines", title: "⚠️ Minhas multas" }, { id: "c:contract", title: "✍️ Contrato" }] },
+    { title: "3/4 • Veículo, Vistoria e Suporte", rows: [{ id: "c:vehicle", title: "🔧 Meu veículo" }, { id: "c:inspection", title: "📸 Fazer vistoria" }, { id: "c:incident", title: "🛠️ Ocorrências" }] },
+    { title: "4/4 • Documentos, Reservas e Conta", rows: [{ id: "c:docs", title: "📄 Documentos" }, { id: "c:reserve", title: "📅 Reservas e locação" }, { id: "c:profile", title: "👤 Meu cadastro" }] },
+  ],
 };
 
 // ---------- Limpeza da cauda numerada e reserva ----------
 assert.equal(stripNumberedTail(shortList.text), "Escolha a parcela:");
-assert.equal(numberedText(menu), "Olá! Como posso ajudar?\n\n1. 💰 Pagar\n2. 🚗 Minha locação\n3. 🙋 Atendente\n_Responda com o número._");
+assert.ok(numberedText(fullClientMenu).includes("12. 👤 Meu cadastro"), "reserva numerada inclui todos os 12 itens");
 
-// ---------- Sempre sendButtons (mesmo quando o fluxo declarou sections/list) ----------
+// ---------- <= 3 opções: sendButtons direto ----------
 const bShort = evolutionInteractive(shortList, "5511999990000")!;
-assert.equal(bShort.path, "sendButtons", "lista de 2 itens vira botões clicáveis diretos");
-assert.equal(bShort.body.description, "Escolha a parcela:", "sem texto numerado duplicado no corpo do botão");
+assert.equal(bShort.path, "sendButtons");
+assert.equal(bShort.body.description, "Escolha a parcela:");
 assert.deepEqual((bShort.body.buttons as { id: string }[]).map((x) => x.id), ["pay:r1|p1", "pay:r1|p2"]);
 
-// ---------- Menu principal (8 + Atendente = 9 opções) paginado em 3 botões por tela ----------
-const mainWithHuman = withHumanOption(clientMenu);
-const allMain = cardOptions(mainWithHuman);
-assert.equal(allMain.length, 9);
-assert.equal(allMain.at(-1)!.id, "human");
-assert.equal(withHumanOption(shortList), shortList, "submenu curto não ganha botão extra de atendente");
+// ---------- > 3 opções: sendCarousel com TODOS os botões visíveis de uma só vez (zero 'Mais opções') ----------
+const cFull = evolutionInteractive(fullClientMenu, "5511999990000")!;
+assert.equal(cFull.path, "sendCarousel");
+assert.equal(cFull.allOptions.length, 12);
+const cards = cFull.body.cards as { title: string; body: string; buttons: { id: string; displayText: string }[] }[];
+assert.equal(cards.length, 4, "4 cards de 3 botões cada");
+assert.deepEqual(cards[0].buttons.map((b) => b.id), ["c:pay", "c:rental", "human"], "Atendente já no 1º card, 1 toque sem navegar");
+assert.equal(JSON.stringify(cFull.body).includes("Mais opções"), false, "nenhum botão 'Mais opções'");
+assert.equal(cards.every((c) => c.buttons.length <= 3 && c.body.trim().length > 0), true);
 
-const p0 = evolutionInteractive(mainWithHuman, "5511999990000", 0)!;
-assert.equal(p0.path, "sendButtons");
-assert.deepEqual(p0.pageButtons.map((x) => x.id), ["c:pay", "c:rental", "evo_more:2"]);
-assert.equal(parseMoreOffset({ kind: "action", id: "evo_more:2" }), 2);
+// Lista plana >3 (ex.: 5 itens) também vira cards de até 3 botões, sem 'Mais opções'.
+const five = { text: "Combustível:", sections: [{ title: "Tanque", rows: [1, 2, 3, 4, 5].map((i) => ({ id: `f${i}`, title: `Nível ${i}` })) }] };
+const gFive = groupIntoCards(five);
+assert.equal(gFive.length, 2);
+assert.deepEqual(gFive.map((g) => g.rows.length), [3, 2]);
 
-const p1 = pageOfButtons(allMain, 2);
-assert.deepEqual(p1.map((x) => x.id), ["c:incident", "c:docs", "evo_more:4"]);
-const p2 = pageOfButtons(allMain, 4);
-assert.deepEqual(p2.map((x) => x.id), ["c:inspection", "c:reserve", "evo_more:6"]);
-const p3 = pageOfButtons(allMain, 6);
-assert.deepEqual(p3.map((x) => x.id), ["c:contract", "app", "human"], "última página fecha com os 3 finais");
+// withHumanOption mantém Atendente no 1º card se faltar.
+const noHuman = { text: "Menu", sections: [{ title: "A", rows: [{ id: "c:pay", title: "Pagar" }, { id: "c:rental", title: "Locação" }, { id: "c:fines", title: "Multas" }] }, { title: "B", rows: [{ id: "c:docs", title: "Docs" }] }] };
+const fixed = withHumanOption(noHuman);
+assert.equal(fixed.sections[0].rows.some((r) => r.id === "human"), true, "Atendente entra no 1º card");
+assert.equal(cardOptions(fixed).some((r) => r.id === "c:fines"), true, "item deslocado vai para o próximo card sem se perder");
 
-// 4 opções: página 2 tem 2 itens + botão de voltar ao início.
-const four = [1, 2, 3, 4].map((i) => ({ id: `o${i}`, title: `Opção ${i}` }));
-assert.deepEqual(pageOfButtons(four, 2).map((x) => x.id), ["o3", "o4", "evo_more:0"]);
-
-// Títulos de botão sempre <=20 chars e únicos (exigência do buttonMessageV2).
+// Títulos de botão sempre <=20 chars e únicos.
 const dup = uniqueButtonTitles([
   { id: "1", title: "Parcela semanal muito longa A" },
   { id: "2", title: "Parcela semanal muito longa B" },
@@ -81,22 +73,30 @@ const dup = uniqueButtonTitles([
 assert.equal(dup[0].displayText.length <= 20 && dup[1].displayText.length <= 20, true);
 assert.notEqual(dup[0].displayText.toLowerCase(), dup[1].displayText.toLowerCase());
 
-// ---------- Toque no botão nativo (native_flow ou quick_reply) vira ação ----------
-assert.deepEqual(parseMessage({ interactiveResponseMessage: { nativeFlowResponseMessage: { paramsJson: JSON.stringify({ id: "evo_more:2" }) } } }), { kind: "action", id: "evo_more:2" });
-assert.deepEqual(parseMessage({ buttonsResponseMessage: { selectedButtonId: "c:pay", selectedDisplayText: "💰 Pagar" } }), { kind: "action", id: "c:pay" });
-assert.deepEqual(parseMessage({ conversation: "3" }, p0.pageButtons.map((o) => o.id)), { kind: "action", id: "evo_more:2" });
+// Toque em qualquer botão do carrossel vira ação.
+assert.deepEqual(parseMessage({ interactiveResponseMessage: { nativeFlowResponseMessage: { paramsJson: JSON.stringify({ id: "c:fines" }) } } }), { kind: "action", id: "c:fines" });
+assert.deepEqual(parseMessage({ conversation: "5" }, cFull.allOptions.map((o) => o.id)), { kind: "action", id: "c:fines" });
 
-// ---------- Atendimento humano ----------
+// ---------- OTP por e-mail (2FA) ----------
+assert.equal(normalizeEmail("  JEFFERSON@Gmail.com "), "jefferson@gmail.com");
+assert.equal(normalizeEmail("invalido"), "");
+assert.equal(maskEmail("jefferson@gmail.com"), "je***@gmail.com");
+assert.equal(emailMatches("  JEFFERSON@gmail.com ", "jefferson@gmail.com"), true);
+assert.equal(emailMatches("outro@gmail.com", "jefferson@gmail.com"), false);
+const h = hashOtp("654321", "client:c1");
+assert.equal(verifyOtp("654321", h, "client:c1", Date.now() + 60_000), "ok");
+assert.equal(verifyOtp("654321", h, "client:c2", Date.now() + 60_000), "wrong", "hash preso ao clientId: não vale para outro cliente");
+assert.equal(verifyOtp("000000", h, "client:c1", Date.now() + 60_000), "wrong");
+assert.equal(verifyOtp("654321", h, "client:c1", Date.now() - 1), "expired");
+assert.equal(verifyOtp("12ab", h, "client:c1", Date.now() + 60_000), "invalid_format");
+
+// ---------- Atendimento humano e ativação ----------
 assert.equal(isHumanRequest({ kind: "action", id: "human" }), true);
 assert.equal(isHumanRequest({ kind: "text", text: "  Atendente " }), true);
-assert.equal(isHumanRequest({ kind: "text", text: "quero pagar" }), false);
-
-// ---------- Controle de ativação ----------
 assert.deepEqual(normalizeTestPhones(["(11) 99999-0000", "5511999990000"]), ["5511999990000"]);
 assert.deepEqual(phoneVariants("5511999990000").sort(), ["551199990000", "5511999990000"].sort());
 assert.equal(isTestPhone("551199990000", ["5511999990000"]), true);
-assert.equal(isEvolutionButtonsActive(false, [], "5511999990000"), false, "chave desligada: reversão total");
-assert.equal(isEvolutionButtonsActive(true, [], "5511999990000"), true, "lista vazia: vale para qualquer conversa em modo Botões");
-assert.equal(isEvolutionButtonsActive(true, ["5511999990000"], "5511888880000"), false, "lista preenchida: restringe ao número");
+assert.equal(isEvolutionButtonsActive(false, [], "5511999990000"), false);
+assert.equal(isEvolutionButtonsActive(true, [], "5511999990000"), true);
 
-console.log("✓ evolution cards: sempre sendButtons (sem lista), texto limpo, paginação 'Mais opções', títulos únicos <=20 e ativação/reversão");
+console.log("✓ evolution cards & OTP: carrossel completo sem 'Mais opções', Atendente no 1º card, 2FA por e-mail preso ao cliente");
