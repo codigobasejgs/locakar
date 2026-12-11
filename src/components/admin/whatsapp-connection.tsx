@@ -18,6 +18,7 @@ interface Status {
   number?: string;
   profileName?: string;
   qr?: string;
+  pairingCode?: string;
   error?: string;
 }
 
@@ -46,6 +47,7 @@ export function WhatsAppConnection() {
       const json = (await res.json()) as Status;
       setStatus((old) => (res.ok ? { ...json, qr: json.qr ?? (json.connected ? undefined : old?.qr) } : { error: json.error ?? "Falha ao consultar o WhatsApp." }));
       if (json.connected) setPairing(null);
+      else if (json.pairingCode) setPairing(json.pairingCode);
     } catch {
       setStatus({ error: "Sem conexão com o servidor." });
     }

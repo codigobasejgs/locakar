@@ -103,18 +103,24 @@ export function groupIntoCards(c: CardLike): { title: string; rows: CardOption[]
   return cards;
 }
 
-export type EvolutionInteractiveRequest = {
-  path: "sendButtons" | "sendCarousel";
+export type EvolutionButtonBlock = {
   body: Record<string, unknown>;
+  buttons: CardOption[];
+  summaryText: string;
+};
+
+export type EvolutionInteractiveRequest = {
+  path: "sendButtons";
+  blocks: EvolutionButtonBlock[];
   allOptions: CardOption[];
-  /** Grupos de até 3 botões caso a instância precise enviar bolhas `sendButtons` em vez de carrossel. */
-  fallbackButtonGroups: { text: string; buttons: CardOption[] }[];
 };
 
 /**
- * Monta a requisição interativa para a Evolution API v2:
- * - <= 3 opções → `sendButtons` (1 bolha com todos os botões);
- * - 4..30 opções → `sendCarousel` (1 mensagem com cards deslizáveis de até 3 botões; zero "Mais opções").
+ * Monta os blocos `sendButtons` compatíveis com TODOS os celulares (Android, iOS e WhatsApp Web):
+ * - Nunca usa `sendCarousel` sem mídia (que exibe "Esta mensagem não é compatível com esta versão do WhatsApp").
+ * - Até 3 opções → 1 único `sendButtons`.
+ * - 4..30 opções → blocos temáticos de até 3 botões `sendButtons` enviados juntos, mostrando todos os botões
+ *   de uma vez, sem "Mais opções" e com "Falar com atendente" logo no 1º bloco.
  */
 export function evolutionInteractive(c: CardLike, number: string): EvolutionInteractiveRequest | null {
   const allOptions = cardOptions(c);
@@ -126,43 +132,45 @@ export function evolutionInteractive(c: CardLike, number: string): EvolutionInte
     return {
       path: "sendButtons",
       allOptions,
-      fallbackButtonGroups: [],
-      body: {
-        number,
-        title: "",
-        description: clip(clean, 1024),
-        footer: "Toque em um botão abaixo.",
-        buttons,
-      },
+      blocks: [
+        {
+          buttons: allOptions,
+          summaryText: clean,
+          body: {
+            number,
+            title: "",
+            description: clip(clean, 1024),
+            footer: "Toque em um botão abaixo.",
+            buttons,
+          },
+        },
+      ],
     };
   }
 
   const groups = groupIntoCards(c);
-  const cards = groups.map((g, idx) => {
-    const lines = g.rows.map((r) => `• *${r.title}*${r.description ? ` — ${r.description}` : ""}`).join("\n");
+  const blocks: EvolutionButtonBlock[] = groups.map((g, idx) => {
+    const details = g.rows.map((r) => `• *${r.title}*${r.description ? ` — ${r.description}` : ""}`).join("\n");
+    const header = g.title ? `*${g.title}*\n${details}` : details;
+    const desc = idx === 0 ? `${clean}\n\n${header}` : header;
+    const buttons = uniqueButtonTitles(g.rows).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id }));
     return {
-      title: clip(g.title || `Opções ${idx + 1}`, 60),
-      body: clip(lines || "Escolha abaixo:", 1024),
-      footer: "Toque para selecionar",
-      buttons: uniqueButtonTitles(g.rows).map((b) => ({ type: "reply", displayText: b.displayText, id: b.id })),
+      buttons: g.rows,
+      summaryText: desc,
+      body: {
+        number,
+        title: "",
+        description: clip(desc, 1024),
+        footer: idx === 0 ? "Toque em qualquer botão:" : `Bloco ${idx + 1} de ${groups.length}`,
+        buttons,
+      },
     };
   });
 
-  const fallbackButtonGroups = groups.map((g, idx) => ({
-    text: idx === 0 ? `${clean}\n\n*${g.title}*` : `*${g.title}*`,
-    buttons: g.rows,
-  }));
-
   return {
-    path: "sendCarousel",
+    path: "sendButtons",
     allOptions,
-    fallbackButtonGroups,
-    body: {
-      number,
-      body: clip(clean, 1024),
-      footer: "Deslize pro lado para ver todos os botões",
-      cards,
-    },
+    blocks,
   };
 }
 

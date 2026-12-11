@@ -20,33 +20,49 @@ export default function CadastroPlataformaPage() {
   const [loading, setLoading] = useState(false);
   const [existingOrg, setExistingOrg] = useState<string | null>(null);
 
+  const toSlug = (v: string) =>
+    v
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 30)
+      .replace(/-+$/g, "");
+
   const handleNameChange = (v: string) => {
     setName(v);
-    if (!slug) {
-      setSlug(
-        v
-          .normalize("NFD")
-          .replace(/[̀-ͯ]/g, "")
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, "-")
-          .replace(/-+/g, "-")
-          .slice(0, 30),
-      );
-    }
+    if (!slug) setSlug(toSlug(v));
   };
 
   const submit = async (e: React.FormEvent | null, confirmExisting = false) => {
     e?.preventDefault();
+    const cleanSlug = toSlug(slug || name);
+    if (cleanSlug.length < 3) {
+      toast.error("Informe um endereço da locadora com pelo menos 3 letras ou números.");
+      return;
+    }
+    setSlug(cleanSlug);
     setLoading(true);
     try {
       const sb = getSupabase();
-      // Cria a conta do dono se ainda não estiver logado
+      // Cria a conta do dono se ainda não estiver logado, já guardando os dados da locadora nos metadados.
       const { data: session } = await sb.auth.getSession();
+      let accessToken = session.session?.access_token ?? null;
       if (!session.session) {
         const { data: up, error: upErr } = await sb.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { name: name.trim() } },
+          options: {
+            emailRedirectTo: `${window.location.origin}/admin`,
+            data: {
+              name: name.trim(),
+              pending_org_name: name.trim(),
+              pending_org_slug: cleanSlug,
+              pending_org_phone: phone.replace(/\D/g, ""),
+            },
+          },
         });
         if (upErr) throw upErr;
         if (!up.session) {
@@ -54,13 +70,17 @@ export default function CadastroPlataformaPage() {
           toast.success("Enviamos um link de confirmação para o seu e-mail.");
           return;
         }
+        accessToken = up.session.access_token;
       }
 
       // Conta confirmada/sessão ativa: cria a organização
       const res = await fetch("/api/platform/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, slug, phone, confirmExisting }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ name: name.trim(), slug: cleanSlug, phone, confirmExisting }),
       });
       const json = await res.json();
       if (json.needsConfirm) {

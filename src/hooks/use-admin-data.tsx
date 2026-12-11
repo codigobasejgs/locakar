@@ -33,7 +33,12 @@ const repo = <K extends CollectionKey>(key: K) => repositories[key] as unknown a
 
 async function loadAll(): Promise<Collections> {
   await authService.assertAccess();
-  await pinOrg(); // antes de ler: os dados e as gravações desta aba ficam presos a esta locadora
+  let orgId = await pinOrg(); // antes de ler: os dados e as gravações desta aba ficam presos a esta locadora
+  if (isSupabaseEnabled && !orgId) {
+    const rec = await fetch("/api/platform/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autoRecover: true }) }).catch(() => null);
+    if (rec?.ok) orgId = await pinOrg();
+    if (!orgId) throw new Error("Sua conta ainda não está vinculada a uma locadora. Finalize o cadastro em /plataforma/cadastro.");
+  }
   const lists = await Promise.all(KEYS.map((key) => repositories[key].getAll()));
   return Object.fromEntries(KEYS.map((key, i) => [key, lists[i]])) as Collections;
 }

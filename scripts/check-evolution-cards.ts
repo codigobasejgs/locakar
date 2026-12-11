@@ -37,21 +37,21 @@ const fullClientMenu = {
 assert.equal(stripNumberedTail(shortList.text), "Escolha a parcela:");
 assert.ok(numberedText(fullClientMenu).includes("12. 👤 Meu cadastro"), "reserva numerada inclui todos os 12 itens");
 
-// ---------- <= 3 opções: sendButtons direto ----------
+// ---------- <= 3 opções: 1 bloco sendButtons direto ----------
 const bShort = evolutionInteractive(shortList, "5511999990000")!;
 assert.equal(bShort.path, "sendButtons");
-assert.equal(bShort.body.description, "Escolha a parcela:");
-assert.deepEqual((bShort.body.buttons as { id: string }[]).map((x) => x.id), ["pay:r1|p1", "pay:r1|p2"]);
+assert.equal(bShort.blocks.length, 1);
+assert.equal(bShort.blocks[0].body.description, "Escolha a parcela:");
+assert.deepEqual((bShort.blocks[0].body.buttons as { id: string }[]).map((x) => x.id), ["pay:r1|p1", "pay:r1|p2"]);
 
-// ---------- > 3 opções: sendCarousel com TODOS os botões visíveis de uma só vez (zero 'Mais opções') ----------
+// ---------- > 3 opções: blocos sendButtons (100% compatíveis, sem sendCarousel e sem 'Mais opções') ----------
 const cFull = evolutionInteractive(fullClientMenu, "5511999990000")!;
-assert.equal(cFull.path, "sendCarousel");
+assert.equal(cFull.path, "sendButtons");
 assert.equal(cFull.allOptions.length, 12);
-const cards = cFull.body.cards as { title: string; body: string; buttons: { id: string; displayText: string }[] }[];
-assert.equal(cards.length, 4, "4 cards de 3 botões cada");
-assert.deepEqual(cards[0].buttons.map((b) => b.id), ["c:pay", "c:rental", "human"], "Atendente já no 1º card, 1 toque sem navegar");
-assert.equal(JSON.stringify(cFull.body).includes("Mais opções"), false, "nenhum botão 'Mais opções'");
-assert.equal(cards.every((c) => c.buttons.length <= 3 && c.body.trim().length > 0), true);
+assert.equal(cFull.blocks.length, 4, "4 blocos sendButtons de 3 botões cada");
+assert.deepEqual((cFull.blocks[0].body.buttons as { id: string }[]).map((b) => b.id), ["c:pay", "c:rental", "human"], "Atendente já no 1º bloco, 1 toque sem navegar");
+assert.equal(JSON.stringify(cFull.blocks).includes("Mais opções"), false, "nenhum botão 'Mais opções'");
+assert.equal(cFull.blocks.every((b) => (b.body.buttons as unknown[]).length <= 3 && String(b.body.description).trim().length > 0), true);
 
 // Lista plana >3 (ex.: 5 itens) também vira cards de até 3 botões, sem 'Mais opções'.
 const five = { text: "Combustível:", sections: [{ title: "Tanque", rows: [1, 2, 3, 4, 5].map((i) => ({ id: `f${i}`, title: `Nível ${i}` })) }] };

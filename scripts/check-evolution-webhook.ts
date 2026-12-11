@@ -121,15 +121,16 @@ process.env.NEXT_PUBLIC_SITE_URL = "https://frota.test";
   await flush();
   assert.equal(sent.length, 0);
 
-  // Modo "buttons": menu completo sai em sendCarousel com TODOS os 12 botões e Atendente no 1º card (zero 'Mais opções').
+  // Modo "buttons": menu completo sai em 4 bolhas sendButtons (nunca sendCarousel!), com Atendente na 1ª bolha e zero 'Mais opções'.
   T.whatsapp_conversations[0].mode = "buttons";
   await hook(msg("MSGA4", "oi"));
   await flush();
-  const carousel = sent.find((s) => s.path === "/message/sendCarousel");
-  assert.ok(carousel, "menu principal sai em sendCarousel com todos os botões visíveis");
-  assert.equal(JSON.stringify(carousel.body).includes("Mais opções"), false, "sem 'Mais opções'");
-  const firstCardBtns = (carousel.body.cards as { buttons: { id: string }[] }[])[0].buttons.map((b) => b.id);
-  assert.deepEqual(firstCardBtns, ["c:pay", "c:rental", "human"], "Atendente já no 1º card");
+  assert.equal(sent.some((s) => s.path === "/message/sendCarousel"), false, "nunca usa sendCarousel (incompatível sem imagem)");
+  const btnBlocks = sent.filter((s) => s.path === "/message/sendButtons");
+  assert.equal(btnBlocks.length, 4, "4 blocos sendButtons com todos os 12 botões visíveis");
+  assert.equal(JSON.stringify(btnBlocks).includes("Mais opções"), false, "sem 'Mais opções'");
+  const firstCardBtns = (btnBlocks[0].body.buttons as { id: string }[]).map((b) => b.id);
+  assert.deepEqual(firstCardBtns, ["c:pay", "c:rental", "human"], "Atendente já na 1ª bolha");
 
   // Clique em c:pay exige validação por e-mail antes de mostrar qualquer dado!
   sent.length = 0;

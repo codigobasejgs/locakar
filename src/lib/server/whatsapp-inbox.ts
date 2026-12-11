@@ -6,7 +6,7 @@ import { requireOrg, siteUrl } from "@/lib/server/org-context";
 import { serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
 import { evo, isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
-import { evolutionInteractive, numberedText, stripNumberedTail, type CardLike } from "@/lib/whatsapp/evolution-cards";
+import { evolutionInteractive, numberedText, type CardLike } from "@/lib/whatsapp/evolution-cards";
 
 /**
  * Conversas do WhatsApp no painel. Tudo pelo serviceDb() (já filtrado pela locadora do contexto).
@@ -164,38 +164,31 @@ export async function updateConversation(provider: Provider, jid: string, patch:
 
 /**
  * Card do autoatendimento / Copiloto pela Evolution:
- * - até 3 botões → `sendButtons`;
- * - 4 a 30 botões → `sendCarousel` (1 mensagem com todos os botões visíveis, sem "Mais opções");
- * - se `sendCarousel` falhar, envia os blocos de até 3 botões via `sendButtons`; se `sendButtons` falhar, texto numerado.
+ * - envia 1 ou mais blocos `sendButtons` (até 3 botões clicáveis por bolha, 100% compatível com Android/iOS/Web);
+ * - se o primeiro bloco falhar na API, envia o menu completo em texto numerado.
  */
 export async function sendEvolutionCard(jid: string, card: CardLike, interactive: boolean, record = true): Promise<"native" | "text"> {
   if (interactive && isWhatsAppEnabled()) {
     const number = jid.endsWith("@s.whatsapp.net") ? jid.split("@")[0] : jid;
     const req = evolutionInteractive(card, number);
     if (req) {
-      const r = await evo(`/message/${req.path}/${evoInstance()}`, { method: "POST", body: JSON.stringify(req.body) }, 30_000).catch(() => null);
-      const id = str(r?.json?.key?.id);
-      if (r?.ok && id) {
-        const summary = `${stripNumberedTail(card.text)}\n\n${req.allOptions.map((b) => `[${b.title}]`).join(" ")}`.trim();
-        if (record) await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
-        return "native";
-      }
-      if (req.path === "sendCarousel" && req.fallbackButtonGroups.length) {
-        let allSent = true;
-        for (const group of req.fallbackButtonGroups) {
-          const sub = evolutionInteractive({ text: group.text, buttons: group.buttons }, number);
-          if (!sub) continue;
-          const sr = await evo(`/message/sendButtons/${evoInstance()}`, { method: "POST", body: JSON.stringify(sub.body) }, 30_000).catch(() => null);
-          const sid = str(sr?.json?.key?.id);
-          if (!sr?.ok || !sid) { allSent = false; break; }
-          if (record) {
-            const sum = `${group.text}\n\n${group.buttons.map((b) => `[${b.title}]`).join(" ")}`.trim();
-            await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id: sid }, message: { conversation: sum } });
+      let sentCount = 0;
+      for (const block of req.blocks) {
+        const r = await evo(`/message/sendButtons/${evoInstance()}`, { method: "POST", body: JSON.stringify(block.body) }, 30_000).catch(() => null);
+        const id = str(r?.json?.key?.id);
+        if (!r?.ok || !id) {
+          if (sentCount === 0) {
+            console.error(`[evolution-buttons] sendButtons recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);
           }
+          break;
         }
-        if (allSent) return "native";
+        sentCount++;
+        if (record) {
+          const summary = `${block.summaryText}\n\n${block.buttons.map((b) => `[${b.title}]`).join(" ")}`.trim();
+          await recordMessage({ provider: "evolution", key: { remoteJid: jid, fromMe: true, id }, message: { conversation: summary } });
+        }
       }
-      console.error(`[evolution-buttons] ${req.path} recusado (HTTP ${r?.status ?? "sem resposta"}); enviando menu numerado.`);
+      if (sentCount > 0) return "native";
     }
   }
   await sendText("evolution", jid, numberedText(card), record);

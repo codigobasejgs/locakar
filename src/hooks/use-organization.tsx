@@ -66,8 +66,15 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
     if (!isSupabaseEnabled) return;
     try {
       const sb = getSupabase();
-      const { data: m } = await sb.rpc("current_membership");
-      const current = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
+      let { data: m } = await sb.rpc("current_membership");
+      let current = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
+      if (!current?.organization_id) {
+        const rec = await fetch("/api/platform/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autoRecover: true }) }).catch(() => null);
+        if (rec?.ok) {
+          ({ data: m } = await sb.rpc("current_membership"));
+          current = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
+        }
+      }
       if (!current?.organization_id) return;
       const [{ data: o }, { data: mems }, { data: sub }] = await Promise.all([
         sb.from("organizations").select("*").eq("id", current.organization_id).maybeSingle(),
