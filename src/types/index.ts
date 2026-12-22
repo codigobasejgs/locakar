@@ -127,6 +127,8 @@ export type InterestPeriod = "daily" | "weekly" | "monthly";
  * (comportamento anterior, com `weeklyRate` como valor da parcela).
  */
 export interface BillingConfig {
+  /** Vencimentos removidos manualmente não voltam quando a grade é recalculada. */
+  excludedDates?: string[];
   period: BillingPeriod;
   /** Valor de cada parcela no período escolhido. */
   amount: number;
@@ -148,6 +150,8 @@ export interface BillingConfig {
 
 export interface Rental {
   id: string;
+  /** Versão da linha lida no painel para não sobrescrever baixas concorrentes. */
+  updatedAt?: string;
   clientId: string;
   vehicleId: string;
   contractType: string;

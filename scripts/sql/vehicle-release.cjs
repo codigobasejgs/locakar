@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- testes SQL offline (PGlite): NODE_PATH=<pglite> node scripts/sql/vehicle-release.cjs */
 // Carro "Alugado" volta a "Disponível" quando a última locação em curso some (excluída, cancelada, finalizada ou trocada).
-const { makeDb } = require('./saas-base.cjs');
+const { makeDb, as } = require('./saas-base.cjs');
 const assert = require('assert/strict');
 
 (async () => {
@@ -31,5 +31,29 @@ const assert = require('assert/strict');
 
   await q(`update rentals set end_date='2026-12-15' where id='r2b'`);
   assert.equal(await st('v2'), 'rented', 'editar outros campos não mexe no carro');
+  const [{ id: user }] = await q(`insert into auth.users(email) values ('admin@teste.example') returning id`);
+  await q(`insert into memberships(organization_id,user_id,role) values ($1,$2,'owner')`, [a,user]);
+  await db.exec(car('v6','rented') + rent('r6','v6','active') + car('v7','rented') + rent('r7','v7','active'));
+  await q(`update rentals set receipts='[{"id":"p1","paid":false},{"id":"p2","paid":false}]' where id='r6'`);
+  await q(`insert into payment_transactions(organization_id,flow,rental_id,receipt_id,client_id,amount_cents,status) values ($1,'checkout','r6','p1','c1',20000,'link_created')`,[a]);
+  await as(db,user,async () => {
+    await assert.rejects(q(`delete from rentals where id='r6'`), /transação|cobrança/i, 'não apagar a cobrança em cascata');
+    await assert.rejects(q(`update rentals set receipts='[]' where id='r6'`), /transação|cobrança/i, 'não deixar cobrança órfã');
+    await q(`update rentals set receipts=receipts - 1 where id='r6'`);
+    assert.equal((await q(`select receipts from rentals where id='r6'`))[0].receipts.length, 1);
+    await q(`update rentals set status='finished' where id='r6'`);
+    assert.equal(await st('v6'), 'available');
+    assert.equal((await q(`select id from payment_transactions where rental_id='r6'`)).length, 1);
+    await q(`update rentals set receipts='[{"id":"p3","paid":true}]' where id='r7'`);
+    await assert.rejects(q(`delete from rentals where id='r7'`), /paga/i);
+    await assert.rejects(q(`update rentals set receipts='[]' where id='r7'`), /paga/i);
+    await q(`insert into contracts(id,rental_id,content,client_name,client_cpf,token) values ('k7','r7','Contrato','Maria','52998224725', repeat('a',48))`);
+    await q(`update rentals set status='finished' where id='r7'`);
+    assert.equal(await st('v7'), 'available');
+    assert.equal((await q(`select id from contracts where rental_id='r7'`)).length, 1);
+    await q(`delete from rentals where id='r2b'`);
+    assert.equal(await st('v2'), 'available');
+  });
+  await db.close();
   console.log('✓ vehicle-release SQL ok');
 })().catch((e) => { console.error(e); process.exit(1); });

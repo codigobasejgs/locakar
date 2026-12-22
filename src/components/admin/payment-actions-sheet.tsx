@@ -2,6 +2,8 @@
 
 import { Ban, ExternalLink, FileText, Landmark, Link as LinkIcon, Pencil, RefreshCw, Trash2, X } from "lucide-react";
 import { Dialog as D } from "radix-ui";
+import Link from "next/link";
+import { rentalHref } from "./rental-links";
 import type { CompanyProfile, Rental } from "@/types";
 import { paymentReceiptDocument } from "@/lib/documents";
 import { openDocument } from "@/components/admin/contract-panel";
@@ -109,6 +111,7 @@ export function PaymentActionsSheet({
 
           <div className="mb-3 rounded-xl border border-line bg-surface p-3 text-xs">
             <p className="font-semibold text-white">{payment.clientName}</p>
+            <Link className="text-brand-soft underline" href={rentalHref(payment.rentalId)} onClick={onClose}>Ver locação vinculada</Link>
             <p className="text-muted">
               {payment.vehiclePlate} · Vencimento {formatDate(payment.dueDate)} · {formatCurrency(payment.amount)}
             </p>
@@ -172,8 +175,8 @@ export function PaymentActionsSheet({
                 <Trash2 className="size-4" />
               </div>
               <div>
-                <p className="text-red-400">Excluir Pagamento</p>
-                <p className="text-xs text-muted">Remove a parcela da locação com confirmação</p>
+                <p className="text-red-400">Excluir parcela</p>
+                <p className="text-xs text-muted">{payment.paid ? "Parcela paga: confira a baixa na locação vinculada" : "Verifica vínculos antes de excluir"}</p>
               </div>
             </button>
 

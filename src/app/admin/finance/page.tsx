@@ -31,7 +31,7 @@ export default function FinancePage() {
     const totals = financeTotals(data!, today, `${months[0]}-01`, today);
 
     const pendingReceipts = data!.rentals
-      .flatMap((r) => r.receipts.filter((x) => !x.paid && x.dueDate <= today).map((x) => ({ ...x, clientId: r.clientId })))
+      .flatMap((r) => r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => ({ ...x, clientId: r.clientId })))
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     const pendingExpenses = data!.expenses.filter((e) => !e.paid).sort((a, b) => a.date.localeCompare(b.date));
     return { series, flow, totals, pendingReceipts, pendingExpenses };

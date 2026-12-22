@@ -3,23 +3,21 @@
 import { ExternalLink, FileText, FileUp, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { DeleteDialog, FormDialog } from "@/components/admin/crud-dialogs";
+import { FormDialog } from "@/components/admin/crud-dialogs";
+import { RentalLinks, RentalShortcuts, useRentalLinks } from "@/components/admin/rental-links";
 import { DataTable, type Column } from "@/components/admin/data-table";
 import { DetailList, PageHeader } from "@/components/admin/page-header";
-import { Badge, StatusBadge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { useAdminData } from "@/hooks/use-admin-data";
 import { strOrUndef, useCrud } from "@/hooks/use-crud";
-import { rentalReceived } from "@/lib/analytics";
 import { fetchAddressByCep } from "@/lib/cep";
-import { RENTAL_STATUS } from "@/lib/constants";
 import { getSupabase } from "@/lib/supabase/client";
 import { orgPath } from "@/lib/org-path";
 import {
   addDays,
-  formatCurrency,
   formatDate,
   hideDoc,
   isValidDoc,
@@ -134,6 +132,7 @@ export default function ClientsPage() {
   const [lookingUpCep, setLookingUpCep] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const clients = data!.clients;
+  const links = useRentalLinks("clientId");
   const today = todayISO();
 
   const handleCepChange = async (val: string) => {
@@ -244,6 +243,7 @@ export default function ClientsPage() {
       cell: (c) => (
         <div>
           <p className="font-medium text-white">{c.name}</p>
+          <RentalShortcuts links={links.get(c.id)} />
           {c.city && <p className="text-xs text-muted">{c.city} - {c.state}</p>}
         </div>
       ),
@@ -304,9 +304,6 @@ export default function ClientsPage() {
   ];
 
   const v = crud.viewing;
-  const history = v
-    ? data!.rentals.filter((r) => r.clientId === v.id).sort((a, b) => b.startDate.localeCompare(a.startDate))
-    : [];
 
   return (
     <>
@@ -585,38 +582,14 @@ export default function ClientsPage() {
               </div>
             )}
 
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                Histórico de locações ({history.length})
-              </p>
-              {!history.length ? (
-                <p className="text-xs text-muted">Nenhuma locação registrada.</p>
-              ) : (
-                <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
-                  {history.map((r) => (
-                    <li key={r.id} className="flex items-center justify-between p-3 text-xs">
-                      <div>
-                        <p className="font-semibold text-white">{r.contractType}</p>
-                        <p className="text-muted">
-                          {formatDate(r.startDate)} a {formatDate(r.endDate)} · Total recebido: {formatCurrency(rentalReceived(r))}
-                        </p>
-                      </div>
-                      <StatusBadge map={RENTAL_STATUS} value={r.status} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <RentalLinks field="clientId" id={v.id} />
           </div>
         )}
       </Dialog>
 
-      <DeleteDialog
-        open={!!crud.deleting}
-        onCancel={() => crud.setDeleting(null)}
-        onConfirm={crud.confirmDelete}
-        what={`o motorista "${crud.deleting?.name ?? ""}"`}
-      />
+      {crud.deleting && <RentalLinks field="clientId" id={crud.deleting.id} deleting={{
+        cancel: () => crud.setDeleting(null), confirm: crud.confirmDelete, what: `o motorista ${crud.deleting.name}`,
+      }} />}
     </>
   );
 }

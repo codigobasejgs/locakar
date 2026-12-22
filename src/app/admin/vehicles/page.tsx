@@ -4,7 +4,9 @@ import { CheckCircle2, ExternalLink, FileText, Image as ImageIcon, Plus, Trash2,
 import { VehiclePhoto } from "@/components/ui/vehicle-photo";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { DeleteDialog, FormDialog } from "@/components/admin/crud-dialogs";
+import { FormDialog } from "@/components/admin/crud-dialogs";
+import { RentalLinks, RentalShortcuts, useRentalLinks } from "@/components/admin/rental-links";
+import { busyVehicleIds, vehicleState } from "@/lib/reservations";
 import { fipeApi } from "@/components/admin/fipe-picker";
 import { VehicleFipeAuto } from "@/components/admin/vehicle-fipe-auto";
 import { VehicleCatalogField } from "@/components/admin/vehicle-catalog-field";
@@ -111,7 +113,9 @@ export default function VehiclesPage() {
   const trackingOn = usePlanFeature("tracking_selsyn");
   const crud = useCrud("vehicles", { empty, toDraft, noun: "Veículo" });
   const { draft, bind, set } = crud;
-  const vehicles = data!.vehicles;
+  const links = useRentalLinks("vehicleId");
+  const busy = busyVehicleIds(data!.rentals);
+  const vehicles = data!.vehicles.map((v) => ({ ...v, status: vehicleState(v, busy) }));
 
   const [crlvMessage, setCrlvMessage] = useState("Aguardando arquivo.");
   const generation = useRef(0);
@@ -359,7 +363,7 @@ export default function VehiclesPage() {
       key: "status",
       header: "Status",
       sortValue: (v) => v.status,
-      cell: (v) => <StatusBadge map={VEHICLE_STATUS} value={v.status} />,
+      cell: (v) => <><StatusBadge map={VEHICLE_STATUS} value={v.status} /><RentalShortcuts links={links.get(v.id)} /></>,
     },
   ];
 
@@ -695,7 +699,7 @@ export default function VehiclesPage() {
               </div>
             ) : null}
 
-            {/* Raio-X com todos os campos */}
+            <RentalLinks field="vehicleId" id={v.id} />
             <DetailList
               items={[
                 { label: "Status", value: <StatusBadge map={VEHICLE_STATUS} value={v.status} /> },
@@ -736,12 +740,9 @@ export default function VehiclesPage() {
         )}
       </Dialog>
 
-      <DeleteDialog
-        open={!!crud.deleting}
-        onCancel={() => crud.setDeleting(null)}
-        onConfirm={crud.confirmDelete}
-        what={`o veículo ${crud.deleting?.plate ?? ""}`}
-      />
+      {crud.deleting && <RentalLinks field="vehicleId" id={crud.deleting.id} deleting={{
+        cancel: () => crud.setDeleting(null), confirm: crud.confirmDelete, what: `o veículo ${crud.deleting.plate}`,
+      }} />}
     </>
   );
 }

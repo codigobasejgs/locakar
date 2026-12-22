@@ -225,6 +225,7 @@ export const POST = scoped(async function POST(request: Request) {
       const rental = await one<Rental>("rentals", body.rentalId);
       const receipt = rental.receipts.find((r) => r.id === body.receiptId);
       if (!receipt) throw new HttpError(404, "Parcela não encontrada.");
+      if (receipt.cancelled) throw new HttpError(409, "Esta parcela está cancelada.");
       if (receipt.paid) throw new HttpError(409, "Esta parcela já está paga.");
       const client = await one<Client>("clients", rental.clientId);
       const vehicle = await one<FleetVehicle>("vehicles", rental.vehicleId).catch(() => undefined);

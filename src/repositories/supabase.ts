@@ -27,32 +27,45 @@ export class SupabaseRepository<T extends Entity> implements Repository<T> {
     return getSupabase().from(this.table);
   }
 
+  private entity(record: Record<string, unknown>): T {
+    const item = fromRow<T>(record);
+    if (this.table === "rentals") Object.assign(item, { updatedAt: record.updated_at });
+    return item;
+  }
+
   async getAll() {
     const rows = check(await this.db.select("*").eq("organization_id", pinnedOrg()).order("created_at", { ascending: true }));
-    return (rows ?? []).map((r) => fromRow<T>(r));
+    return (rows ?? []).map((r) => this.entity(r));
   }
 
   async getById(id: string) {
     const found = check(await this.db.select("*").eq("id", id).eq("organization_id", pinnedOrg()).maybeSingle());
-    return found ? fromRow<T>(found) : null;
+    return found ? this.entity(found) : null;
   }
 
   // Gravações conferem a locadora desta aba e levam o id dela: o banco recusa se não for a ativa.
   async create(item: T) {
     await assertSameOrg();
-    return fromRow<T>(row(await this.db.insert({ ...toRow(item), organization_id: pinnedOrg() }).select().single()));
+    return this.entity(row(await this.db.insert({ ...toRow(item), organization_id: pinnedOrg() }).select().single()));
   }
 
   async update(id: string, patch: Partial<T>) {
     await assertSameOrg();
     const { id: _ignored, ...rest } = patch as Partial<T> & { id?: string };
     void _ignored;
-    return fromRow<T>(row(await this.db.update(toRow(rest)).eq("id", id).eq("organization_id", pinnedOrg()).select().single()));
+    const query = this.db.update(toRow(rest)).eq("id", id).eq("organization_id", pinnedOrg());
+    if (this.table === "rentals" && "updatedAt" in patch && patch.updatedAt) query.eq("updated_at", patch.updatedAt);
+    const result = check(await query.select().maybeSingle());
+    if (!result) throw new Error("Nada foi alterado. Registro atualizado por outra pessoa ou sem permissão. Recarregue a página.");
+    return this.entity(result);
   }
 
-  async delete(id: string) {
+  async delete(id: string, expectedVersion?: string) {
     await assertSameOrg();
-    check(await this.db.delete().eq("id", id).eq("organization_id", pinnedOrg()));
+    const query = this.db.delete().eq("id", id).eq("organization_id", pinnedOrg());
+    if (expectedVersion) query.eq("updated_at", expectedVersion);
+    const deleted = check(await query.select("id").maybeSingle());
+    if (deleted?.id !== id) throw new Error("Nada foi excluído. Confira suas permissões e recarregue a página.");
   }
 }
 

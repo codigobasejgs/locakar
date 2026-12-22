@@ -9,8 +9,12 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ROUTES } from "@/lib/constants";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/page-header";
+import { RentalActionDialog, type RentalAction } from "@/components/admin/rental-actions";
 import { PaymentActionsSheet, type UnifiedPaymentItem } from "@/components/admin/payment-actions-sheet";
 import { PaymentCard } from "@/components/admin/payment-card";
 import { PaymentDetailsDialog } from "@/components/admin/payment-details-dialog";
@@ -43,7 +47,10 @@ export default function PagamentosPage() {
   const [methodFilter, setMethodFilter] = useState("all");
   const [sortBy, setSortBy] = useState<"smart" | "due_asc" | "due_desc" | "amount_desc">("smart");
   // Período pelo vencimento: padrão semana atual (a operação é semanal).
-  const [period, setPeriod] = useState<PaymentPeriod>("week");
+  const params = useSearchParams();
+  const linkedRental = params.get("locacao");
+  const linkedReceipt = params.get("parcela");
+  const [period, setPeriod] = useState<PaymentPeriod>(linkedRental ? "custom" : "week");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
   const range = useMemo(() => periodRange(period, today, { from: customFrom, to: customTo }), [period, today, customFrom, customTo]);
@@ -55,7 +62,7 @@ export default function PagamentosPage() {
   const [moreTarget, setMoreTarget] = useState<UnifiedPaymentItem | null>(null);
   const [cancellingTarget, setCancellingTarget] = useState<UnifiedPaymentItem | null>(null);
   const [cancelReason, setCancelReason] = useState("");
-  const [deletingTarget, setDeletingTarget] = useState<UnifiedPaymentItem | null>(null);
+  const [deletingTarget, setDeletingTarget] = useState<RentalAction | null>(null);
   const [infinitePayTarget, setInfinitePayTarget] = useState<UnifiedPaymentItem | null>(null);
   const infinitePay = settings.infinitepay;
   // Asaas (opcional): config pública + última cobrança Asaas por parcela. Sem migration/desligado = fluxo atual.
@@ -98,6 +105,7 @@ export default function PagamentosPage() {
   const allPayments = useMemo<UnifiedPaymentItem[]>(() => {
     if (!data) return [];
     return data.rentals.flatMap((r) => {
+      if (linkedRental && linkedRental !== r.id) return [];
       const client = clientById.get(r.clientId);
       const vehicle = vehicleById.get(r.vehicleId);
       const billing = billingOf(r);
@@ -146,9 +154,9 @@ export default function PagamentosPage() {
             return t ? { id: t.id, status: t.status, providerStatus: t.provider_status, providerPaymentId: t.provider_payment_id, billingType: t.billing_type, invoiceUrl: t.invoice_url } : undefined;
           })(),
         };
-      });
+      }).filter((p) => !linkedRental || !linkedReceipt || p.id === linkedReceipt);
     });
-  }, [data, clientById, vehicleById, today, asaas]);
+  }, [data, clientById, vehicleById, today, asaas, linkedRental, linkedReceipt]);
 
   // Indicadores de Resumo Financeiro (calculados sobre os dados reais)
   const totals = useMemo(() => {
@@ -270,7 +278,7 @@ export default function PagamentosPage() {
       return r;
     });
 
-    const ok = await update("rentals", rental.id, { receipts });
+    const ok = await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt });
     if (!ok) throw new Error("Não foi possível salvar o pagamento.");
     toast.success("Pagamento baixado com sucesso!");
     await releaseAsaas(settleTarget, "baixa manual");
@@ -300,7 +308,7 @@ export default function PagamentosPage() {
       return r;
     });
 
-    const ok = await update("rentals", rental.id, { receipts });
+    const ok = await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt });
     if (!ok) throw new Error("Não foi possível salvar as alterações.");
     const open = editTarget.asaas?.status === "link_created" ? editTarget.asaas : null;
     if (open && (editData.amount !== editTarget.amount || editData.dueDate !== editTarget.dueDate)) {
@@ -396,25 +404,12 @@ export default function PagamentosPage() {
       return r;
     });
 
-    const ok = await update("rentals", rental.id, { receipts });
+    const ok = await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt });
     if (ok) {
       toast.success("Pagamento cancelado.");
       await releaseAsaas(cancellingTarget, "parcela cancelada");
       setCancellingTarget(null);
       setCancelReason("");
-    }
-  };
-
-  // Ação: Excluir Pagamento
-  const handleConfirmDelete = async () => {
-    if (!deletingTarget) return;
-    const rental = deletingTarget.rental;
-    const receipts = rental.receipts.filter((r) => r.id !== deletingTarget.id);
-    const ok = await update("rentals", rental.id, { receipts });
-    if (ok) {
-      toast.success("Pagamento excluído da locação.");
-      await releaseAsaas(deletingTarget, "parcela excluída");
-      setDeletingTarget(null);
     }
   };
 
@@ -426,6 +421,10 @@ export default function PagamentosPage() {
         description="Controle de cobranças e recebimentos das locações."
       />
 
+      {linkedRental && <p className="mb-4 text-sm">
+        {linkedReceipt ? "Somente a parcela vinculada" : "Somente a locação vinculada"} · {allPayments[0]?.clientName} · {allPayments[0]?.vehiclePlate}{" "}
+        <Link className="text-brand-soft underline" href={ROUTES.payments}>Ver todos os pagamentos</Link>
+      </p>}
       {/* Indicadores do Resumo Financeiro (valores reais calculados) */}
       <div data-tour="payments-kpis" className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
@@ -648,7 +647,7 @@ export default function PagamentosPage() {
         onEdit={(p) => setEditTarget(p)}
         onCharge={handleCharge}
         onCancel={(p) => setCancellingTarget(p)}
-        onDelete={(p) => setDeletingTarget(p)}
+        onDelete={(p) => setDeletingTarget({ kind: "receipt", rental: p.rental, receipt: p })}
         onViewDetails={(p) => setDetailsTarget(p)}
         onInfinitePay={activeMethods.includes("infinitepay") ? (p) => setInfinitePayTarget(p) : undefined}
         onAsaas={asaas && (asaasOn || Object.keys(asaas.charges).length) ? (p) => setAsaasTarget(p) : undefined}
@@ -706,15 +705,7 @@ export default function PagamentosPage() {
         onConfirm={handleConfirmCancel}
       />
 
-      {/* Confirmação de Exclusão */}
-      <ConfirmDialog
-        open={!!deletingTarget}
-        onOpenChange={(o) => !o && setDeletingTarget(null)}
-        title="Excluir pagamento da locação?"
-        description="A parcela será removida definitivamente da grade da locação. Esta ação não pode ser desfeita."
-        confirmLabel="Excluir parcela"
-        onConfirm={handleConfirmDelete}
-      />
+      {deletingTarget && <RentalActionDialog action={deletingTarget} close={() => setDeletingTarget(null)} />}
     </>
   );
 }

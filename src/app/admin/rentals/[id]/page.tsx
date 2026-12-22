@@ -2,7 +2,12 @@
 
 import { ChevronLeft, CircleDollarSign, Clock, Gauge, Mail, Pencil, Printer, QrCode } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { RentalActionDialog, type RentalAction } from "@/components/admin/rental-actions";
+import { RentalLink } from "@/components/admin/rental-links";
+import { isOngoing } from "@/lib/reservations";
 import { toast } from "sonner";
 import { releaseAsaasCharge } from "@/components/admin/asaas-charge-dialog";
 import { ContractPanel } from "@/components/admin/contract-panel";
@@ -25,6 +30,8 @@ import { formatCurrency, formatDate, formatNumber, hideCPF, todayISO } from "@/l
 
 export default function RentalDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
+  const [action, setAction] = useState<RentalAction | null>(null);
   const { data, update } = useAdminData();
   const { clientById, vehicleById } = useLookups();
   const crud = useCrud("rentals", { empty: emptyRentalDraft, toDraft: rentalToDraft, noun: "Locação" });
@@ -50,6 +57,7 @@ export default function RentalDetailPage() {
   const pending = rentalPending(rental, today);
   const km = rentalKm(rental);
   const billing = billingOf(rental);
+  const linked = data!.rentals.filter((r) => r.id !== rental.id && (isOngoing(r.status) || r.status === "pending") && (r.vehicleId === rental.vehicleId || r.clientId === rental.clientId));
 
   const toggleReceipt = async (receiptId: string) => {
     // Ao marcar como paga, guarda a data e o valor efetivo (com multa/juros, se estava atrasada).
@@ -60,7 +68,7 @@ export default function RentalDetailPage() {
           ? { ...r, paid: false, paidAt: undefined, amountPaid: undefined }
           : { ...r, paid: true, paidAt: today, amountPaid: r.dueDate < today ? lateCharges(r.amount, r.dueDate, today, billing).total : r.amount },
     );
-    if (await update("rentals", rental.id, { receipts })) {
+    if (await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt })) {
       toast.success("Parcela atualizada.");
       // Marcada como paga: encerra a cobrança Asaas aberta, se houver (servidor confere no banco).
       if (receipts.find((r) => r.id === receiptId)?.paid && isSupabaseEnabled) await releaseAsaasCharge(rental.id, receiptId, "baixa manual");
@@ -96,6 +104,8 @@ export default function RentalDetailPage() {
         description={`${vehicle ? `${vehicle.name} · ${vehicle.plate}` : "Veículo removido"} · ${rental.contractType}`}
         actions={
           <>
+            {(isOngoing(rental.status) || rental.status === "pending") && <Button onClick={() => setAction({ kind: "release", rental })}>Liberar veículo</Button>}
+            <Button variant="outline" onClick={() => setAction({ kind: "delete", rental })}><Trash2 /> Excluir locação</Button>
             <Button variant="outline" onClick={() => window.print()}>
               <Printer /> Imprimir
             </Button>
@@ -113,6 +123,10 @@ export default function RentalDetailPage() {
         <StatCard label="KM rodado" value={km != null ? `${formatNumber(km)} km` : "—"} icon={Gauge} />
       </div>
 
+      {linked.length > 0 && <Card className="no-print mb-4 space-y-2 p-4">
+        <h2 className="font-semibold">Outros vínculos do motorista ou do veículo</h2>
+        {linked.map((r) => <RentalLink key={r.id} rental={r} />)}
+      </Card>}
       <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
         <Card className="p-5" data-tour="rental-detail-contract-data">
           <h2 className="mb-4 font-display text-base font-semibold">Contrato</h2>
@@ -148,13 +162,14 @@ export default function RentalDetailPage() {
           <ul className="grid gap-2 p-5 sm:grid-cols-2">
             {rental.receipts.length === 0 && <li className="text-sm text-muted">Nenhuma parcela gerada.</li>}
             {rental.receipts.map((r, i) => {
-              const late = !r.paid && r.dueDate < today;
+              const late = !r.cancelled && !r.paid && r.dueDate < today;
               const due = late ? lateCharges(r.amount, r.dueDate, today, billing) : null;
               return (
                 <li key={r.id} className="flex items-stretch gap-1">
                   <button
                     type="button"
                     onClick={() => toggleReceipt(r.id)}
+                    disabled={r.cancelled || (r.paid && !!r.settledBy)}
                     aria-pressed={r.paid}
                     className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-xl border border-line bg-white/[0.02] px-3 py-2.5 text-left text-sm transition-colors hover:border-line-strong hover:bg-white/[0.04]"
                   >
@@ -167,9 +182,9 @@ export default function RentalDetailPage() {
                         {due && due.total > r.amount && <span className="text-red-300"> → {formatCurrency(due.total)} hoje</span>}
                       </span>
                     </span>
-                    <Badge tone={r.paid ? "success" : late ? "danger" : "neutral"}>{r.paid ? "Pago" : late ? "Atrasado" : "A receber"}</Badge>
+                    <Badge tone={r.paid ? "success" : late ? "danger" : "neutral"}>{r.paid ? "Pago" : r.cancelled ? "Cancelada" : late ? "Atrasado" : "A receber"}</Badge>
                   </button>
-                  {r.paid ? (
+                  {r.cancelled ? null : r.paid ? (
                     <Button variant="ghost" size="icon" className="h-auto" aria-label={`Enviar comprovante da parcela ${i + 1}`} title="Enviar comprovante" onClick={() => sendReceipt(r.id)}>
                       <Mail />
                     </Button>
@@ -178,6 +193,9 @@ export default function RentalDetailPage() {
                       <QrCode />
                     </Button>
                   )}
+                  <Button variant="ghost" size="icon" className="no-print h-auto text-red-300" title="Excluir parcela" aria-label={`Excluir parcela ${i + 1}`} onClick={() => setAction({ kind: "receipt", rental, receipt: r })}>
+                    <Trash2 />
+                  </Button>
                 </li>
               );
             })}
@@ -186,10 +204,10 @@ export default function RentalDetailPage() {
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <div data-tour="rental-detail-contract">
+        <div id="contrato" data-tour="rental-detail-contract">
           <ContractPanel rental={rental} />
         </div>
-        <div data-tour="rental-detail-inspections">
+        <div id="vistorias" data-tour="rental-detail-inspections">
           <InspectionPanel rental={rental} />
         </div>
       </div>
@@ -199,6 +217,7 @@ export default function RentalDetailPage() {
       </div>
 
       <RentalForm crud={crud} />
+      {action && <RentalActionDialog action={action} close={() => setAction(null)} onDeleted={() => router.replace(ROUTES.rentals)} />}
     </>
   );
 }

@@ -3,7 +3,7 @@
  * Puro, sem I/O — testado em scripts/check.ts.
  */
 import type { BillingConfig, BillingPeriod, InterestPeriod, PixKeyType, PixSettings, Receipt, Rental } from "@/types";
-import { addDays, daysBetween, isValidCPF, parseISODate, toISODate } from "./utils";
+import { addDays, daysBetween, isValidCPF, newId, parseISODate, toISODate } from "./utils";
 
 export const PERIOD_LABEL: Record<BillingPeriod, string> = {
   daily: "Diária",
@@ -56,6 +56,21 @@ export function buildReceipts(args: { id: string; firstDue: string; until: strin
     out.push({ id: `${args.id}-r${n + 1}`, dueDate: due, amount: args.amount, paid: false });
   }
   return out;
+}
+
+/** Mantém os IDs já referenciados por cobranças; uma nova data nunca herda o ID de outra. */
+export function rebuildReceipts(rental: Rental, billing: BillingConfig): Receipt[] {
+  const excluded = new Set(billing.excludedDates);
+  const fixed = rental.receipts.filter((r) => r.paid || r.cancelled || r.proofUrl);
+  const preserved = new Set(fixed.map((r) => r.dueDate));
+  const existing = new Map(rental.receipts.map((r) => [r.dueDate, r]));
+  const open = buildReceipts({ ...billing, id: rental.id })
+    .filter((r) => !excluded.has(r.dueDate) && !preserved.has(r.dueDate))
+    .map((r) => {
+      const prev = existing.get(r.dueDate);
+      return prev ? { ...prev, amount: r.amount } : { ...r, id: newId() };
+    });
+  return [...fixed, ...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
 /** Tipo de contrato (texto do contrato e escolha do modelo) = periodicidade da cobrança: um campo só na tela. */

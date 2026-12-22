@@ -1,6 +1,9 @@
 // Chamado do cliente: nova locação sem cliente em curso, tipo de contrato = periodicidade, período padrão em Pagamentos.
 import assert from "node:assert/strict";
-import { contractTypeFor } from "../src/lib/billing";
+import { billingOf, contractTypeFor, rebuildReceipts } from "../src/lib/billing";
+import { rentalPending } from "../src/lib/analytics";
+import { dbErrorMessage } from "../src/repositories/mapping";
+import type { Rental } from "../src/types";
 import { inPeriod, periodRange } from "../src/lib/payment-period";
 import { busyClientIds } from "../src/lib/reservations";
 
@@ -40,4 +43,22 @@ assert.equal(inPeriod("2026-11-22", week), false);
 assert.equal(inPeriod("2026-11-30", week), false);
 assert.equal(inPeriod("2020-01-01", { from: undefined, to: undefined }), true, "personalizado vazio mostra tudo");
 
+const rental: Rental = {
+  id: "r1", clientId: "c1", vehicleId: "v1", status: "active", contractType: "Semanal",
+  startDate: "2026-12-01", endDate: "2026-12-22", weeklyRate: 100,
+  receipts: [
+    { id: "r1-r1", dueDate: "2026-12-01", amount: 100, paid: true, amountPaid: 105, proofUrl: "proof" },
+    { id: "r1-r3", dueDate: "2026-12-15", amount: 100, paid: false, cancelled: true },
+    { id: "r1-r4", dueDate: "2026-12-22", amount: 100, paid: false },
+  ],
+};
+assert.equal(rentalPending(rental, "2026-12-22"), 100, "cancelada não gera pendência");
+assert.match(dbErrorMessage({code: "23503", message: 'violates foreign key constraint "contracts_rental_id_fkey" on table "contracts"'}), /contrato/i);
+const billing = { ...billingOf(rental), excludedDates: ["2026-12-08"], amount: 130, until: "2026-12-29" };
+const rebuilt = rebuildReceipts(rental, billing);
+assert.deepEqual(rebuilt.slice(0, 2), rental.receipts.slice(0, 2), "preserva baixas, prova e cancelamento");
+assert.deepEqual(rebuilt.map(r => r.dueDate), ["2026-12-01", "2026-12-15", "2026-12-22", "2026-12-29"], "parcela excluída não volta");
+assert.equal(rebuilt[2].amount, 130);
+assert.equal(new Set(rebuilt.map(r => r.id)).size, 4);
+assert.ok(rebuildReceipts(rental, { ...billing, firstDue: "2026-12-29" }).some(r => r.id === "r1-r1" && r.paid), "alterar período não apaga pagamento");
 console.log("✓ rental-payments ok");

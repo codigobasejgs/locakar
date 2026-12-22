@@ -6,6 +6,7 @@ import { authService } from "@/lib/auth";
 import { DEFAULT_SETTINGS } from "@/lib/constants";
 import { detectEvents } from "@/lib/push-events";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
+import { busyVehicleIds, vehicleState } from "@/lib/reservations";
 import { pinOrg } from "@/lib/org-path";
 import { storage } from "@/lib/storage";
 import { repositories, settingsRepository } from "@/repositories";
@@ -19,7 +20,7 @@ interface AdminDataContextValue {
   settings: CompanySettings;
   create<K extends CollectionKey>(key: K, item: EntityFor<K>): Promise<boolean>;
   update<K extends CollectionKey>(key: K, id: string, patch: Partial<EntityFor<K>>): Promise<boolean>;
-  remove<K extends CollectionKey>(key: K, id: string): Promise<boolean>;
+  remove<K extends CollectionKey>(key: K, id: string, expectedVersion?: string): Promise<boolean>;
   /** Relê um registro do banco (ex.: alterado por uma rota do servidor) e atualiza a tela. */
   reload<K extends CollectionKey>(key: K, id: string): Promise<void>;
   saveSettings(settings: CompanySettings): Promise<boolean>;
@@ -91,6 +92,22 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  // O banco libera o veículo por trigger; a demonstração reproduz a regra localmente.
+  const refreshVehicle = useCallback(async (vehicleId: string, rentalId: string) => {
+    try {
+      let vehicle = await repositories.vehicles.getById(vehicleId);
+      if (!vehicle) throw new Error();
+      if (!isSupabaseEnabled && vehicle.status === "rented") {
+        const status = vehicleState(vehicle, busyVehicleIds(data?.rentals ?? [], rentalId));
+        if (status === "available") vehicle = await repositories.vehicles.update(vehicleId, { status });
+      }
+      const fresh = vehicle;
+      patchCollection("vehicles", (items) => items.map((it) => it.id === vehicleId ? fresh : it));
+    } catch {
+      toast.warning("Locação alterada. Recarregue a frota para conferir a situação do veículo.");
+    }
+  }, [data, patchCollection]);
+
   const value = useMemo<AdminDataContextValue>(
     () => ({
       data,
@@ -112,15 +129,21 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
           const updated = await repo(key).update(id, patch);
           patchCollection(key, (items) => items.map((it) => (it.id === id ? updated : it)));
           reportEvent(key, before, updated);
+          if (key === "rentals" && "status" in patch && (patch.status === "finished" || patch.status === "cancelled")) {
+            const rental = data?.rentals.find((r) => r.id === id);
+            if (rental) await refreshVehicle(rental.vehicleId, id);
+          }
           return true;
         } catch (e) {
           return fail(e);
         }
       },
-      async remove(key, id) {
+      async remove(key, id, expectedVersion) {
         try {
-          await repo(key).delete(id);
+          const rental = key === "rentals" ? data?.rentals.find((r) => r.id === id) : undefined;
+          await repo(key).delete(id, expectedVersion);
           patchCollection(key, (items) => items.filter((it) => it.id !== id));
+          if (rental) await refreshVehicle(rental.vehicleId, id);
           return true;
         } catch (e) {
           return fail(e);
@@ -143,7 +166,7 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         window.location.reload();
       },
     }),
-    [data, loadError, settings, patchCollection],
+    [data, loadError, settings, patchCollection, refreshVehicle],
   );
 
   return <AdminDataContext.Provider value={value}>{children}</AdminDataContext.Provider>;

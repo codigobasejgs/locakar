@@ -2,7 +2,9 @@
 
 import { CircleDollarSign, Clock, KeyRound, Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { DeleteDialog } from "@/components/admin/crud-dialogs";
+import { useState } from "react";
+import { RentalActionDialog, type RentalAction } from "@/components/admin/rental-actions";
+import { isOngoing } from "@/lib/reservations";
 import { DataTable, type Column } from "@/components/admin/data-table";
 import { PageHeader } from "@/components/admin/page-header";
 import { RentalForm, emptyRentalDraft, rentalToDraft } from "@/components/admin/rental-form";
@@ -18,6 +20,7 @@ import type { Rental } from "@/types";
 
 export default function RentalsPage() {
   const router = useRouter();
+  const [action, setAction] = useState<RentalAction | null>(null);
   const { data } = useAdminData();
   const { clientName, vehicleLabel, vehicleById } = useLookups();
   const crud = useCrud("rentals", { empty: emptyRentalDraft, toDraft: rentalToDraft, noun: "Locação" });
@@ -62,7 +65,14 @@ export default function RentalsPage() {
         return value ? <span className="font-medium text-red-300">{formatCurrency(value)}</span> : <span className="text-muted">—</span>;
       },
     },
-    { key: "status", header: "Status", sortValue: (r) => r.status, cell: (r) => <StatusBadge map={RENTAL_STATUS} value={r.status} /> },
+    { key: "status", header: "Status", sortValue: (r) => r.status, cell: (r) => (
+      <div className="grid justify-items-start gap-1">
+        <StatusBadge map={RENTAL_STATUS} value={r.status} />
+        {(isOngoing(r.status) || r.status === "pending") && (
+          <Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); setAction({ kind: "release", rental: r }); }}>Liberar veículo</Button>
+        )}
+      </div>
+    ) },
   ];
 
   return (
@@ -99,17 +109,11 @@ export default function RentalsPage() {
         ]}
         onView={(r) => router.push(`${ROUTES.rentals}/${r.id}`)}
         onEdit={crud.openEdit}
-        onDelete={crud.setDeleting}
+        onDelete={(rental) => setAction({ kind: "delete", rental })}
       />
 
       <RentalForm crud={crud} />
-
-      <DeleteDialog
-        open={!!crud.deleting}
-        onCancel={() => crud.setDeleting(null)}
-        onConfirm={crud.confirmDelete}
-        what="esta locação e seus recebimentos"
-      />
+      {action && <RentalActionDialog action={action} close={() => setAction(null)} />}
     </>
   );
 }

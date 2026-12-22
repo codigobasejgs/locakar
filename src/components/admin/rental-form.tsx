@@ -5,7 +5,8 @@ import { FormDialog } from "@/components/admin/crud-dialogs";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { numOrUndef, numToStr, strOrUndef, type useCrud } from "@/hooks/use-crud";
-import { INTEREST_LABEL, PERIOD_LABEL, buildReceipts, contractTypeFor } from "@/lib/billing";
+import { INTEREST_LABEL, PERIOD_LABEL, billingOf, buildReceipts, contractTypeFor, rebuildReceipts } from "@/lib/billing";
+import { RentalLink } from "./rental-links";
 import { CONTRACT_TYPES, RENTAL_STATUS, WEEKDAYS, statusOptions, toOptions } from "@/lib/constants";
 import { busyClientIds, busyVehicleIds, canRent, findConflict, isOngoing } from "@/lib/reservations";
 import { addDays, formatDate, newId, todayISO } from "@/lib/utils";
@@ -105,7 +106,9 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
     .filter((v) => v.id === crud.editing?.vehicleId || canRent(v, busy))
     .map((v) => ({ value: v.id, label: `${v.plate} · ${v.name}` }));
   // A última cobrança é o Período final (campo único na tela).
-  const count = draft.firstDue && draft.endDate >= draft.firstDue ? buildReceipts({ id: "p", firstDue: draft.firstDue, until: draft.endDate, amount: 0, period: draft.period }).length : 0;
+  const excluded = new Set(crud.editing?.billing?.excludedDates);
+  const count = draft.firstDue && draft.endDate >= draft.firstDue ? buildReceipts({ id: "p", firstDue: draft.firstDue, until: draft.endDate, amount: 0, period: draft.period }).filter((r) => !excluded.has(r.dueDate)).length : 0;
+  const occupied = crud.formOpen ? data!.rentals.filter((r) => r.id !== crud.editing?.id && (isOngoing(r.status) || r.status === "pending")) : [];
   const preview = count ? `${count} parcela(s) ${PERIOD_LABEL[draft.period].toLowerCase()}(s)` : undefined;
 
   const submit = async () => {
@@ -130,6 +133,7 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
     if (chosenClient) return void toast.error("Este cliente já tem uma locação em andamento.");
     const amount = Number(draft.weeklyRate) || 0;
     const billing: BillingConfig = {
+      ...(excluded.size ? { excludedDates: [...excluded] } : {}),
       period: draft.period,
       amount,
       firstDue: draft.firstDue,
@@ -141,24 +145,14 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       autoSend: draft.autoSend,
       remindDaysBefore: Math.max(0, Number(draft.remindDaysBefore) || 0),
     };
-    const old = crud.editing?.billing;
-    const scheduleChanged =
-      !crud.editing ||
-      !old ||
-      old.period !== billing.period ||
-      old.firstDue !== billing.firstDue ||
-      old.until !== billing.until ||
-      old.amount !== billing.amount;
-    // Preserva o que já foi pago; regenera a grade só quando periodicidade, datas ou valor mudam.
-    const receipts = scheduleChanged
-      ? buildReceipts({ id, firstDue: billing.firstDue, until: billing.until, amount, period: billing.period }).map((r) => {
-          const prev = crud.editing?.receipts.find((o) => o.dueDate === r.dueDate);
-          return prev?.paid ? { ...r, paid: true, paidAt: prev.paidAt, amountPaid: prev.amountPaid } : r;
-        })
-      : crud.editing!.receipts;
+    const old = crud.editing && billingOf(crud.editing);
+    const scheduleChanged = old && (old.period !== billing.period || old.firstDue !== billing.firstDue || old.until !== billing.until || old.amount !== billing.amount);
+    const receipts = !crud.editing ? buildReceipts({ id, ...billing })
+      : scheduleChanged ? rebuildReceipts(crud.editing, billing) : crud.editing.receipts;
 
     const ok = await crud.save({
       id,
+      updatedAt: crud.editing?.updatedAt,
       clientId: draft.clientId,
       vehicleId: draft.vehicleId,
       contractType: contractTypeFor(draft.period),
@@ -216,6 +210,11 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
           required
         />
       </Field>
+      {occupied.length > 0 && <details className="rounded-xl border border-line p-3 text-sm sm:col-span-2">
+        <summary className="cursor-pointer font-medium text-brand-soft">Não encontrou o veículo ou o motorista? Ver vínculos ({occupied.length})</summary>
+        <p className="my-2 text-xs text-muted">Locações ativas e atrasadas ocupam o veículo e o motorista. Pendentes impedem períodos sobrepostos. Abrir uma locação sai deste formulário sem salvar.</p>
+        <div className="max-h-64 space-y-2 overflow-y-auto">{occupied.map((r) => <RentalLink key={r.id} rental={r} />)}</div>
+      </details>}
       <Field label="Status" htmlFor="f-status">
         <Select {...bind("status")} options={statusOptions(RENTAL_STATUS)} />
       </Field>

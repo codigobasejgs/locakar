@@ -33,8 +33,20 @@ export function dbErrorMessage(error: { code?: string; message: string }) {
       return "Registro duplicado: placa, CPF, código ou nº do auto já cadastrado.";
     case "23P01":
       return "Conflito de período: o veículo já tem uma reserva nessas datas.";
-    case "23503":
-      return "Este registro está vinculado a outros (locações, reservas ou multas) e não pode ser excluído.";
+    case "23503": {
+      const links: Record<string, string> = {
+        contracts: "Contratos: abra a locação e consulte o contrato. Para devolver o veículo, use Liberar veículo.",
+        rentals: "Locações: abra os vínculos no cadastro. Finalizar libera o veículo, mas mantém o histórico.",
+        reservations: "Reservas: consulte a reserva pelo nome ou pela placa, inclusive as canceladas.",
+        fines: "Multas: consulte os autos pela placa do veículo.",
+        rental_requests: "Solicitações: consulte o pedido de locação do veículo.",
+        selsyn_commands: "Monitoramento: há comandos de rastreamento vinculados ao veículo.",
+      };
+      for (const [table, message] of Object.entries(links)) {
+        if (error.message.includes(`\"${table}_`) || error.message.includes(`on table \"${table}\"`)) return message;
+      }
+      return "Há registros vinculados. Consulte os vínculos do cadastro antes de excluir.";
+    }
     case "23514":
       return "Algum valor está fora do permitido (verifique datas, valores e placa).";
     case "42501":

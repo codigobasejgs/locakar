@@ -26,7 +26,7 @@ export interface Repository<T extends Entity> {
   getById(id: string): Promise<T | null>;
   create(item: T): Promise<T>;
   update(id: string, patch: Partial<T>): Promise<T>;
-  delete(id: string): Promise<void>;
+  delete(id: string, expectedVersion?: string): Promise<void>;
 }
 
 export type VehicleRepository = Repository<FleetVehicle>;

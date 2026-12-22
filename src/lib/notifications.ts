@@ -83,7 +83,7 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
   if (settings.notifyReceipts) {
     for (const r of data.rentals) {
       if (r.status === "cancelled") continue;
-      const late = r.receipts.filter((x) => !x.paid && x.dueDate < today);
+      const late = r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate < today);
       if (!late.length) continue;
       const total = late.reduce((a, x) => a + x.amount, 0);
       out.push({
@@ -101,7 +101,7 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
   if (settings.notifyReceipts) {
     for (const r of data.rentals) {
       if (r.status === "cancelled") continue;
-      const dueToday = r.receipts.filter((x) => !x.paid && x.dueDate === today);
+      const dueToday = r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate === today);
       if (!dueToday.length) continue;
       out.push({
         key: `receipt-due:${r.id}:${today}`,

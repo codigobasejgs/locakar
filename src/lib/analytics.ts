@@ -13,7 +13,7 @@ const sum = (values: (number | undefined)[]) => values.reduce<number>((acc, v) =
 
 export const rentalReceived = (r: Rental) => sum(r.receipts.filter((x) => x.paid).map((x) => x.amount));
 export const rentalPending = (r: Rental, today: string) =>
-  sum(r.receipts.filter((x) => !x.paid && x.dueDate <= today).map((x) => x.amount));
+  sum(r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => x.amount));
 export const rentalDays = (r: Rental) => Math.max(1, daysBetween(r.startDate, r.endDate) + 1);
 export const rentalKm = (r: Rental) => (r.kmStart != null && r.kmEnd != null ? r.kmEnd - r.kmStart : undefined);
 
@@ -66,7 +66,7 @@ export function financeTotals(data: Collections, today: string, from?: string, t
     receitas,
     despesas,
     saldo: receitas - despesas,
-    recebimentosPendentes: sum(receipts.filter((x) => !x.paid && x.dueDate <= today).map((x) => x.amount)),
+    recebimentosPendentes: sum(receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => x.amount)),
     despesasPendentes: sum(data.expenses.filter((e) => !e.paid).map((e) => e.amount)),
   };
 }
@@ -210,6 +210,7 @@ export function dashboardExecutiveTotals(data: Collections, today: string, from?
     if (r.status === "cancelled") continue;
     const billing = billingOf(r);
     for (const x of r.receipts) {
+      if (x.cancelled && !x.paid) continue;
       const receiptDate = x.paidAt || x.dueDate;
       if (x.paid) {
         if (inPeriod(receiptDate, from, to)) {
@@ -303,6 +304,7 @@ export function vehicle360(
     let rec = 0;
     let pend = 0;
     for (const x of r.receipts) {
+      if (x.cancelled && !x.paid) continue;
       if (x.paid) {
         if (inPeriod(x.paidAt || x.dueDate, from, to)) {
           rec += x.amountPaid ?? x.amount;
@@ -422,7 +424,7 @@ export function buildAlerts(data: Collections, settings: CompanySettings, today:
 
   if (settings.notifyReceipts) {
     data.rentals.forEach((r) => {
-      const late = r.receipts.filter((x) => !x.paid && x.dueDate < today);
+      const late = r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate < today);
       if (late.length && r.status !== "cancelled")
         alerts.push({
           id: `rec-${r.id}`,
