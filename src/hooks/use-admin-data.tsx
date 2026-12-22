@@ -21,6 +21,8 @@ interface AdminDataContextValue {
   create<K extends CollectionKey>(key: K, item: EntityFor<K>): Promise<boolean>;
   update<K extends CollectionKey>(key: K, id: string, patch: Partial<EntityFor<K>>): Promise<boolean>;
   remove<K extends CollectionKey>(key: K, id: string, expectedVersion?: string): Promise<boolean>;
+  /** Locação já excluída pelo servidor: tira da tela (com os contratos dela) e atualiza o veículo. */
+  forgetRental(id: string): Promise<void>;
   /** Relê um registro do banco (ex.: alterado por uma rota do servidor) e atualiza a tela. */
   reload<K extends CollectionKey>(key: K, id: string): Promise<void>;
   saveSettings(settings: CompanySettings): Promise<boolean>;
@@ -148,6 +150,12 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
         } catch (e) {
           return fail(e);
         }
+      },
+      async forgetRental(id) {
+        const rental = data?.rentals.find((r) => r.id === id);
+        patchCollection("rentals", (items) => items.filter((it) => it.id !== id));
+        patchCollection("contracts", (items) => items.filter((it) => it.rentalId !== id));
+        if (rental) await refreshVehicle(rental.vehicleId, id);
       },
       async reload(key, id) {
         const fresh = await repo(key).getById(id).catch(() => null);
