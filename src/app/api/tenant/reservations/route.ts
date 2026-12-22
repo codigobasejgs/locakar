@@ -102,7 +102,7 @@ export const POST = tenantRoute(async (request, { db, clientId, ip }) => {
     .eq("vehicle_id", vehicleId)
     .in("status", ["active", "late", "pending"])
     .lte("start_date", endDate)
-    .gte("end_date", startDate)
+    .or(`end_date.is.null,end_date.gte.${startDate}`)
     .limit(1);
   if (busy?.length) throw new HttpError(409, "Este veículo não está disponível nessas datas. Escolha outro período ou outro carro.");
 

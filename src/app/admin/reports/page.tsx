@@ -93,7 +93,7 @@ export default function ReportsPage() {
         };
       }
       case "rentals": {
-        const list = d.rentals.filter((r) => byVehicle(r) && byStatus(r) && r.startDate <= end && r.endDate >= start);
+        const list = d.rentals.filter((r) => byVehicle(r) && byStatus(r) && r.startDate <= end && (!r.endDate || r.endDate >= start));
         return {
           header: ["Locatário", "Placa", "Início", "Fim", "Status", "KM rodado", "Recebido"],
           rows: list.map<Row>((r) => ({

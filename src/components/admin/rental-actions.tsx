@@ -9,14 +9,15 @@ import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, Input } from "@/components/ui/form";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { useOrganization } from "@/hooks/use-organization";
-import { billingOf } from "@/lib/billing";
+import { billingOf, closeRental, dueAt } from "@/lib/billing";
+import { releaseOpenCharges } from "@/components/admin/asaas-charge-dialog";
 import { ROUTES, VEHICLE_STATUS } from "@/lib/constants";
 import { assertSameOrg, pinnedOrg } from "@/lib/org-path";
 import { can } from "@/lib/permissions";
 import { isOngoing } from "@/lib/reservations";
 import { getSupabase } from "@/lib/supabase/client";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatPeriod, todaySP } from "@/lib/utils";
 import type { Receipt, Rental } from "@/types";
 
 export type RentalAction = { kind: "release" | "delete"; rental: Rental } | { kind: "receipt"; rental: Rental; receipt: Receipt };
@@ -75,6 +76,9 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
   const [typed, setTyped] = useState("");
   const [unresolved, setUnresolved] = useState<string[]>([]);
   const [force, setForce] = useState(false);
+  const [cancelFuture, setCancelFuture] = useState(true);
+  const closed = closeRental(rental, todaySP(), cancelFuture);
+  const futureCount = closeRental(rental, todaySP()).cancelledIds.length;
   const canRelease = isOngoing(rental.status) || rental.status === "pending";
   const pending = rental.status === "pending";
   const deleting = kind === "delete" && !release;
@@ -107,11 +111,14 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
     setBusy(true);
     try {
       if (release) {
-        if (!await update("rentals", rental.id, { status: pending ? "cancelled" : "finished", updatedAt: rental.updatedAt })) return;
+        if (!await update("rentals", rental.id, { status: pending ? "cancelled" : "finished", endDate: closed.endDate, receipts: closed.receipts, updatedAt: rental.updatedAt })) return;
+        await releaseOpenCharges(rental.id, closed.cancelledIds);
         toast.success(pending ? "Locação pendente cancelada." : "Locação finalizada. Histórico mantido.");
       } else if (receipt) {
         const billing = billingOf(rental);
-        const excludedDates = [...new Set([...(billing.excludedDates ?? []), receipt.dueDate])];
+        // Guarda a data da agenda (não a editada): a mesma semana não volta.
+        const slot = receipt.n == null ? receipt.dueDate : dueAt(billing.firstDue, billing.period, receipt.n);
+        const excludedDates = [...new Set([...(billing.excludedDates ?? []), slot])];
         if (!await update("rentals", rental.id, {
           receipts: rental.receipts.filter((r) => r.id !== receipt.id), billing: { ...billing, excludedDates }, updatedAt: rental.updatedAt,
         })) return;
@@ -136,14 +143,18 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
 
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && close()} title={`${label}?`}
-      description={`${clientName(rental.clientId)} · ${vehicleLabel(rental.vehicleId)} · ${formatDate(rental.startDate)} a ${formatDate(rental.endDate)}`}
+      description={`${clientName(rental.clientId)} · ${vehicleLabel(rental.vehicleId)} · ${formatPeriod(rental.startDate, rental.endDate)}`}
       footer={<>
         <Button variant="outline" disabled={busy} onClick={close}>Voltar</Button>
         {!receipt && !release && canRelease && <Button variant="outline" disabled={busy} onClick={() => setRelease(true)}>Liberar veículo</Button>}
         <Button variant={release ? "primary" : "danger"} disabled={disabled} onClick={confirm}>{busy ? (deleting ? "Excluindo…" : "Salvando…") : label}</Button>
       </>}>
       <div className="space-y-3 text-sm">
-        {release ? <p>Encerra o vínculo desta locação sem excluir o cadastro, o contrato ou as parcelas. Há {open.length} parcela(s) em aberto. Cobranças já emitidas não serão canceladas. Revise-as em Pagamentos.</p>
+        {release ? <>
+          <p>Encerra a locação, libera o veículo e para de criar parcelas. O cadastro, o contrato e o histórico ficam.</p>
+          {open.length - futureCount > 0 && <p>{open.length - futureCount} parcela(s) já vencida(s) continuam em aberto, como dívida do cliente.</p>}
+          {futureCount > 0 && <Checkbox label={`Cancelar ${futureCount} parcela(s) que ainda não venceu(ram)`} checked={cancelFuture} disabled={busy} onChange={(e) => setCancelFuture(e.target.checked)} />}
+        </>
           : receipt ? <p>Remover definitivamente a parcela de <strong>{formatCurrency(receipt.amount)}</strong> com vencimento em {formatDate(receipt.dueDate)}? Isso não libera o veículo.</p>
           : <p>Apaga esta locação e as {rental.receipts.length} parcela(s) dela. O cliente e o veículo continuam cadastrados. Para manter o histórico, prefira liberar o veículo.</p>}
         {!allowed && <p role="alert">{deleting ? "Somente o proprietário da locadora pode excluir uma locação." : "Seu perfil não permite esta ação."}</p>}

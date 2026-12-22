@@ -667,9 +667,9 @@
             "description": "Data do primeiro vencimento."
           },
           {
-            "name": "Última cobrança até",
-            "required": true,
-            "description": "Data final para geração das parcelas. O sistema mostra quantas parcelas serão geradas.",
+            "name": "Última cobrança (opcional)",
+            "required": false,
+            "description": "Fica no campo Período final. Em branco, a cobrança segue até você finalizar a locação. As parcelas são criadas uma por vez.",
             "example": "4 parcela(s) semanal(is)"
           },
           {
@@ -700,7 +700,7 @@
       },
       {
         "title": "Passo 5 — Salve e confira a grade",
-        "text": "Clique em Salvar. O sistema cria a locação, atualiza o veículo para 'Alugado' e gera todas as parcelas na grade de recebimentos."
+        "text": "Clique em Salvar. O sistema cria a locação, atualiza o veículo para 'Alugado' e cria a primeira parcela. As próximas são criadas uma por vez, quando a atual vence ou é paga, até você finalizar a locação. O período final é opcional."
       }
     ],
     "tips": [
@@ -708,7 +708,7 @@
       "Para abrir a página individual da locação, clique sobre a linha correspondente na tabela."
     ],
     "warnings": [
-      "O sistema bloqueia salvar se a data final for anterior à data inicial ou se a última cobrança for anterior à primeira."
+      "O sistema bloqueia salvar se a data final, quando informada, for anterior à data inicial ou à primeira cobrança."
     ],
     "problems": [
       {

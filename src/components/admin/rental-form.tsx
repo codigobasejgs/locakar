@@ -5,11 +5,12 @@ import { FormDialog } from "@/components/admin/crud-dialogs";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { numOrUndef, numToStr, strOrUndef, type useCrud } from "@/hooks/use-crud";
-import { INTEREST_LABEL, PERIOD_LABEL, billingOf, buildReceipts, contractTypeFor, rebuildReceipts } from "@/lib/billing";
+import { INTEREST_LABEL, PERIOD_LABEL, advanceReceipts, billingOf, buildReceipts, closeRental, contractTypeFor, rebuildReceipts } from "@/lib/billing";
 import { RentalLink } from "./rental-links";
+import { releaseOpenCharges } from "./asaas-charge-dialog";
 import { CONTRACT_TYPES, RENTAL_STATUS, WEEKDAYS, statusOptions, toOptions } from "@/lib/constants";
 import { busyClientIds, busyVehicleIds, canRent, findConflict, isOngoing } from "@/lib/reservations";
-import { addDays, formatDate, newId, todayISO } from "@/lib/utils";
+import { formatPeriod, newId, todayISO, todaySP } from "@/lib/utils";
 import type { BillingConfig, BillingPeriod, InterestPeriod, Rental, RentalStatus } from "@/types";
 
 export type RentalDraft = {
@@ -29,7 +30,8 @@ export type RentalDraft = {
   notes: string;
   period: BillingPeriod;
   firstDue: string;
-  until: string;
+  /** Locação antiga (grade inteira): passar a criar as parcelas uma por vez. */
+  rolling: boolean;
   lateFeePercent: string;
   interestPercent: string;
   interestPeriod: InterestPeriod;
@@ -44,8 +46,8 @@ export const emptyRentalDraft = (): RentalDraft => ({
   contractType: CONTRACT_TYPES[0],
   startDate: todayISO(),
   startTime: "09:00",
-  endDate: addDays(todayISO(), 28),
-  endTime: "18:00",
+  endDate: "",
+  endTime: "",
   paymentWeekday: "",
   deposit: "",
   kmStart: "",
@@ -55,7 +57,7 @@ export const emptyRentalDraft = (): RentalDraft => ({
   notes: "",
   period: "weekly",
   firstDue: todayISO(),
-  until: addDays(todayISO(), 28),
+  rolling: true,
   lateFeePercent: "",
   interestPercent: "",
   interestPeriod: "daily",
@@ -70,7 +72,7 @@ export const rentalToDraft = (r: Rental): RentalDraft => ({
   contractType: r.contractType,
   startDate: r.startDate,
   startTime: r.startTime ?? "",
-  endDate: r.endDate,
+  endDate: r.endDate ?? "",
   endTime: r.endTime ?? "",
   paymentWeekday: r.paymentWeekday ?? "",
   deposit: numToStr(r.deposit),
@@ -81,7 +83,7 @@ export const rentalToDraft = (r: Rental): RentalDraft => ({
   notes: r.notes ?? "",
   period: r.billing?.period ?? "weekly",
   firstDue: r.billing?.firstDue ?? r.receipts[0]?.dueDate ?? r.startDate,
-  until: r.billing?.until ?? r.endDate,
+  rolling: Boolean(r.billing?.rolling),
   lateFeePercent: numToStr(r.billing?.lateFeePercent),
   interestPercent: numToStr(r.billing?.interestPercent),
   interestPeriod: r.billing?.interestPeriod ?? "daily",
@@ -105,14 +107,20 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
   const vehicleOptions = (data?.vehicles ?? [])
     .filter((v) => v.id === crud.editing?.vehicleId || canRent(v, busy))
     .map((v) => ({ value: v.id, label: `${v.plate} · ${v.name}` }));
-  // A última cobrança é o Período final (campo único na tela).
+  // Sem Período final, cobra até o dono finalizar. Locação antiga só muda de modo se a equipe marcar (ou tirar a data).
+  const today = todaySP(); // mesmo dia do banco
+  const legacy = Boolean(crud.editing && !crud.editing.billing?.rolling);
+  const rolling = draft.rolling || !draft.endDate;
   const excluded = new Set(crud.editing?.billing?.excludedDates);
   const count = draft.firstDue && draft.endDate >= draft.firstDue ? buildReceipts({ id: "p", firstDue: draft.firstDue, until: draft.endDate, amount: 0, period: draft.period }).filter((r) => !excluded.has(r.dueDate)).length : 0;
   const occupied = crud.formOpen ? data!.rentals.filter((r) => r.id !== crud.editing?.id && (isOngoing(r.status) || r.status === "pending")) : [];
-  const preview = count ? `${count} parcela(s) ${PERIOD_LABEL[draft.period].toLowerCase()}(s)` : undefined;
+  const preview = !draft.endDate
+    ? "Em branco, a locação vale até você finalizar."
+    : count ? `${count} parcela(s) ${PERIOD_LABEL[draft.period].toLowerCase()}(s)${rolling ? ", criadas uma por vez" : ""}` : undefined;
 
   const submit = async () => {
-    if (draft.endDate < draft.startDate) return void toast.error("A data final deve ser posterior à inicial.");
+    const endDate = strOrUndef(draft.endDate);
+    if (endDate && endDate < draft.startDate) return void toast.error("A data final deve ser posterior à inicial.");
     const kmStart = numOrUndef(draft.kmStart);
     const kmEnd = numOrUndef(draft.kmEnd);
     if (kmStart != null && kmEnd != null && kmEnd < kmStart) return void toast.error("KM final menor que o KM inicial.");
@@ -122,22 +130,23 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       return void toast.error(chosen.status === "maintenance" ? "Veículo em manutenção." : chosen.status === "sold" ? "Veículo vendido." : "Veículo já está em uma locação em curso.");
     }
     const id = crud.editing?.id ?? newId();
-    const candidate = { id, vehicleId: draft.vehicleId, startDate: draft.startDate, endDate: draft.endDate, status: draft.status };
+    const candidate = { id, vehicleId: draft.vehicleId, startDate: draft.startDate, endDate, status: draft.status };
     const conflict = findConflict(data!.rentals, candidate);
     if (conflict) {
-      return void toast.error(`Veículo já locado de ${formatDate(conflict.startDate)} a ${formatDate(conflict.endDate)}.`);
+      return void toast.error(`Veículo já locado (${formatPeriod(conflict.startDate, conflict.endDate)}). Finalize a outra locação antes.`);
     }
 
-    if (draft.endDate < draft.firstDue) return void toast.error("A primeira cobrança deve ser até o Período final.");
+    if (endDate && endDate < draft.firstDue) return void toast.error("A primeira cobrança deve ser até o Período final.");
     const chosenClient = draft.clientId !== crud.editing?.clientId && busyClientIds(data!.rentals, crud.editing?.id).has(draft.clientId);
     if (chosenClient) return void toast.error("Este cliente já tem uma locação em andamento.");
     const amount = Number(draft.weeklyRate) || 0;
     const billing: BillingConfig = {
       ...(excluded.size ? { excludedDates: [...excluded] } : {}),
+      ...(rolling ? { rolling: true } : {}),
       period: draft.period,
       amount,
       firstDue: draft.firstDue,
-      until: draft.endDate,
+      ...(endDate ? { until: endDate } : {}),
       lateFeePercent: Number(draft.lateFeePercent) || 0,
       interestPercent: Number(draft.interestPercent) || 0,
       interestPeriod: draft.interestPeriod,
@@ -146,11 +155,12 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       remindDaysBefore: Math.max(0, Number(draft.remindDaysBefore) || 0),
     };
     const old = crud.editing && billingOf(crud.editing);
-    const scheduleChanged = old && (old.period !== billing.period || old.firstDue !== billing.firstDue || old.until !== billing.until || old.amount !== billing.amount);
-    const receipts = !crud.editing ? buildReceipts({ id, ...billing })
-      : scheduleChanged ? rebuildReceipts(crud.editing, billing) : crud.editing.receipts;
+    const scheduleChanged = old && (old.period !== billing.period || old.firstDue !== billing.firstDue || old.until !== billing.until || old.amount !== billing.amount || Boolean(old.rolling) !== rolling);
+    const closing = !isOngoing(draft.status) && draft.status !== "pending";
+    const receipts = !crud.editing ? advanceReceipts({ id, receipts: [], billing, endDate, status: draft.status }, today)
+      : scheduleChanged && !closing ? rebuildReceipts(crud.editing, billing, today) : crud.editing.receipts;
 
-    const ok = await crud.save({
+    const draftRental: Rental = {
       id,
       updatedAt: crud.editing?.updatedAt,
       clientId: draft.clientId,
@@ -158,7 +168,7 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       contractType: contractTypeFor(draft.period),
       startDate: draft.startDate,
       startTime: strOrUndef(draft.startTime),
-      endDate: draft.endDate,
+      endDate,
       endTime: strOrUndef(draft.endTime),
       paymentWeekday: strOrUndef(draft.paymentWeekday),
       deposit: numOrUndef(draft.deposit),
@@ -170,7 +180,12 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       billing,
       status: draft.status,
       notes: strOrUndef(draft.notes),
-    });
+    };
+    // Finalizar pela edição faz o mesmo que o botão: fecha a data e cancela o que ainda não venceu.
+    const wasOpen = crud.editing && (isOngoing(crud.editing.status) || crud.editing.status === "pending");
+    const closed = closing && wasOpen ? closeRental(draftRental, today) : null;
+    const ok = await crud.save(closed ? { ...draftRental, endDate: closed.endDate, receipts: closed.receipts } : draftRental);
+    if (ok && closed) await releaseOpenCharges(id, closed.cancelledIds);
 
     // Mantém o status do veículo coerente com a locação (inclusive o carro antigo, se o veículo foi trocado).
     if (!ok) return;
@@ -224,10 +239,10 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
       <Field label="Hora inicial" htmlFor="f-startTime">
         <Input {...bind("startTime")} type="time" />
       </Field>
-      <Field label="Período final" htmlFor="f-endDate" required hint={preview}>
-        <Input {...bind("endDate")} type="date" min={draft.startDate} required />
+      <Field label="Período final (opcional)" htmlFor="f-endDate" hint={preview}>
+        <Input {...bind("endDate")} type="date" min={draft.startDate} />
       </Field>
-      <Field label="Hora final" htmlFor="f-endTime">
+      <Field label="Hora final (opcional)" htmlFor="f-endTime">
         <Input {...bind("endTime")} type="time" />
       </Field>
       <p data-tour="rentals-form-billing" className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2">Cobrança</p>
@@ -239,11 +254,22 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
           options={(Object.keys(PERIOD_LABEL) as BillingPeriod[]).map((p) => ({ value: p, label: PERIOD_LABEL[p] }))}
         />
       </Field>
+      {legacy ? (
+        <Checkbox
+          label="Criar as parcelas uma por vez (ao salvar, tira as futuras em aberto e deixa só a próxima)"
+          checked={rolling}
+          disabled={!draft.endDate}
+          onChange={(e) => set("rolling", e.target.checked)}
+          className="sm:col-span-2"
+        />
+      ) : (
+        <p className="text-xs text-muted sm:col-span-2">As parcelas são criadas uma por vez: a próxima aparece quando a atual vence ou é paga, até você finalizar a locação.</p>
+      )}
       <Field label={`Valor da parcela ${PERIOD_LABEL[draft.period].toLowerCase()} (R$)`} htmlFor="f-weeklyRate" required>
         <Input {...bind("weeklyRate")} type="number" min={0} step="0.01" required />
       </Field>
       <Field label="Primeira cobrança" htmlFor="f-firstDue" required>
-        <Input {...bind("firstDue")} type="date" max={draft.endDate} required />
+        <Input {...bind("firstDue")} type="date" max={draft.endDate || undefined} required />
       </Field>
       <Field label="Multa por atraso (%)" htmlFor="f-lateFeePercent" hint="Cobrada uma vez, após a carência">
         <Input {...bind("lateFeePercent")} type="number" min={0} max={100} step="0.01" placeholder="Ex.: 2" />

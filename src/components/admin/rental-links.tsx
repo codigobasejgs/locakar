@@ -7,7 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { RENTAL_STATUS, RESERVATION_STATUS, ROUTES } from "@/lib/constants";
 import { isOngoing } from "@/lib/reservations";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatPeriod } from "@/lib/utils";
 import { rentalReceived } from "@/lib/analytics";
 import type { Rental } from "@/types";
 
@@ -43,7 +43,7 @@ export function RentalLink({ rental: r }: { rental: Rental }) {
   return (
     <Link href={rentalHref(r.id)} prefetch={false} className="block rounded-xl border border-line p-3 text-sm hover:border-brand-soft">
       <span className="block font-semibold text-brand-soft">{vehicleLabel(r.vehicleId)} · {clientName(r.clientId)}</span>
-      <span className="block text-xs text-muted">{formatDate(r.startDate)} a {formatDate(r.endDate)} · {RENTAL_STATUS[r.status].label} · Recebido: {formatCurrency(rentalReceived(r))}</span>
+      <span className="block text-xs text-muted">{formatPeriod(r.startDate, r.endDate)} · {RENTAL_STATUS[r.status].label} · Recebido: {formatCurrency(rentalReceived(r))}</span>
       <span className="text-xs">{isOngoing(r.status) ? "Abrir para liberar o veículo" : r.status === "pending" ? "Ver pendência do período" : "Ver histórico (não ocupa o veículo)"}</span>
     </Link>
   );

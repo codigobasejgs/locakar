@@ -4,7 +4,7 @@
  * As cláusulas gerais são um MODELO: devem ser revisadas por um advogado e ajustadas em Configurações.
  */
 import type { Client, CompanyProfile, FleetVehicle, Inspection, Rental } from "@/types";
-import { INTEREST_LABEL, PERIOD_LABEL, billingOf } from "./billing";
+import { INTEREST_LABEL, PERIOD_LABEL, billingOf, buildReceipts } from "./billing";
 import { daysBetween, formatCurrency, formatDate, formatNumber } from "./utils";
 
 export const DEFAULT_CONTRACT_TERMS = `1. OBJETO. A LOCADORA cede ao LOCATÁRIO, a título de locação, o veículo descrito neste contrato, pelo período e valores aqui indicados.
@@ -41,6 +41,17 @@ export function missingCompanyFields(c: CompanyProfile) {
     ["contractCity", "Cidade/foro"],
   ];
   return required.filter(([k]) => !String(c[k] ?? "").trim()).map(([, label]) => label);
+}
+
+/** Texto do contrato quando a locação não tem data final. */
+export const OPEN_TERM = "prazo indeterminado, até a finalização da locação";
+
+/** Vigência das cobranças: sem data final, seguem até a finalização. */
+export function chargesText(rental: Pick<Rental, "billing" | "weeklyRate" | "receipts" | "startDate" | "endDate">) {
+  const b = billingOf(rental);
+  if (!b.until) return `a partir de ${formatDate(b.firstDue)}, até a finalização da locação`;
+  const total = buildReceipts({ id: "p", firstDue: b.firstDue, until: b.until, amount: 0, period: b.period }).length;
+  return `${formatDate(b.firstDue)} a ${formatDate(b.until)} (${b.rolling ? total : rental.receipts.length} parcela(s))`;
 }
 
 /** Campos do cliente obrigatórios para emitir contrato. */
@@ -83,10 +94,10 @@ export function buildContractText(args: { rental: Rental; client: Client; vehicl
     "CONDIÇÕES DA LOCAÇÃO",
     line("Tipo de contrato", rental.contractType),
     line("Início", `${formatDate(rental.startDate)} ${rental.startTime ?? ""}`.trim()),
-    line("Término", `${formatDate(rental.endDate)} ${rental.endTime ?? ""}`.trim()),
-    line("Quantidade de diárias", Math.max(1, daysBetween(rental.startDate, rental.endDate) + 1)),
+    line("Término", rental.endDate ? `${formatDate(rental.endDate)} ${rental.endTime ?? ""}`.trim() : OPEN_TERM),
+    rental.endDate ? line("Quantidade de diárias", Math.max(1, daysBetween(rental.startDate, rental.endDate) + 1)) : "",
     line(`Valor da parcela (${PERIOD_LABEL[billingOf(rental).period].toLowerCase()})`, formatCurrency(billingOf(rental).amount)),
-    line("Cobranças", `${formatDate(billingOf(rental).firstDue)} a ${formatDate(billingOf(rental).until)} (${rental.receipts.length} parcela(s))`),
+    line("Cobranças", chargesText(rental)),
     line("Multa por atraso", billingOf(rental).lateFeePercent ? `${billingOf(rental).lateFeePercent}% sobre a parcela` : undefined),
     line("Juros por atraso", billingOf(rental).interestPercent ? `${billingOf(rental).interestPercent}% ${INTEREST_LABEL[billingOf(rental).interestPeriod]} (juros simples)` : undefined),
     line("Carência", billingOf(rental).graceDays ? `${billingOf(rental).graceDays} dia(s) após o vencimento` : undefined),

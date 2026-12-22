@@ -92,7 +92,7 @@ export async function requestReservation(p: { clientId: string; vehicleId: strin
   if (!vehicle) throw new HttpError(404, "Veículo não encontrado.");
   const { count } = await db.from("reservations").select("id", { count: "exact", head: true }).eq("client_id", p.clientId).eq("status", "pending");
   if ((count ?? 0) >= 3) throw new HttpError(429, `Você já tem 3 pedidos aguardando resposta. Aguarde a ${brand().name} confirmar.`);
-  const { data: busy } = await db.from("rentals").select("id").eq("vehicle_id", p.vehicleId).in("status", ["active", "late", "pending"]).lte("start_date", endDate).gte("end_date", startDate).limit(1);
+  const { data: busy } = await db.from("rentals").select("id").eq("vehicle_id", p.vehicleId).in("status", ["active", "late", "pending"]).lte("start_date", endDate).or(`end_date.is.null,end_date.gte.${startDate}`).limit(1);
   if (busy?.length) throw new HttpError(409, "Este veículo não está disponível nessas datas. Escolha outro período ou outro carro.");
   const { data: created, error } = await db.from("reservations")
     .insert({ client_id: p.clientId, vehicle_id: p.vehicleId, start_date: startDate, end_date: endDate, status: "pending", notes: `Pedido ${label(p.via)}` })

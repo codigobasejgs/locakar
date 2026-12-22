@@ -8,7 +8,7 @@ import { emailLayout, sendEmail } from "@/lib/server/email";
 import { brand, siteUrl } from "@/lib/server/org-context";
 import { notifyStaff, sendPushToClient } from "@/lib/server/push";
 import { audit } from "@/lib/server/tenant";
-import { formatCurrency, formatDate, todaySP } from "@/lib/utils";
+import { formatCurrency, formatDate, todaySP, formatPeriod } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
 
@@ -287,7 +287,7 @@ export async function createReceiptCheckout(
     .select("id")
     .single();
   if (error) throw new HttpError(500, "Não foi possível registrar a cobrança.");
-  const period = `${formatDate(rental.startDate)} a ${formatDate(rental.endDate)}`;
+  const period = formatPeriod(rental.startDate, rental.endDate);
   try {
     const link = await createCheckoutLink(
       checkoutPayload({

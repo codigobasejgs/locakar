@@ -208,7 +208,7 @@ function ports(phone: string, dryRun: boolean): CustomerPorts {
         id: r.id as string,
         status: r.status as string,
         startDate: r.start_date as string,
-        endDate: r.end_date as string,
+        endDate: (r.end_date as string | null) ?? undefined,
         kmStart: (r.km_start as number | null) ?? null,
         vehicle: vehicle.get(r.vehicle_id as string) ?? null,
         maintenance: (maint.data ?? []).filter((m) => m.vehicle_id === r.vehicle_id).map((m) => ({ date: m.date as string, description: m.description as string, status: m.status as string })),

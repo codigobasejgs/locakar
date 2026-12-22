@@ -7,11 +7,13 @@ import { DEFAULT_SETTINGS } from "@/lib/constants";
 import { detectEvents } from "@/lib/push-events";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { busyVehicleIds, vehicleState } from "@/lib/reservations";
+import { advanceReceipts } from "@/lib/billing";
+import { todaySP } from "@/lib/utils";
 import { pinOrg } from "@/lib/org-path";
 import { storage } from "@/lib/storage";
 import { repositories, settingsRepository } from "@/repositories";
 import type { CollectionKey, Collections, EntityFor, Repository } from "@/repositories/types";
-import type { CompanySettings } from "@/types";
+import type { CompanySettings, Rental } from "@/types";
 
 interface AdminDataContextValue {
   data: Collections | null;
@@ -128,7 +130,9 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       async update(key, id, patch) {
         try {
           const before = data?.[key].find((it) => it.id === id);
-          const updated = await repo(key).update(id, patch);
+          // No banco, um gatilho cria a próxima parcela; a demonstração reproduz aqui.
+          const demo = key === "rentals" && !isSupabaseEnabled && "receipts" in patch ? { ...patch, receipts: advanceReceipts({ ...before, ...patch } as Rental, todaySP()) } : patch;
+          const updated = await repo(key).update(id, demo);
           patchCollection(key, (items) => items.map((it) => (it.id === id ? updated : it)));
           reportEvent(key, before, updated);
           if (key === "rentals" && "status" in patch && (patch.status === "finished" || patch.status === "cancelled")) {

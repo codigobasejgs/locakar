@@ -1,4 +1,5 @@
 import "server-only";
+import { OPEN_TERM } from "@/lib/contract";
 import { CONTRACT_VARIABLES, type FieldMapping } from "@/lib/contract-variables";
 import { billingOf } from "@/lib/billing";
 import type { Client, CompanyProfile, FleetVehicle, Rental } from "@/types";
@@ -56,7 +57,7 @@ export function resolveContractVariables(args: {
     // Locação
     "rental.startDate": rental.startDate,
     "rental.startTime": rental.startTime,
-    "rental.endDate": rental.endDate,
+    "rental.endDate": rental.endDate ?? OPEN_TERM,
     "rental.endTime": rental.endTime,
     "rental.contractType": rental.contractType,
     "rental.periodRate": billing.amount,

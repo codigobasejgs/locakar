@@ -1,5 +1,5 @@
 import { RISK_FACTOR_LABEL, riskLevel } from "@/lib/antifraud";
-import { buildReceipts } from "@/lib/billing";
+import { advanceReceipts } from "@/lib/billing";
 import { buildContractText } from "@/lib/contract";
 import { emailLayout, sendEmail } from "@/lib/server/email";
 import { loadSettings, sendPushToClient, serviceDb } from "@/lib/server/push";
@@ -7,7 +7,7 @@ import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
 import { audit, clientIp } from "@/lib/server/tenant";
 import { sendWhatsApp } from "@/lib/server/whatsapp";
 import { DOCUMENT_KIND, INCIDENT_CATEGORY, INCIDENT_STATUS } from "@/lib/tenant";
-import { formatCurrency, formatDate, newId } from "@/lib/utils";
+import { formatCurrency, formatDate, newId, todaySP } from "@/lib/utils";
 import { brand, scoped, siteUrl } from "@/lib/server/org-context";
 
 /**
@@ -273,7 +273,8 @@ export const POST = scoped(async function POST(request: Request) {
       const chosenTemplate = settings.contractTemplates?.find((t) => t.id === tplId);
 
       const billingConfig = {
-        period: plan === "annual" ? "annual" : plan,
+        rolling: true,
+        period: plan,
         amount: rate,
         firstDue: startDate,
         until: endDate,
@@ -285,13 +286,7 @@ export const POST = scoped(async function POST(request: Request) {
         remindDaysBefore: 1,
       };
 
-      const receipts = buildReceipts({
-        id: rentalId,
-        firstDue: billingConfig.firstDue,
-        until: billingConfig.until,
-        amount: rate,
-        period: plan === "annual" ? "annual" : plan,
-      });
+      const receipts = advanceReceipts({ id: rentalId, receipts: [], billing: billingConfig, endDate, status: "pending" }, todaySP());
 
       const rental = {
         id: rentalId,
@@ -327,6 +322,7 @@ export const POST = scoped(async function POST(request: Request) {
           weeklyRate: rate,
           deposit,
           receipts,
+          billing: billingConfig,
           status: "pending",
         },
         client,

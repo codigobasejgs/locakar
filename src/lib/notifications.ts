@@ -182,7 +182,7 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
   }
 
   for (const r of data.rentals) {
-    if (r.status === "cancelled" || r.status === "finished" || r.returnInspection || r.endDate >= today) continue;
+    if (r.status === "cancelled" || r.status === "finished" || r.returnInspection || !r.endDate || r.endDate >= today) continue;
     out.push({
       key: `return:${r.id}`,
       group: "return",

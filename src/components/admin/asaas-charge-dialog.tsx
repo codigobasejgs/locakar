@@ -9,6 +9,9 @@ import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { BILLING_LABEL, statusLabel, statusTone } from "@/lib/asaas";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { pinnedOrg } from "@/lib/org-path";
+import { getSupabase } from "@/lib/supabase/client";
+import { isSupabaseEnabled } from "@/lib/supabase/env";
 import type { UnifiedPaymentItem } from "./payment-actions-sheet";
 
 export interface AsaasCharge {
@@ -60,6 +63,15 @@ export async function releaseAsaasCharge(rentalId: string, receiptId: string, re
     return "none";
   }
 }
+
+/** Locação finalizada: encerra só as cobranças Asaas abertas das parcelas canceladas (normalmente nenhuma ou uma). */
+export async function releaseOpenCharges(rentalId: string, receiptIds: string[]) {
+  if (!isSupabaseEnabled || !receiptIds.length) return;
+  const { data, error } = await getSupabase().from("payment_transactions").select("receipt_id").eq("organization_id", pinnedOrg()).eq("rental_id", rentalId).eq("provider", "asaas").in("status", ["started", "link_created"]);
+  if (error) return void toast.warning("Confira em Pagamentos se restou cobrança Asaas aberta desta locação.");
+  for (const id of new Set((data ?? []).map((t) => t.receipt_id as string))) if (receiptIds.includes(id)) await releaseAsaasCharge(rentalId, id, "locação finalizada");
+}
+
 const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => toast.success(`${label} copiado.`), () => toast.error("Não foi possível copiar."));
 const when = (iso?: string | null) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 

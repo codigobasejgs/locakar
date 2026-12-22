@@ -45,7 +45,7 @@ export const CONTRACT_VARIABLES: Record<string, ContractVariableDef> = {
   // Locação
   "rental.startDate": { key: "rental.startDate", label: "Data inicial", group: "Locação", description: "Início da vigência", required: true, formatter: (v) => formatDate(String(v ?? "")) },
   "rental.startTime": { key: "rental.startTime", label: "Horário inicial", group: "Locação", description: "Horário de retirada", required: false },
-  "rental.endDate": { key: "rental.endDate", label: "Data final", group: "Locação", description: "Término da locação", required: true, formatter: (v) => formatDate(String(v ?? "")) },
+  "rental.endDate": { key: "rental.endDate", label: "Data final", group: "Locação", description: "Término da locação (sem data final: prazo indeterminado)", required: true, formatter: (v) => (/^\d{4}-/.test(String(v ?? "")) ? formatDate(String(v)) : String(v ?? "")) },
   "rental.endTime": { key: "rental.endTime", label: "Horário final", group: "Locação", description: "Horário de devolução", required: false },
   "rental.contractType": { key: "rental.contractType", label: "Tipo do contrato", group: "Locação", description: "Semanal, Mensal, etc", required: true },
   "rental.periodRate": { key: "rental.periodRate", label: "Valor da parcela", group: "Locação", description: "Valor monetário da parcela recorrente", required: true, formatter: (v) => formatCurrency(Number(v ?? 0)) },

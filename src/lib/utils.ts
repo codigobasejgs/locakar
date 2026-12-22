@@ -25,6 +25,9 @@ export function formatDate(iso?: string) {
   return `${d}/${m}/${y}`;
 }
 
+/** Período da locação: sem data final, vale até o dono finalizar. */
+export const formatPeriod = (start: string, end?: string) => (end ? `${formatDate(start)} a ${formatDate(end)}` : `desde ${formatDate(start)}, sem data final`);
+
 /* ---------- Datas (ISO YYYY-MM-DD, fuso local) ---------- */
 
 const pad = (n: number) => String(n).padStart(2, "0");

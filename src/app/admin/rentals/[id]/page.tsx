@@ -133,11 +133,11 @@ export default function RentalDetailPage() {
           <DetailList
             items={[
               { label: "Período inicial", value: `${formatDate(rental.startDate)} ${rental.startTime ?? ""}` },
-              { label: "Período final", value: `${formatDate(rental.endDate)} ${rental.endTime ?? ""}` },
-              { label: "Quantidade de diárias", value: rentalDays(rental) },
+              { label: "Período final", value: rental.endDate ? `${formatDate(rental.endDate)} ${rental.endTime ?? ""}` : "Sem data final (até finalizar)" },
+              { label: rental.endDate ? "Quantidade de diárias" : "Diárias até hoje", value: rentalDays(rental, today) },
               { label: "Dia de pagamento", value: rental.paymentWeekday },
               { label: `Parcela ${PERIOD_LABEL[billing.period].toLowerCase()}`, value: formatCurrency(billing.amount) },
-              { label: "Cobranças", value: `${formatDate(billing.firstDue)} a ${formatDate(billing.until)}${billing.autoSend ? " · envio automático" : ""}` },
+              { label: "Cobranças", value: `${billing.until ? `${formatDate(billing.firstDue)} a ${formatDate(billing.until)}` : `Desde ${formatDate(billing.firstDue)}, até finalizar`}${billing.rolling ? " · uma por vez" : ""}${billing.autoSend ? " · envio automático" : ""}` },
               { label: "Caução", value: formatCurrency(rental.deposit) },
               { label: "KM inicial", value: formatNumber(rental.kmStart) },
               { label: "KM final", value: formatNumber(rental.kmEnd) },
@@ -175,7 +175,7 @@ export default function RentalDetailPage() {
                   >
                     <span>
                       <span className="block font-medium">
-                        {PERIOD_UNIT[billing.period]} {i + 1}
+                        {PERIOD_UNIT[billing.period]} {(r.n ?? i) + 1}
                       </span>
                       <span className="block text-xs text-muted">
                         {formatDate(r.dueDate)} · {formatCurrency(r.paid && r.amountPaid ? r.amountPaid : r.amount)}

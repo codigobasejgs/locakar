@@ -48,18 +48,19 @@ export const dueAt = (firstDue: string, period: BillingPeriod, n: number) =>
  * Parcelas de `firstDue` até `until` (inclusive), no máximo 400.
  * Mensais/trimestrais/anuais mantêm o dia do mês da primeira cobrança.
  */
-export function buildReceipts(args: { id: string; firstDue: string; until: string; amount: number; period: BillingPeriod }): Receipt[] {
+export function buildReceipts(args: { id: string; firstDue: string; until?: string; amount: number; period: BillingPeriod }): Receipt[] {
   const out: Receipt[] = [];
   for (let n = 0; n < 400; n++) {
     const due = dueAt(args.firstDue, args.period, n);
-    if (due > args.until) break;
+    if (!args.until || due > args.until) break;
     out.push({ id: `${args.id}-r${n + 1}`, dueDate: due, amount: args.amount, paid: false });
   }
   return out;
 }
 
 /** Mantém os IDs já referenciados por cobranças; uma nova data nunca herda o ID de outra. */
-export function rebuildReceipts(rental: Rental, billing: BillingConfig): Receipt[] {
+export function rebuildReceipts(rental: Rental, billing: BillingConfig, today?: string): Receipt[] {
+  if (billing.rolling && today) return rebuildRolling(rental, billing, today);
   const excluded = new Set(billing.excludedDates);
   const fixed = rental.receipts.filter((r) => r.paid || r.cancelled || r.proofUrl);
   const preserved = new Set(fixed.map((r) => r.dueDate));
@@ -71,6 +72,81 @@ export function rebuildReceipts(rental: Rental, billing: BillingConfig): Receipt
       return prev ? { ...prev, amount: r.amount } : { ...r, id: newId() };
     });
   return [...fixed, ...open].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+/* ---------- Parcelas uma por vez (billing.rolling) ---------- */
+
+const settled = (r: Receipt) => r.paid || Boolean(r.cancelled);
+
+/**
+ * Cria só o que falta para existir UMA parcela em aberto a vencer (mais as que já venceram). Chamar de novo não duplica.
+ * Usa a posição na agenda (`n`), não a data: editar o vencimento de uma parcela não faz ela ser cobrada duas vezes.
+ * Mesma regra de public.rolling_receipts (banco), que vale para qualquer caminho: painel, Asaas, WhatsApp e agendamento.
+ */
+export function advanceReceipts(rental: Pick<Rental, "id" | "receipts" | "billing" | "endDate" | "status">, today: string): Receipt[] {
+  const b = rental.billing;
+  if (!b?.rolling || rental.status === "finished" || rental.status === "cancelled") return rental.receipts;
+  const out = [...rental.receipts];
+  const taken = new Set(out.map((r) => r.n));
+  const ids = new Set(out.map((r) => r.id));
+  // Com envio automático, a próxima precisa existir no dia em que o lembrete dela sai (N dias antes).
+  const reminder = addDays(today, b.autoSend ? Math.min(30, Math.max(0, b.remindDaysBefore)) : 0);
+  const until = [b.until, rental.endDate].filter(Boolean).sort()[0];
+  for (let n = 0; n < 4000 && out.length - rental.receipts.length < 400; n++) {
+    if (taken.has(n)) continue;
+    const dueDate = dueAt(b.firstDue, b.period, n);
+    if (until && dueDate > until) break;
+    if (b.excludedDates?.includes(dueDate)) continue;
+    if (dueDate > reminder && out.some((r) => !settled(r) && r.dueDate >= today)) break;
+    const id = `${rental.id}-r${n + 1}`;
+    out.push({ id: ids.has(id) ? newId() : id, n, dueDate, amount: b.amount, paid: false });
+  }
+  return out;
+}
+
+/**
+ * Edição, ou conversão de locação antiga com a grade inteira: mantém pagas, canceladas, com comprovante e vencidas,
+ * e tira as futuras excedentes. A parcela que continua mantém o id (pode já ter cobrança emitida).
+ */
+function rebuildRolling(rental: Rental, billing: BillingConfig, today: string): Receipt[] {
+  const old = billingOf(rental);
+  const sameSchedule = old.period === billing.period && old.firstDue === billing.firstDue;
+  const all = [...rental.receipts].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  const last = addDays([today, all.at(-1)?.dueDate ?? today].sort()[1], 400);
+  const slots: string[] = [];
+  for (let n = 0; n < 4000 && (slots.at(-1) ?? "") <= last; n++) slots.push(dueAt(billing.firstDue, billing.period, n));
+
+  // Posição de cada parcela na agenda: a já gravada, a da mesma data ou, se o vencimento foi editado, a livre mais próxima.
+  const place = new Map<string, number>();
+  const free = (n: number) => n >= 0 && ![...place.values()].includes(n);
+  const put = (r: Receipt, n: number) => { if (!place.has(r.id) && free(n)) place.set(r.id, n); };
+  if (sameSchedule) for (const r of all) put(r, r.n ?? -1);
+  for (const r of all) put(r, slots.indexOf(r.dueDate));
+  if (sameSchedule) {
+    const gap = (n: number, r: Receipt) => Math.abs(daysBetween(slots[n], r.dueDate));
+    for (const r of all) if (!place.has(r.id)) put(r, slots.map((_, n) => n).filter(free).reduce((x, n) => (gap(n, r) < gap(x, r) ? n : x), slots.length - 1));
+  }
+
+  const fixed = (r: Receipt) => settled(r) || Boolean(r.proofUrl);
+  const amount = (r: Receipt) => (fixed(r) || old.amount === billing.amount ? r.amount : billing.amount);
+  const current = (r: Receipt): Receipt => ({ ...r, n: place.get(r.id), amount: amount(r) });
+  const kept = all.filter((r) => fixed(r) || (place.has(r.id) && r.dueDate < today && (!billing.until || r.dueDate <= billing.until))).map(current);
+  const open = new Map(all.filter((r) => !fixed(r)).map((r) => [place.get(r.id), r]));
+  const ids = new Set(kept.map((r) => r.id));
+  return advanceReceipts({ ...rental, billing, receipts: kept, endDate: billing.until }, today)
+    .map((r) => { const prev = ids.has(r.id) ? undefined : open.get(r.n); return prev ? current(prev) : r; })
+    .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+}
+
+/** Finalizar/cancelar: fecha a data final em aberto e cancela o que ainda não venceu. Vencidas continuam como dívida. */
+export function closeRental(rental: Rental, today: string, cancelFuture = true) {
+  const future = cancelFuture ? rental.receipts.filter((r) => !settled(r) && !r.proofUrl && r.dueDate > today) : [];
+  const ids = new Set(future.map((r) => r.id));
+  return {
+    cancelledIds: [...ids],
+    endDate: rental.endDate ?? (rental.startDate > today ? rental.startDate : today),
+    receipts: rental.receipts.map((r) => (ids.has(r.id) ? { ...r, cancelled: true, cancelledAt: today, cancelReason: "Locação finalizada" } : r)),
+  };
 }
 
 /** Tipo de contrato (texto do contrato e escolha do modelo) = periodicidade da cobrança: um campo só na tela. */

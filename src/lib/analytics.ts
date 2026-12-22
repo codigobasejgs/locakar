@@ -14,7 +14,8 @@ const sum = (values: (number | undefined)[]) => values.reduce<number>((acc, v) =
 export const rentalReceived = (r: Rental) => sum(r.receipts.filter((x) => x.paid).map((x) => x.amount));
 export const rentalPending = (r: Rental, today: string) =>
   sum(r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => x.amount));
-export const rentalDays = (r: Rental) => Math.max(1, daysBetween(r.startDate, r.endDate) + 1);
+/** Diárias do período; sem data final, conta até `today`. */
+export const rentalDays = (r: Rental, today: string) => Math.max(1, daysBetween(r.startDate, r.endDate ?? today) + 1);
 export const rentalKm = (r: Rental) => (r.kmStart != null && r.kmEnd != null ? r.kmEnd - r.kmStart : undefined);
 
 /* ---------- Série mensal ---------- */
@@ -482,15 +483,6 @@ export function buildAlerts(data: Collections, settings: CompanySettings, today:
 
   const weight: Record<Tone, number> = { danger: 0, warning: 1, info: 2, brand: 3, success: 4, neutral: 5 };
   return alerts.sort((a, b) => weight[a.tone] - weight[b.tone] || a.date.localeCompare(b.date));
-}
-
-/** Gera recebimentos semanais para uma nova locação (colunas RECEBIMENTOS da planilha). */
-export function buildWeeklyReceipts(rental: Pick<Rental, "id" | "startDate" | "endDate" | "weeklyRate">) {
-  const receipts: Rental["receipts"] = [];
-  for (let due = rental.startDate, n = 1; due <= rental.endDate && n <= 104; due = addDays(due, 7), n++) {
-    receipts.push({ id: `${rental.id}-r${n}`, dueDate: due, amount: rental.weeklyRate, paid: false });
-  }
-  return receipts;
 }
 
 /* ---------- CSV ---------- */

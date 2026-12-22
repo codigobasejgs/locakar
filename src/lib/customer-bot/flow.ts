@@ -7,7 +7,7 @@
  * - Menus estruturados em seções de até 3 botões (renderizados em carrossel/botões nativos sem "Mais opções",
  *   com "Falar com atendente" visível logo no 1º card).
  */
-import { addDays, formatCurrency, formatDate, formatNumber } from "../utils";
+import { addDays, formatCurrency, formatDate, formatNumber, formatPeriod } from "../utils";
 import type { Opt, Reply } from "../copilot/flow";
 import { isMenuCommand, type CopilotEvent } from "../copilot/parse";
 import { DOCUMENT_KIND, INCIDENT_CATEGORY, INCIDENT_STATUS, PHOTO_SLOTS, REVIEW_STATUS, TENANT_INSPECTION_KIND, TENANT_INSPECTION_STATUS } from "../tenant";
@@ -32,7 +32,7 @@ export interface OpenInstallment { rentalId: string; receiptId: string; label: s
 export type PinResult = "verified" | "wrong" | "locked";
 export type Media = { mimetype: string; data: string };
 export interface RentalView {
-  id: string; status: string; startDate: string; endDate: string; kmStart?: number | null;
+  id: string; status: string; startDate: string; endDate?: string; kmStart?: number | null;
   vehicle?: { name: string; plate: string; odometer?: number | null } | null;
   maintenance: { date: string; description: string; status: string }[];
   fines: { infractionDate: string; description: string; amount: number; status: string; dueDate: string }[];
@@ -369,7 +369,7 @@ export async function handleCustomer(
     const list = await activeRentals();
     if (!list.length) { say(done(cfg, "Você não tem locação em andamento.")); return null; }
     if (list.length === 1) return list[0];
-    say({ text: title, list: { button: "Ver locações", rows: list.slice(0, MAX_ROWS).map((r) => ({ id: `${prefix}:${r.id}`, title: (r.vehicle?.plate ?? r.vehicle?.name ?? "Locação").slice(0, 24), description: `${formatDate(r.startDate)} a ${formatDate(r.endDate)}` })) } });
+    say({ text: title, list: { button: "Ver locações", rows: list.slice(0, MAX_ROWS).map((r) => ({ id: `${prefix}:${r.id}`, title: (r.vehicle?.plate ?? r.vehicle?.name ?? "Locação").slice(0, 24), description: formatPeriod(r.startDate, r.endDate) })) } });
     return null;
   };
 
@@ -383,7 +383,7 @@ export async function handleCustomer(
       const fines = r.fines.filter((f) => f.status !== "paid");
       return [
         `🚗 *${r.vehicle?.name ?? "Veículo"}* · ${r.vehicle?.plate ?? "—"}`,
-        `Status: ${r.status === "late" ? "em atraso" : r.status === "active" ? "ativa" : r.status === "pending" ? "aguardando início" : "encerrada"} · ${formatDate(r.startDate)} a ${formatDate(r.endDate)}`,
+        `Status: ${r.status === "late" ? "em atraso" : r.status === "active" ? "ativa" : r.status === "pending" ? "aguardando início" : "encerrada"} · ${formatPeriod(r.startDate, r.endDate)}`,
         r.vehicle?.odometer != null ? `KM atual: ${formatNumber(r.vehicle.odometer)}` : "",
         nextInst.length ? `Próximas parcelas: ${nextInst.map((i) => `${formatDate(i.dueDate)} ${formatCurrency(i.total)}`).join(" · ")}` : "Parcelas: nada em aberto ✅",
         r.maintenance.length ? `Manutenções: ${r.maintenance.slice(0, 3).map((m) => `${formatDate(m.date)} ${m.description}`).join("; ")}` : "",

@@ -103,6 +103,8 @@ export type PaymentMethod = "pix" | "dinheiro" | "transferencia" | "cartao_debit
 /** Recebimento semanal (colunas "RECEBIMENTOS / RECEBER" da aba LOCAÇÃO). */
 export interface Receipt {
   id: string;
+  /** Posição na agenda de cobrança (0 = primeira). Só em locações com parcelas uma por vez. */
+  n?: number;
   dueDate: string;
   amount: number;
   paid: boolean;
@@ -129,12 +131,14 @@ export type InterestPeriod = "daily" | "weekly" | "monthly";
 export interface BillingConfig {
   /** Vencimentos removidos manualmente não voltam quando a grade é recalculada. */
   excludedDates?: string[];
+  /** Parcelas criadas uma por vez: a próxima só nasce quando a atual vence, é paga ou cancelada. */
+  rolling?: boolean;
   period: BillingPeriod;
   /** Valor de cada parcela no período escolhido. */
   amount: number;
-  /** Primeira cobrança e última data de cobrança (ex.: do dia 05/10 até 05/03). */
+  /** Primeira cobrança e última data de cobrança. Sem `until`: cobra até a locação ser finalizada. */
   firstDue: string;
-  until: string;
+  until?: string;
   /** Multa única (%) após a carência. */
   lateFeePercent: number;
   /** Juros simples (%) por período de atraso. */
@@ -158,7 +162,8 @@ export interface Rental {
   contractTemplateId?: string;
   startDate: string;
   startTime?: string;
-  endDate: string;
+  /** Ausente = sem data final: vale até o dono finalizar a locação. */
+  endDate?: string;
   endTime?: string;
   paymentWeekday?: string;
   deposit?: number;

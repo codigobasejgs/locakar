@@ -23,7 +23,7 @@ import { usePlanFeature } from "@/hooks/use-organization";
 import { vehicle360, type DateRange } from "@/lib/analytics";
 import { FUEL_LABEL } from "@/lib/contract";
 import { FINE_STATUS, MAINTENANCE_STATUS, RENTAL_STATUS, ROUTES, VEHICLE_STATUS } from "@/lib/constants";
-import { formatCurrency, formatDate, formatNumber } from "@/lib/utils";
+import { formatCurrency, formatDate, formatNumber, formatPeriod } from "@/lib/utils";
 import type { Collections } from "@/repositories/types";
 import type { FleetVehicle } from "@/types";
 
@@ -210,7 +210,7 @@ export function Vehicle360Dialog({ vehicle, data, today, dashboardRange, onClose
                         <StatusBadge map={RENTAL_STATUS} value={r.status} />
                       </div>
                       <p className="mt-0.5 text-muted">
-                        Período: {formatDate(r.startDate)} a {formatDate(r.endDate)} · Plano: {r.contractType}
+                        Período: {formatPeriod(r.startDate, r.endDate)} · Plano: {r.contractType}
                       </p>
                     </div>
                     <div className="text-right">

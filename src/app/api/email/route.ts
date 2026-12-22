@@ -211,7 +211,7 @@ export const POST = scoped(async function POST(request: Request) {
           damages ? `• Avarias registradas: ${damages}${inspection.damages ? ` (${inspection.damages})` : ""}` : "• Sem avarias registradas",
           ...(inspection.extraCharges ? [`• Valores adicionais: ${formatCurrency(inspection.extraCharges)}`] : []),
           "",
-          delivery ? `Devolução prevista: ${formatDate(rental.endDate)}${rental.endTime ? ` às ${rental.endTime}` : ""}. Boa viagem! 🙌` : `Obrigado por escolher a ${brand().name}! 💜`,
+          delivery ? `${rental.endDate ? `Devolução prevista: ${formatDate(rental.endDate)}${rental.endTime ? ` às ${rental.endTime}` : ""}. ` : ""}Boa viagem! 🙌` : `Obrigado por escolher a ${brand().name}! 💜`,
           "Segue o termo de vistoria em PDF.",
         ]
           .filter((l, i, a) => l !== "" || a[i - 1] !== "")

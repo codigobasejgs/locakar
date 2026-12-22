@@ -260,7 +260,7 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
           const lines = active.slice(0, 12).map((r) => {
             const pl = d.vehicles.find((v) => v.id === r.vehicleId)?.plate ?? "—";
             const cl = d.clients.find((c) => c.id === r.clientId)?.name ?? "Cliente";
-            return `• *${pl}* — ${cl} · ${formatCurrency(billingOf(r).amount)} · ${r.status === "late" ? "🚨 em atraso" : "✅ ativa"} (até ${formatDate(r.endDate)})`;
+            return `• *${pl}* — ${cl} · ${formatCurrency(billingOf(r).amount)} · ${r.status === "late" ? "🚨 em atraso" : "✅ ativa"} (${r.endDate ? `até ${formatDate(r.endDate)}` : "sem data final"})`;
           });
           return say({ text: `🔑 *Locações em andamento* (${active.length})\n\n${lines.join("\n")}`, buttons: [{ id: "m:charges", title: "💰 Cobranças" }, MENU] });
         }

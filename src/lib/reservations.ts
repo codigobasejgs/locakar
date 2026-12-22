@@ -6,7 +6,8 @@ export interface Period {
   id?: string;
   vehicleId: string;
   startDate: string;
-  endDate: string;
+  /** Ausente = sem data final (ocupa o veículo daqui em diante). */
+  endDate?: string;
   status?: string;
 }
 
@@ -45,7 +46,7 @@ export function findConflict<T extends Period>(items: readonly T[], candidate: P
       item.id !== candidate.id &&
       item.vehicleId === candidate.vehicleId &&
       !INACTIVE_STATUSES.has(item.status ?? "") &&
-      item.startDate <= candidate.endDate &&
-      candidate.startDate <= item.endDate,
+      (!candidate.endDate || item.startDate <= candidate.endDate) &&
+      (!item.endDate || candidate.startDate <= item.endDate),
   );
 }

@@ -50,7 +50,7 @@ export default function RentalsPage() {
       sortValue: (r) => r.startDate,
       cell: (r) => (
         <span className="whitespace-nowrap tabular-nums">
-          {formatDate(r.startDate)} <span className="text-zinc-500">→</span> {formatDate(r.endDate)}
+          {formatDate(r.startDate)} <span className="text-zinc-500">→</span> {r.endDate ? formatDate(r.endDate) : "sem data final"}
         </span>
       ),
     },

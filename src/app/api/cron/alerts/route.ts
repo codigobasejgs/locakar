@@ -201,6 +201,9 @@ export const GET = scoped(async function GET(request: Request) {
   if (!process.env.SUPABASE_SECRET_KEY) return Response.json({ error: "SUPABASE_SECRET_KEY não configurada." }, { status: 500 });
 
   const global = globalDb();
+  // Antes dos avisos: a parcela que venceu dá lugar à próxima. Falha aqui não impede o resto.
+  const { error: rolling } = await global.rpc("advance_open_rentals");
+  if (rolling) console.error("[cron] parcelas:", rolling.message);
   // Expira testes grátis (trial → past_due → suspended)
   const { data: trials } = await global.rpc("expire_trials");
 
