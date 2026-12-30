@@ -60,7 +60,7 @@ function TextsForm({ org }: { org: Organization }) {
       a.href = url;
       a.download = `backup-${org.slug || "locadora"}-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success("Backup baixado com sucesso!");
     } catch (err) {
       toast.error((err as Error).message);

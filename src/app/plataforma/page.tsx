@@ -1,6 +1,6 @@
 import { FAQ, PLATFORM } from "@/components/platform-landing/content";
 import { PlatformFooter } from "@/components/platform-landing/footer";
-import { OfferWidget, PlatformHeader, PromoBar } from "@/components/platform-landing/interactive";
+import { OfferWidget, PlatformHeader, PromoBar, StaleOffer } from "@/components/platform-landing/interactive";
 import { brl, planPrice, promoDeadline } from "@/lib/plans";
 import { publicPlans, recentSignups } from "@/lib/server/plan";
 import { Automations, BeforeAfter, Bento, Copilot, Faq, FinalCta, Hero, Plans, Security, TrustBar, VideoTour, WhiteLabelApp, WhiteLabelPanel } from "@/components/platform-landing/sections";
@@ -49,6 +49,7 @@ export default async function PlatformPage() {
         Pular para o conteúdo
       </a>
       {deadline && promoFrom != null && <PromoBar label={`🚀 Oferta de lançamento: todos os recursos por ${brl(promoFrom)}/mês`} deadline={deadline} />}
+      {deadline && <StaleOffer deadline={deadline} />}
       <PlatformHeader onLanding />
       <main id="conteudo">
         <Hero />

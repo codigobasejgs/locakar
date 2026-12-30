@@ -31,9 +31,11 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Card, EmptyState, StatCard } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/form";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
+import { useOrganization } from "@/hooks/use-organization";
 import { billingOf, chargeFor, lateCharges } from "@/lib/billing";
 import { PERIOD_OPTIONS, inPeriod, periodRange, type PaymentPeriod } from "@/lib/payment-period";
 import { formatCurrency, formatDate, parseISODate, toWhatsAppNumber, todaySP } from "@/lib/utils";
+import { payPartially, receiptBalance, receiptReceived, settleReceipt } from "@/lib/finance";
 
 export default function PagamentosPage() {
   const { data, settings, update, reload } = useAdminData();
@@ -41,6 +43,7 @@ export default function PagamentosPage() {
   const today = todaySP();
 
   // Estados de Filtros e Busca
+  const { org } = useOrganization();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "open" | "overdue" | "paid" | "cancelled">("all");
   const [dueFilter, setDueFilter] = useState<"all" | "today" | "tomorrow" | "overdue" | "future">("all");
@@ -112,7 +115,7 @@ export default function PagamentosPage() {
 
       return r.receipts.map((rc, idx) => {
         const isLate = !rc.paid && !rc.cancelled && rc.dueDate < today;
-        const lateCh = isLate ? lateCharges(rc.amount, rc.dueDate, today, billing) : undefined;
+        const lateCh = isLate ? lateCharges(receiptBalance(rc), rc.dueDate, today, billing) : undefined;
         let weekday = "";
         try {
           weekday = parseISODate(rc.dueDate).toLocaleDateString("pt-BR", { weekday: "long" });
@@ -138,6 +141,8 @@ export default function PagamentosPage() {
           dueDate: rc.dueDate,
           weekday,
           amount: rc.amount,
+          balance: receiptBalance(rc),
+          partialPaid: rc.paid ? 0 : receiptReceived(rc),
           paid: rc.paid,
           paidAt: rc.paidAt,
           amountPaid: rc.amountPaid,
@@ -175,8 +180,13 @@ export default function PagamentosPage() {
         vencido += val;
         total += val;
       } else {
-        emAberto += p.amount;
-        total += p.amount;
+        emAberto += p.balance ?? p.amount;
+        total += p.balance ?? p.amount;
+      }
+      // Parcela em aberto com pagamento parcial: o que já entrou conta como recebido.
+      if (!p.paid && p.partialPaid) {
+        recebido += p.partialPaid;
+        total += p.partialPaid;
       }
     }
 
@@ -260,27 +270,20 @@ export default function PagamentosPage() {
     paymentMethod: string;
     notes?: string;
     proofUrl?: string;
+    partial?: boolean;
   }) => {
     if (!settleTarget) return;
     const rental = settleTarget.rental;
     const receipts = rental.receipts.map((r) => {
       if (r.id === settleTarget.id) {
-        return {
-          ...r,
-          paid: true,
-          paidAt: patchData.paidAt,
-          amountPaid: patchData.amountPaid,
-          paymentMethod: patchData.paymentMethod,
-          notes: patchData.notes,
-          proofUrl: patchData.proofUrl,
-        };
+        return (patchData.partial ? payPartially : settleReceipt)(r, { at: patchData.paidAt, amount: patchData.amountPaid, method: patchData.paymentMethod, notes: patchData.notes ?? "", proofUrl: patchData.proofUrl });
       }
       return r;
     });
 
     const ok = await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt });
     if (!ok) throw new Error("Não foi possível salvar o pagamento.");
-    toast.success("Pagamento baixado com sucesso!");
+    toast.success(patchData.partial ? "Pagamento parcial registrado. O restante continua em aberto." : "Pagamento baixado com sucesso!");
     await releaseAsaas(settleTarget, "baixa manual");
   };
 
@@ -372,7 +375,7 @@ export default function PagamentosPage() {
       "",
       "Caso já tenha realizado o pagamento, desconsidere esta mensagem.",
       "",
-      "LOCAKAR – Locadora de Veículos",
+      org?.branding?.displayName || org?.name || "Sua locadora",
     ];
 
     if (chargeInfo?.code) {
@@ -380,7 +383,7 @@ export default function PagamentosPage() {
       lines.push("PIX Copia e Cola:");
       lines.push(chargeInfo.code);
       lines.push("");
-      lines.push("Depois de pagar, envie o comprovante pela Área do Cliente LOCAKAR (Pagamentos → Já pagou?).");
+      lines.push("Depois de pagar, envie o comprovante pelo app do locatário (Pagamentos → Já pagou?).");
     }
 
     const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join("\n"))}`;
@@ -463,6 +466,7 @@ export default function PagamentosPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <Input
+                aria-label="Buscar pagamento"
                 placeholder="Buscar por cliente, CPF, placa, contrato ou descrição..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -472,6 +476,7 @@ export default function PagamentosPage() {
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase text-muted shrink-0">Ordenar:</span>
               <Select
+                aria-label="Ordenar"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
                 className="w-44 text-xs"
@@ -541,6 +546,7 @@ export default function PagamentosPage() {
               <div className="flex items-center gap-1.5">
                 <span className="text-muted">Vencimento:</span>
                 <select
+                  aria-label="Vencimento"
                   value={dueFilter}
                   onChange={(e) => setDueFilter(e.target.value as typeof dueFilter)}
                   className="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs text-white"

@@ -28,6 +28,9 @@ export function fromRow<T>(row: Record<string, unknown>): T {
 
 /** Mensagens legíveis para erros do Postgres/PostgREST. */
 export function dbErrorMessage(error: { code?: string; message: string }) {
+  // Regra de negócio escrita por nós no banco já vem pronta; texto técnico do Postgres é traduzido abaixo.
+  if (error.code && ["P0001", "P0002", "23P01", "42501", "23505"].includes(error.code) && /^[A-ZÀ-Ú0-9]/.test(error.message) && !/violates|permission denied|row-level|must be|duplicate key|conflicting key/i.test(error.message)) return error.message;
+  if (/failed to fetch|networkerror|load failed|fetch failed/i.test(error.message)) return "Sem conexão com a internet. Confira a rede e tente de novo.";
   switch (error.code) {
     case "23505":
       return "Registro duplicado: placa, CPF, código ou nº do auto já cadastrado.";

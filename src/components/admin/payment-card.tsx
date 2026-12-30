@@ -22,7 +22,7 @@ export function PaymentCard({ tour, payment, onSettle, onCharge, onMore }: Payme
   const isPaid = payment.status === "paid";
   const isOverdue = payment.status === "overdue";
   const isCancelled = payment.status === "cancelled";
-  const displayAmount = isPaid ? (payment.amountPaid ?? payment.amount) : (payment.lateCharges?.total ?? payment.amount);
+  const displayAmount = isPaid ? (payment.amountPaid ?? payment.amount) : (payment.lateCharges?.total ?? payment.balance ?? payment.amount);
 
   return (
     <Card className="flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-panel p-4 shadow-sm transition-all duration-200 hover:border-line-strong sm:p-5">

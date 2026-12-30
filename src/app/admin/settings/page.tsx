@@ -54,7 +54,7 @@ import { DEFAULT_CONTRACT_TERMS } from "@/lib/contract";
 import { DEFAULT_INFINITEPAY } from "@/lib/infinitepay";
 import { CATEGORY_LABEL } from "@/lib/push-events";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
-import { maskPhone } from "@/lib/utils";
+import { maskPhone, maskCpfCnpj } from "@/lib/utils";
 import type { CompanyProfile, CompanySettings, NotificationCategory } from "@/types";
 
 type TabKey = "empresa" | "aparencia" | "equipe" | "textos" | "contratos" | "pagamentos" | "integracoes" | "preferencias";
@@ -268,7 +268,7 @@ export default function SettingsPage() {
                 <Input id="c-legal" value={draft.company.legalName} onChange={(e) => setCompany("legalName", e.target.value)} />
               </Field>
               <Field label="CNPJ" htmlFor="c-cnpj" required>
-                <Input id="c-cnpj" value={draft.company.cnpj} onChange={(e) => setCompany("cnpj", e.target.value)} placeholder="00.000.000/0000-00" />
+                <Input id="c-cnpj" value={draft.company.cnpj} onChange={(e) => setCompany("cnpj", maskCpfCnpj(e.target.value))} placeholder="00.000.000/0000-00" />
               </Field>
               <Field label="Endereço" htmlFor="c-address" required className="sm:col-span-2">
                 <Input id="c-address" value={draft.company.address} onChange={(e) => setCompany("address", e.target.value)} />
@@ -350,7 +350,7 @@ export default function SettingsPage() {
               <WhatsAppConnection />
               <PlanGate feature="whatsapp_buttons"><EvolutionTestSettings /></PlanGate>
             </Section>
-            <Section tour="settings-copilot" icon={Bot} title="Copiloto Frota Easy (WhatsApp com botões)" description="Administre a locadora pelo WhatsApp: cobranças, baixas, despesas, manutenções e relatórios por botões e listas. IA só quando você escolher.">
+            <Section tour="settings-copilot" icon={Bot} title="Copiloto Frota Easy (WhatsApp com botões)" description="Administre a locadora pelo WhatsApp da própria locadora: cobranças, baixas, despesas, manutenções e relatórios por botões. IA só quando você escolher.">
               <PlanGate feature="whatsapp_buttons"><CopilotSettings /></PlanGate>
             </Section>
             <Section tour="settings-email" icon={Mail} title="E-mails" description="Envio pelo Resend: contratos, termos de entrega/devolução, comprovantes e multas.">
@@ -392,6 +392,16 @@ export default function SettingsPage() {
               <Checkbox label="Vencimentos de multas" checked={draft.notifyFines} onChange={(e) => set("notifyFines", e.target.checked)} />
               <Checkbox label="Manutenções programadas" checked={draft.notifyMaintenance} onChange={(e) => set("notifyMaintenance", e.target.checked)} />
               <Checkbox label="Recebimentos de aluguel" checked={draft.notifyReceipts} onChange={(e) => set("notifyReceipts", e.target.checked)} />
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2">Prazos e lembretes ao motorista</p>
+              <Field label="Prazo para pagar a multa (dias)" htmlFor="s-fineDueDays" hint="Contados da data da notificação. No prazo: aviso de quebra contratual.">
+                <Input id="s-fineDueDays" type="number" min={1} max={90} value={draft.fineDueDays ?? 7} onChange={(e) => set("fineDueDays", Number(e.target.value) || 7)} />
+              </Field>
+              <Field label="Lembrete da multa no dia" htmlFor="s-fineReminderDay" hint="Dia após a notificação em que o motorista é lembrado.">
+                <Input id="s-fineReminderDay" type="number" min={1} max={90} value={draft.fineReminderDay ?? 5} onChange={(e) => set("fineReminderDay", Number(e.target.value) || 5)} />
+              </Field>
+              <Field label="Aviso de manutenção (dias antes)" htmlFor="s-maintenanceNoticeDays" hint="Pergunta ao motorista se já fez e avisa a locadora.">
+                <Input id="s-maintenanceNoticeDays" type="number" min={0} max={60} value={draft.maintenanceNoticeDays ?? 5} onChange={(e) => set("maintenanceNoticeDays", Math.max(0, Number(e.target.value) || 0))} />
+              </Field>
               <p className="text-xs font-semibold uppercase tracking-wide text-muted sm:col-span-2">Categorias ativas no Web Push</p>
               {(Object.keys(CATEGORY_LABEL) as NotificationCategory[]).map((c) => (
                 <Checkbox

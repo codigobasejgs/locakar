@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Select } from "@/components/ui/form";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { useOrganization } from "@/hooks/use-organization";
 import { TX_STATUS_LABEL, maxInstallments, methodLabel, toCents, type InfinitePaySettings, type TransactionStatus } from "@/lib/infinitepay";
 import { formatCurrency } from "@/lib/utils";
 import type { UnifiedPaymentItem } from "./payment-actions-sheet";
@@ -45,6 +46,7 @@ const isMobile = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|
  * ou link do Checkout (Pix/cartão). O valor mostrado é estimado; o servidor recalcula antes de cobrar.
  */
 export function InfinitePayDialog({ payment, config, onClose, onPaid }: { payment: UnifiedPaymentItem | null; config: InfinitePaySettings; onClose: () => void; onPaid: () => void }) {
+  const { org } = useOrganization();
   const expected = payment ? (payment.lateCharges?.total ?? payment.amount) : 0;
   const cents = toCents(expected);
   const maxParcels = maxInstallments(cents);
@@ -126,7 +128,7 @@ export function InfinitePayDialog({ payment, config, onClose, onPaid }: { paymen
   };
   const share = async () => {
     if (!link) return;
-    if (navigator.share) await navigator.share({ title: "Pagamento LOCAKAR", url: link.url }).catch(() => {});
+    if (navigator.share) await navigator.share({ title: `Pagamento ${org?.branding?.displayName || org?.name || ""}`.trim(), url: link.url }).catch(() => {});
     else await copy();
   };
   const whatsapp = () => link && run(async () => {

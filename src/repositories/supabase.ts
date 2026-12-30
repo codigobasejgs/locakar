@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { assertSameOrg, pinnedOrg } from "@/lib/org-path";
 import { getSupabase } from "@/lib/supabase/client";
 import type { CompanySettings } from "@/types";
@@ -34,7 +35,7 @@ export class SupabaseRepository<T extends Entity> implements Repository<T> {
   }
 
   async getAll() {
-    const rows = check(await this.db.select("*").eq("organization_id", pinnedOrg()).order("created_at", { ascending: true }));
+    const rows = check(await allRows<Record<string, unknown>>(this.db.select("*").eq("organization_id", pinnedOrg()).order("created_at", { ascending: true }).order("id")));
     return (rows ?? []).map((r) => this.entity(r));
   }
 

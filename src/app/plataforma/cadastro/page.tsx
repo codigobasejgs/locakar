@@ -4,7 +4,7 @@ import { CheckCircle2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
+import { Toaster, toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { PLATFORM } from "@/lib/platform";
@@ -101,6 +101,7 @@ export default function CadastroPlataformaPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-[#0B0B0F] px-4 py-12 text-white">
+      <Toaster theme="dark" position="top-center" richColors />
       <div className="w-full max-w-md">
         <div className="text-center">
           <Link href="/" className="inline-block rounded-lg" aria-label={`${PLATFORM.name} — início`}>

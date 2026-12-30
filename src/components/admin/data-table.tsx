@@ -150,7 +150,7 @@ export function DataTable<T extends { id: string }>({
                     <button
                       type="button"
                       onClick={() => toggleSort(col.key)}
-                      className="inline-flex items-center gap-1.5 uppercase hover:text-zinc-200"
+                      className="-my-1 inline-flex min-h-6 items-center gap-1.5 uppercase hover:text-zinc-200"
                     >
                       {col.header}
                       {sort?.key === col.key ? (

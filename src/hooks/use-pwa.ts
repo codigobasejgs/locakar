@@ -94,11 +94,12 @@ export function useOnline() {
 /** Registra /sw.js (só em produção) e expõe quando há nova versão aguardando. */
 export function useServiceWorker() {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const [activated, setActivated] = useState(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     let registration: ServiceWorkerRegistration | undefined;
-    let reloading = false;
+    const hadController = Boolean(navigator.serviceWorker.controller);
 
     const track = (reg: ServiceWorkerRegistration) => {
       if (reg.waiting && navigator.serviceWorker.controller) setWaiting(reg.waiting);
@@ -111,10 +112,11 @@ export function useServiceWorker() {
       });
     };
 
+    // Nunca recarrega sozinho com a pessoa usando a tela (perderia o que ela digitou). Na primeira visita não há o que avisar.
     const onControllerChange = () => {
-      if (reloading) return;
-      reloading = true;
-      window.location.reload();
+      if (!hadController) return;
+      if (document.visibilityState === "hidden" && !document.querySelector("form")) window.location.reload();
+      else setActivated(true);
     };
     // Verifica atualização ao voltar para o app (PWA fica aberto por dias no celular).
     const onVisible = () => document.visibilityState === "visible" && registration?.update().catch(() => {});
@@ -135,7 +137,7 @@ export function useServiceWorker() {
   }, []);
 
   return {
-    updateAvailable: !!waiting,
-    applyUpdate: () => waiting?.postMessage({ type: "SKIP_WAITING" }),
+    updateAvailable: !!waiting || activated,
+    applyUpdate: () => { if (waiting && waiting.state === "installed") waiting.postMessage({ type: "SKIP_WAITING" }); window.location.reload(); },
   };
 }

@@ -4,7 +4,7 @@ const control =
   "w-full rounded-xl border border-line bg-white/[0.03] px-3 text-sm text-white placeholder:text-zinc-500 transition-colors hover:border-line-strong focus-visible:border-brand-soft/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-magenta/30 disabled:opacity-50 aria-[invalid=true]:border-red-400/60";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
-  return <input className={cn(control, "h-10 [color-scheme:dark]", className)} {...props} />;
+  return <input className={cn(control, "h-10 [color-scheme:dark] [&[type=file]]:py-2", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {

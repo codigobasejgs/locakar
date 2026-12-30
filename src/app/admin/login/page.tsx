@@ -44,7 +44,7 @@ export default function LoginPage() {
           {/* Login do sistema Frota Easy; depois de entrar, o painel assume o white label da locadora. */}
           <Image src="/brand/frotaeasy/logo-full-dark.webp" alt={`${PLATFORM.name} — ${PLATFORM.slogan}`} width={900} height={671} priority className="h-auto w-48" />
         </div>
-        <div className="rounded-3xl border border-line-strong bg-panel/80 p-6 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-8">
+        <div className="rounded-3xl border border-line-strong bg-panel p-6 shadow-2xl shadow-black/50 sm:p-8">
           <h1 className="font-display text-xl font-semibold">Acesso ao painel</h1>
           <p className="mt-1 text-sm text-muted">Área do locador · entre com o e-mail da sua equipe.</p>
 
@@ -72,13 +72,13 @@ export default function LoginPage() {
           </form>
 
           {!isSupabaseEnabled && (
-            <p className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-200/90">
+            <p className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-200">
               Modo demonstração: nenhuma senha é validada ou armazenada.
             </p>
           )}
         </div>
         <p className="mt-6 text-center text-sm">
-          <Link href="/" className="text-muted hover:text-white">
+          <Link href="/" className="text-[#a1a1aa] hover:underline">
             ← Voltar ao site da {PLATFORM.name}
           </Link>
         </p>

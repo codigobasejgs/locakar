@@ -1,11 +1,9 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import sharp from "sharp";
 import { onColor } from "@/lib/contrast";
 import { PLATFORM } from "@/lib/platform";
 import { PWA_FILES, PWA_ICONS, brandVersion, orgManifest, type PwaIconFile } from "@/lib/pwa-manifest";
 import { loadOrgBySlug } from "@/lib/server/org-context";
-import { SUPABASE_URL } from "@/lib/supabase/env";
+import { fetchLogo } from "@/lib/server/org-logo";
 
 /**
  * Apps instaláveis por locadora: /pwa/<slug>/app.webmanifest (locatário), /pwa/<slug>/admin.webmanifest (gestão)
@@ -13,22 +11,6 @@ import { SUPABASE_URL } from "@/lib/supabase/env";
  * sharp (e não next/og): os logos enviados podem ser WebP, que o next/og não lê.
  */
 export const dynamic = "force-dynamic";
-
-/** Logo do Storage público da plataforma ou de /logos|/brand do próprio site (nunca URL arbitrária: evita SSRF). */
-async function fetchLogo(url: string | undefined) {
-  const base = SUPABASE_URL.replace(/\/+$/, "");
-  if (url && /^\/(logos|brand)\/[\w./-]+\.(png|jpe?g|webp)$/i.test(url) && !url.includes("..")) {
-    return readFile(path.join(process.cwd(), "public", url)).catch(() => null);
-  }
-  if (!url || !base || !url.startsWith(`${base}/storage/v1/object/public/`)) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    const buf = res.ok ? Buffer.from(await res.arrayBuffer()) : null;
-    return buf && buf.length <= 5 * 1024 * 1024 ? buf : null;
-  } catch {
-    return null;
-  }
-}
 
 function initials(name: string) {
   const parts = name.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/);

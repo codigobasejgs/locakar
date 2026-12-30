@@ -88,7 +88,7 @@ export function CopilotSettings() {
                 : "Conecte o número em WhatsApp das notificações (acima) para o Copiloto responder."}
           </p>
         </div>
-        <Button variant="outline" size="sm" disabled={busy || !connected || !draft.adminPhones.length} onClick={() => act({ action: "test" }, "Card de teste enviado ao primeiro gestor autorizado.")}>
+        <Button variant="outline" size="sm" disabled={busy || !connected || !s.config.adminPhones.length} onClick={() => act({ action: "test" }, "Card de teste enviado ao primeiro gestor autorizado.")}>
           <Send /> Testar botões
         </Button>
       </div>

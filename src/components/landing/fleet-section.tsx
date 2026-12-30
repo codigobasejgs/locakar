@@ -93,7 +93,7 @@ export function FleetSection() {
             href={getWhatsAppUrl(WHATSAPP_MESSAGES.fleet)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-zinc-300 underline-offset-4 hover:text-white hover:underline"
+            className="inline-flex min-h-6 items-center text-sm font-medium text-zinc-300 underline-offset-4 hover:text-white hover:underline"
           >
             Quer conhecer todas as opções disponíveis? Fale com a LOCAKAR →
           </a>

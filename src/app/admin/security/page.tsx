@@ -1,9 +1,9 @@
 "use client";
 
 import { ShieldAlert, ShieldCheck, Smartphone } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PageHeader } from "@/components/admin/page-header";
-import { tenantAdminGet, when } from "@/components/admin/tenant-api";
+import { LoadFailed, useTenantAdmin, when } from "@/components/admin/tenant-api";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader, EmptyState, StatCard } from "@/components/ui/card";
 import { RISK_LEVEL, type RiskLevel } from "@/lib/antifraud";
@@ -29,6 +29,8 @@ interface Security {
   audit: { id: number; actor: string; action: string; entity: string; ip: string | null; at: string }[];
 }
 
+const EMPTY: Security = { clients: [], devices: [], audit: [] };
+
 const ACTION_LABEL: Record<string, string> = {
   "payment_receipt.submitted": "Enviou comprovante",
   "inspection.submitted": "Enviou vistoria",
@@ -47,21 +49,8 @@ const ACTION_LABEL: Record<string, string> = {
  * Serve para priorizar a conferência humana: nenhum cliente é bloqueado automaticamente.
  */
 export default function SecurityPage() {
-  const [data, setData] = useState<Security | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { data, failed, reload } = useTenantAdmin<Security>("view=security", EMPTY);
   const [open, setOpen] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    tenantAdminGet<Security>("view=security").then((r) => {
-      if (!alive) return;
-      if (r) setData(r);
-      else setFailed(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const attention = data?.clients.filter((c) => c.score >= 30).length ?? 0;
   const critical = data?.clients.filter((c) => c.score >= 80).length ?? 0;
@@ -74,21 +63,17 @@ export default function SecurityPage() {
         description="Sinais do app do locatário nos últimos 30 dias. O score orienta a conferência: nenhum cliente é bloqueado automaticamente."
       />
 
-      {failed && (
-        <Card className="mb-6 p-5 text-sm text-muted">Não foi possível carregar. Confirme que a migração 20261002000000_locatario_fases_3_7.sql foi executada no Supabase.</Card>
-      )}
-
       <div data-tour="security-kpis" className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Clientes monitorados" value={data?.clients.length ?? "—"} icon={ShieldCheck} />
-        <StatCard label="Atenção ou mais" value={attention} icon={ShieldAlert} accent={attention > 0} />
-        <StatCard label="Críticos" value={critical} icon={ShieldAlert} accent={critical > 0} />
+        <StatCard label="Atenção ou mais" value={data ? attention : "—"} icon={ShieldAlert} accent={attention > 0} />
+        <StatCard label="Críticos" value={data ? critical : "—"} icon={ShieldAlert} accent={critical > 0} />
         <StatCard label="Aparelhos ativos" value={data?.devices.filter((d) => d.active).length ?? "—"} icon={Smartphone} />
       </div>
 
       <Card className="mb-6">
         <CardHeader tour="security-risk" title="Clientes por risco" description="0–29 baixo · 30–59 atenção · 60–79 elevado · 80–100 crítico. Toque para ver as evidências." />
         {!data ? (
-          <EmptyState title="Carregando..." />
+          failed ? <LoadFailed onRetry={reload} /> : <EmptyState title="Carregando..." />
         ) : !data.clients.length ? (
           <EmptyState title="Sem leituras ainda" description="Aparecem quando os clientes abrem o app e aceitam a política de privacidade." />
         ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 export type Theme = "dark" | "light";
 
@@ -28,7 +28,9 @@ function applyThemeToDocument(theme: Theme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  // Primeira renderização igual à do servidor; o script do layout já pintou o tema certo antes disso.
+  const hydrated = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const [saved, setThemeState] = useState<Theme>(() => {
     if (typeof window === "undefined") return "dark";
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
@@ -38,9 +40,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
+  const theme: Theme = hydrated ? saved : "dark";
+
   useEffect(() => {
-    applyThemeToDocument(theme);
-  }, [theme]);
+    if (hydrated) applyThemeToDocument(theme);
+  }, [theme, hydrated]);
 
   const setTheme = (next: Theme) => {
     setThemeState(next);

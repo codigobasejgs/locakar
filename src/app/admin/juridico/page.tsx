@@ -1,0 +1,74 @@
+"use client";
+
+import { ArrowLeft, Check, Lock, Paperclip, Plus, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { CaseDownloads, CaseTimeline, type Timeline } from "@/components/modules/case-view";
+import { ItemList, ModulePage, Section, State, fileSha256, hoursFromNow, rows, rpc, useAction, useModule, useModuleQuery, when, copyInvite } from "@/components/modules/kit";
+import { useTeam } from "@/components/modules/tasks";
+import { Button } from "@/components/ui/button";
+import { useAdminData, useLookups } from "@/hooks/use-admin-data";
+import type { Tone } from "@/lib/constants";
+import { orgPath } from "@/lib/org-path";
+import { getSupabase } from "@/lib/supabase/client";
+import { formatDate } from "@/lib/utils";
+
+interface Case { id: string; number: number; title: string; kind: string; status: string; client_id: string | null; rental_id: string | null; responsible: string | null; summary: string | null; created_at: string }
+interface Detail { timeline: Timeline; links: { id: string; entity_type: string; entity_id: string; label: string | null }[]; files: { id: string; name: string; bucket: string; path: string; size: number; shareable: boolean; sha256: string }[]; notes: { id: string; body: string; restricted: boolean; created_at: string }[]; tasks: { id: string; title: string; due_on: string | null; done_at: string | null }[]; access: { id: string; email: string; user_id?: string | null; scopes: string[]; expires_at: string; revoked_at: string | null }[]; log: { id: number; action: string; external: boolean; created_at: string }[] }
+const KINDS: Record<string, string> = { collection: "Cobrança", damage: "Avaria", traffic: "Trânsito", contract: "Contrato", other: "Outro" };
+const STATUS: Record<string, [string, Tone]> = { open: ["Aberto", "warning"], in_progress: ["Em andamento", "info"], waiting: ["Aguardando", "neutral"], closed: ["Encerrado", "success"] };
+const LINK: Record<string, string> = { rental: "Locação", contract: "Contrato", fine: "Multa", inspection: "Vistoria", finding: "Apontamento", dispute: "Contestação", incident: "Ocorrência", external_signature: "Assinatura externa" };
+const SCOPES = [{ value: "read", label: "Ver linha do tempo e tarefas" }, { value: "files", label: "Ver documentos compartilháveis" }, { value: "export", label: "Baixar PDF e originais" }, { value: "notes", label: "Ler notas restritas" }];
+const LOG: Record<string, string> = { export_reading: "PDF baixado", export_originals: "Originais baixados", grant: "Acesso liberado", revoke: "Acesso encerrado", file: "Documento anexado", note: "Nota escrita", link: "Registro vinculado", unlink: "Vínculo removido", task: "Tarefa criada", task_done: "Tarefa concluída", status: "Situação alterada" };
+
+export default function CasesPage() {
+  const { data } = useAdminData();
+  const { clientName, clientOptions, vehicleById } = useLookups();
+  const { allowed } = useModule("legal_cases");
+  const team = useTeam();
+  const [open, setOpen] = useState<string | null>(null);
+  const r0 = data!.rentals[0];
+  const query = useModuleQuery<Case[]>((db) => rows(db.from("legal_cases").select("*").order("created_at", { ascending: false }).limit(300)), [{ id: "c1", number: 1, title: "Avaria na porta (exemplo)", kind: "damage", status: "in_progress", client_id: r0?.clientId ?? null, rental_id: r0?.id ?? null, responsible: null, summary: "Risco apontado na devolução, contestado pelo locatário.", created_at: hoursFromNow(-48) }]);
+  const detail = useModuleQuery<Detail | null>(async (db) => {
+    if (!open) return null;
+    const q = (t: string, order = "created_at") => db.from(t).select("*").eq("case_id", open).order(order);
+    const [timeline, links, files, notes, tasks, access, log] = await Promise.all([rpc<Timeline>("case_timeline", { p_case: open }), rows<Detail["links"][number]>(q("case_links")), rows<Detail["files"][number]>(q("case_files")), rows<Detail["notes"][number]>(q("case_notes")), rows<Detail["tasks"][number]>(q("case_tasks")), rows<Detail["access"][number]>(q("case_access")), rows<Detail["log"][number]>(db.from("case_access_log").select("id,action,external,created_at").eq("case_id", open).order("id", { ascending: false }).limit(30))]);
+    return { timeline, links, files, notes, tasks, access, log };
+  }, { timeline: { events: [{ at: r0?.startDate ?? null, type: "rental", id: "1", title: "Início da locação", detail: "Exemplo" }, { at: hoursFromNow(-30), type: "finding", id: "2", title: "Apontamento de vistoria", detail: "Risco na porta direita", cents: 18000 }], gaps: [{ type: "finding", id: "2", message: "Falta a foto da entrega deste ponto." }] }, links: [{ id: "l", entity_type: "rental", entity_id: "1", label: null }], files: [], notes: [{ id: "n", body: "Conferir a foto da entrega (exemplo).", restricted: true, created_at: hoursFromNow(-20) }], tasks: [{ id: "t", title: "Pedir orçamento da oficina", due_on: null, done_at: null }], access: [], log: [] }, open ?? "");
+  const action = useAction(() => { query.reload(); detail.reload(); });
+  const c = (query.data ?? []).find((x) => x.id === open), d = detail.data;
+  const act = (a: string, p: Record<string, unknown>) => rpc("case_action", { p_case: open, p_action: a, p });
+  const rentalOptions = data!.rentals.map((r) => ({ value: r.id, label: `${clientName(r.clientId)} · ${vehicleById.get(r.vehicleId)?.plate ?? "—"} · ${formatDate(r.startDate)}` }));
+  const linkOptions: Record<string, { value: string; label: string }[]> = { rental: rentalOptions, contract: data!.contracts.map((k) => ({ value: k.id, label: `${k.clientName} · ${k.status === "signed" ? "assinado" : "pendente"}` })), fine: data!.fines.map((f) => ({ value: f.id, label: `${f.noticeNumber} · ${vehicleById.get(f.vehicleId)?.plate ?? "—"}` })) };
+  const upload = () => action.open({
+    title: "Anexar documento", submit: "Anexar", success: "Documento anexado.", description: "O arquivo é guardado como está. O resumo digital (SHA-256) é calculado neste aparelho e conferido na exportação.", initial: { share: "1" },
+    fields: [{ name: "file", label: "Arquivo", type: "file", required: true }, { name: "share", label: "Pode ir para o advogado e para o pacote exportado", type: "checkbox" }],
+    run: async (v, files) => { const f = files.file!; if (f.size > 25 * 1024 * 1024) throw new Error("O arquivo passa de 25 MB."); const sha256 = await fileSha256(f), path = await orgPath(`casos/${open}/${sha256.slice(0, 12)}-${f.name.normalize("NFD").replace(/[^A-Za-z0-9._-]/g, "_").slice(-80)}`); const { error } = await getSupabase().storage.from("documentos").upload(path, f, { upsert: false }); if (error && !/exists|duplicate/i.test(error.message)) throw new Error("O arquivo não chegou. Tente de novo."); await act("file", { name: f.name, bucket: "documentos", path, sha256, size: f.size, mime: f.type, shareable: v.share === "1" }); },
+  });
+  const view = async (f: Detail["files"][number]) => { const { data: s } = await getSupabase().storage.from(f.bucket).createSignedUrl(f.path, 300); if (s?.signedUrl) window.open(s.signedUrl, "_blank", "noopener,noreferrer"); else toast.error("Documento não encontrado no armazenamento."); };
+
+  return (
+    <ModulePage module="legal_cases" tour="cases" query={open ? { ...detail, loading: detail.loading || detail.stale } : query} title={c ? `Caso ${c.number}: ${c.title}` : undefined} description={c ? [KINDS[c.kind], c.client_id && clientName(c.client_id), team.name(c.responsible)].filter(Boolean).join(" · ") : undefined}
+      actions={open ? <><Button variant="ghost" onClick={() => setOpen(null)}><ArrowLeft /> Todos os casos</Button><CaseDownloads id={open} /></> : allowed("operate") && <Button data-tour="cases-new" onClick={() => action.open({ title: "Abrir caso", submit: "Abrir caso", fields: [{ name: "title", label: "Assunto", required: true, wide: true }, { name: "kind", label: "Tipo", type: "select", required: true, options: Object.entries(KINDS).map(([value, label]) => ({ value, label })) }, { name: "responsible", label: "Responsável", type: "select", options: team.options, placeholder: "Eu" }, { name: "rental", label: "Locação", type: "select", options: rentalOptions, placeholder: "Sem locação" }, { name: "client", label: "Cliente", type: "select", options: clientOptions, placeholder: "O da locação" }, { name: "summary", label: "Resumo", type: "textarea" }], run: async (v) => { setOpen(await rpc<string>("open_case", { p: { title: v.title, kind: v.kind, responsible: v.responsible, rentalId: v.rental, clientId: v.client || data!.rentals.find((r) => r.id === v.rental)?.clientId || "", summary: v.summary } })); } })}><Plus /> Abrir caso</Button>}>
+      {!open ? (
+        <div data-tour="cases-list"><ItemList empty={{ title: "Nenhum caso", description: "Abra um caso a partir de uma locação, multa ou contestação." }} items={(query.data ?? []).map((x) => ({ id: x.id, title: `Caso ${x.number} · ${x.title}`, detail: `${KINDS[x.kind]}${x.client_id ? ` · ${clientName(x.client_id)}` : ""} · aberto em ${when(x.created_at)}`, state: <State map={STATUS} value={x.status} />, actions: <Button size="sm" variant="outline" onClick={() => setOpen(x.id)}>Abrir</Button> }))} /></div>
+      ) : d && c && <>
+        {c.summary && <p className="mb-4 max-w-3xl whitespace-pre-line text-sm">{c.summary}</p>}
+        {allowed("operate") && <div className="mb-5 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => action.open({ title: "Vincular registro", submit: "Vincular", initial: { type: "contract" }, fields: [{ name: "type", label: "O quê", type: "select", required: true, options: ["rental", "contract", "fine"].map((k) => ({ value: k, label: LINK[k] })) }, ...["rental", "contract", "fine"].map((k) => ({ name: k, label: LINK[k], type: "select" as const, required: true, wide: true, options: linkOptions[k], show: (v: Record<string, string>) => v.type === k }))], run: (v) => act("link", { type: v.type, id: v[v.type] }) })}>Vincular registro</Button>
+          <Button size="sm" variant="outline" onClick={upload}><Paperclip /> Anexar documento</Button>
+          <Button size="sm" variant="ghost" onClick={() => action.open({ title: "Mudar situação", initial: { status: c.status }, fields: [{ name: "status", label: "Situação", type: "select", required: true, options: Object.entries(STATUS).map(([value, [label]]) => ({ value, label })) }], run: (v) => act("status", { status: v.status }) })}>Situação: {STATUS[c.status][0]}</Button>
+        </div>}
+        <Section title="Linha do tempo" className="mt-0" tour="cases-timeline"><CaseTimeline data={d.timeline} /></Section>
+        <div className="grid gap-x-6 lg:grid-cols-2">
+          <Section title="Documentos" className="lg:mt-6"><ItemList empty={{ title: "Nenhum documento" }} items={d.files.map((f) => ({ id: f.id, title: f.name, detail: <span className="break-all">{Math.ceil(f.size / 1024)} KB · SHA-256 {f.sha256.slice(0, 20)}…</span>, state: f.shareable ? undefined : <State map={{ x: ["Só interno", "neutral"] }} value="x" />, actions: <Button size="sm" variant="ghost" onClick={() => view(f)}>Abrir</Button> }))} /></Section>
+          <Section title="Tarefas" className="lg:mt-6" action={<Button size="sm" variant="outline" onClick={() => action.open({ title: "Nova tarefa do caso", fields: [{ name: "title", label: "Tarefa", required: true, wide: true }, { name: "due", label: "Prazo", type: "date", hint: "Confira na notificação ou no processo" }], run: (v) => act("task", { title: v.title, dueOn: v.due }) })}><Plus /> Tarefa</Button>}><ItemList empty={{ title: "Nenhuma tarefa" }} items={d.tasks.map((t) => ({ id: t.id, title: <span className={t.done_at ? "text-muted line-through" : undefined}>{t.title}</span>, detail: t.due_on ? `Prazo ${formatDate(t.due_on)}` : undefined, actions: !t.done_at && <Button size="sm" variant="ghost" onClick={() => act("task_done", { id: t.id }).then(detail.reload, (e: Error) => toast.error(e.message))}><Check /> Concluir</Button> }))} /></Section>
+          <Section title="Notas" description="Nota restrita não vai para o pacote nem para o advogado sem esse escopo." action={<Button size="sm" variant="outline" onClick={() => action.open({ title: "Nova nota", initial: { restricted: "1" }, fields: [{ name: "body", label: "Nota", type: "textarea", required: true }, { name: "restricted", label: "Restrita: só responsável, dono e administrador", type: "checkbox" }], run: (v) => act("note", { body: v.body, restricted: v.restricted === "1" }) })}><Plus /> Nota</Button>}><ItemList empty={{ title: "Nenhuma nota" }} items={d.notes.map((n) => ({ id: n.id, title: <span className="whitespace-pre-line font-normal">{n.body}</span>, detail: when(n.created_at), state: n.restricted ? <span className="flex items-center gap-1 text-xs text-muted"><Lock className="size-3" /> Restrita</span> : undefined }))} /></Section>
+          <Section title="Advogado externo" description="Depois de liberar, copie o convite de uso único e envie ao advogado. Ele entra em /parceiro e vê só este caso." action={allowed("settings") && <Button size="sm" variant="outline" onClick={() => action.open({ title: "Liberar acesso ao caso", submit: "Liberar", initial: { scopes: "read|files|export" }, fields: [{ name: "email", label: "E-mail do advogado", type: "email", required: true }, { name: "until", label: "Válido até", type: "date", required: true }, { name: "scopes", label: "Pode", type: "checks", options: SCOPES }], run: (v) => act("grant", { email: v.email, scopes: v.scopes.split("|").filter(Boolean), expiresAt: `${v.until}T23:59:59-03:00` }) })}><UserPlus /> Liberar</Button>}><ItemList empty={{ title: "Nenhum acesso externo" }} items={d.access.map((a) => { const ok = !a.revoked_at && a.expires_at > new Date().toISOString(); return { id: a.id, title: a.email, detail: `${a.scopes.map((s) => SCOPES.find((x) => x.value === s)?.label.toLowerCase()).join(", ")} · até ${when(a.expires_at)}`, state: <State map={{ y: ["Ativo", "success"], n: ["Encerrado", "neutral"] }} value={ok ? "y" : "n"} />, actions: ok && allowed("settings") && <>{!a.user_id && <Button size="sm" variant="outline" onClick={() => copyInvite("case", a.id)}>Copiar convite</Button>}<Button size="sm" variant="ghost" onClick={() => action.open({ title: "Encerrar acesso", danger: true, submit: "Encerrar agora", run: () => act("revoke", { id: a.id }) })}>Encerrar</Button></> }; })} /></Section>
+        </div>
+        {d.log.length > 0 && <details className="mt-6 text-sm"><summary className="cursor-pointer font-semibold">Registro de acesso</summary><ul className="mt-2 space-y-1 text-muted">{d.log.map((l) => <li key={l.id}>{when(l.created_at)} · {LOG[l.action] ?? l.action} · {l.external ? "advogado externo" : "equipe"}</li>)}</ul></details>}
+      </>}
+      {action.dialog}
+    </ModulePage>
+  );
+}

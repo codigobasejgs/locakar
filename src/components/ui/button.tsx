@@ -8,7 +8,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-gradient-to-b from-magenta to-brand text-white shadow-[0_0_0_1px_rgb(255_255_255/0.08)_inset] hover:shadow-glow hover:brightness-110",
+          "bg-gradient-to-b from-magenta to-brand text-[var(--theme-on-brand,#fff)] shadow-[0_0_0_1px_rgb(255_255_255/0.08)_inset] hover:shadow-glow hover:brightness-110",
         whatsapp: "bg-[#25D366] text-[#052e16] hover:bg-[#2fe277] hover:shadow-[0_10px_40px_-10px_rgb(37_211_102/0.7)]",
         outline: "border border-line-strong bg-white/[0.03] text-white hover:border-brand-soft/50 hover:bg-white/[0.07]",
         ghost: "text-muted hover:bg-white/[0.06] hover:text-white",

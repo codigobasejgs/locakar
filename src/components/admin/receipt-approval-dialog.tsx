@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/form";
+import { LoadFailed } from "@/components/admin/tenant-api";
 import { useAdminData } from "@/hooks/use-admin-data";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { formatCurrency, formatDate } from "@/lib/utils";
@@ -26,6 +27,7 @@ interface PendingProof {
 export function ReceiptApprovalSection() {
   const { reload } = useAdminData();
   const [items, setItems] = useState<PendingProof[]>([]);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<PendingProof | null>(null);
   const [reason, setReason] = useState("");
   const [rejecting, setRejecting] = useState(false);
@@ -33,7 +35,7 @@ export function ReceiptApprovalSection() {
   const [confirmApproval, setConfirmApproval] = useState(false);
 
   const fetchPending = useCallback(async (): Promise<PendingProof[] | null> => {
-    if (!isSupabaseEnabled) return null;
+    if (!isSupabaseEnabled) return [];
     const res = await fetch("/api/payments/receipt", { cache: "no-store" }).catch(() => null);
     const json = await res?.json().catch(() => ({}));
     return res?.ok ? (json.receipts ?? []) : null;
@@ -41,11 +43,16 @@ export function ReceiptApprovalSection() {
   const load = async () => {
     const list = await fetchPending();
     if (list) setItems(list);
+    setFailed(!list);
   };
 
   useEffect(() => {
     let alive = true;
-    fetchPending().then((list) => alive && list && setItems(list));
+    fetchPending().then((list) => {
+      if (!alive) return;
+      if (list) setItems(list);
+      setFailed(!list);
+    });
     return () => {
       alive = false;
     };
@@ -80,6 +87,8 @@ export function ReceiptApprovalSection() {
     setBusy(false);
   };
 
+  // Comprovante esperando conferência não pode sumir por causa de uma queda.
+  if (failed && !items.length) return <Card data-tour="finance-receipts" className="mb-6"><CardHeader title="Comprovantes para conferir" /><LoadFailed onRetry={load} /></Card>;
   if (!items.length) return null;
 
   return (

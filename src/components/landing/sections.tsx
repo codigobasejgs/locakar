@@ -33,11 +33,12 @@ export function HowItWorks() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeading eyebrow="Como funciona" title="Alugar é simples." description="Um processo direto, sem burocracia desnecessária." />
 
-        <ol className="relative mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="relative mt-16">
           <div aria-hidden className="absolute left-0 right-0 top-[3.25rem] hidden h-px bg-gradient-to-r from-transparent via-magenta/50 to-transparent lg:block" />
+          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 0.1}>
-              <li className="glass group relative h-full rounded-3xl p-6 transition-all duration-500 hover:-translate-y-1 hover:border-magenta/40">
+            <li key={title}><Reveal delay={i * 0.1} className="h-full">
+              <div className="glass group relative h-full rounded-3xl p-6 transition-all duration-500 hover:-translate-y-1 hover:border-magenta/40">
                 <div className="flex items-center justify-between">
                   <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-magenta to-brand-deep shadow-glow-sm">
                     <Icon className="size-5" aria-hidden />
@@ -48,10 +49,11 @@ export function HowItWorks() {
                 </div>
                 <h3 className="mt-6 font-display text-lg font-semibold">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">{text}</p>
-              </li>
-            </Reveal>
+              </div>
+            </Reveal></li>
           ))}
-        </ol>
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -158,7 +160,7 @@ export function FinalCta() {
               href={COMPANY.instagram.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white"
+              className="inline-flex min-h-6 items-center gap-2 text-sm font-medium text-zinc-300 transition-colors hover:text-white"
             >
               <InstagramIcon className="size-4" />
               Acompanhe no Instagram {COMPANY.instagram.handle}

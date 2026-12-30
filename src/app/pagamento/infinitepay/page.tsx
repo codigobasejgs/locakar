@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { CheckCircle2, Clock, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/ui/logo";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { reconcileCheckout } from "@/lib/server/infinitepay";
 import { serviceDb } from "@/lib/server/push";
@@ -44,7 +43,7 @@ export default async function InfinitePayReturn({ searchParams }: { searchParams
     <main className="grid min-h-dvh place-items-center bg-ink px-4 py-10 text-center">
       <div className="w-full max-w-md">
         {/* eslint-disable-next-line @next/next/no-img-element -- logo da locadora vem do bucket público */}
-        {company ? <img src={company.logo} alt={name} className="mx-auto h-14 w-auto max-w-40 object-contain" /> : <Logo className="mx-auto w-36" />}
+        {company && <img src={company.logo} alt={name} className="mx-auto h-14 w-auto max-w-40 object-contain" />}
         <div className="mt-10 rounded-2xl border border-line bg-surface p-6">
           {paid ? <CheckCircle2 className="mx-auto size-10 text-emerald-400" aria-hidden /> : <Clock className="mx-auto size-10 text-amber-300" aria-hidden />}
           <h1 className="mt-4 font-display text-xl font-semibold text-white">{paid ? "Pagamento confirmado" : "Pagamento em processamento"}</h1>

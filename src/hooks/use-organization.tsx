@@ -4,7 +4,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useOrgAppHead } from "@/components/pwa/org-app-head";
 import { brandTokens } from "@/lib/contrast";
 import { currentDemo, demoOrganization } from "@/lib/demo";
+import { MODULES, type ModuleKey, type ModuleState } from "@/lib/modules";
 import { planHasFeature, type PlanFeature, type PlanRow } from "@/lib/plans";
+import { recoverOrg } from "@/lib/org-path";
 import { getSupabase } from "@/lib/supabase/client";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import type { OrgRole, OrgStatus, Organization } from "@/types";
@@ -23,6 +25,8 @@ interface OrgContextValue {
   memberships: MembershipInfo[];
   /** Plano da locadora (nome + recursos). null = carregando ou sem assinatura (nada bloqueado). */
   plan: { id: string; name: string; entitlements: PlanRow["entitlements"] } | null;
+  /** Módulos opcionais ligados. Vazio = todos desligados (nunca "libera na dúvida"). */
+  modules: ModuleState;
   loading: boolean;
   switchOrg(orgId: string): Promise<void>;
   reload(): Promise<void>;
@@ -60,6 +64,8 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   const [status, setStatus] = useState<OrgStatus | null>(isSupabaseEnabled ? null : "active");
   const [memberships, setMemberships] = useState<MembershipInfo[]>([]);
   const [plan, setPlan] = useState<OrgContextValue["plan"]>(null);
+  // Demonstração: todos os módulos à mostra, com exemplos e sem gravar.
+  const [modules, setModules] = useState<ModuleState>(() => (isSupabaseEnabled ? {} : Object.fromEntries(MODULES.map((m) => [m.key, { enabled: true, settings: {} }]))));
   const [loading, setLoading] = useState(isSupabaseEnabled);
 
   const load = useCallback(async () => {
@@ -69,18 +75,19 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
       let { data: m } = await sb.rpc("current_membership");
       let current = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
       if (!current?.organization_id) {
-        const rec = await fetch("/api/platform/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autoRecover: true }) }).catch(() => null);
-        if (rec?.ok) {
+        if (await recoverOrg()) {
           ({ data: m } = await sb.rpc("current_membership"));
           current = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
         }
       }
       if (!current?.organization_id) return;
-      const [{ data: o }, { data: mems }, { data: sub }] = await Promise.all([
+      const [{ data: o }, { data: mems }, { data: sub }, { data: mods }] = await Promise.all([
         sb.from("organizations").select("*").eq("id", current.organization_id).maybeSingle(),
         sb.from("memberships").select("organization_id, role, organizations(*)"),
         sb.from("subscriptions").select("plans(id, name, entitlements)").eq("organization_id", current.organization_id).maybeSingle(),
+        sb.from("org_modules").select("module, enabled, settings").eq("organization_id", current.organization_id),
       ]);
+      setModules(Object.fromEntries(((mods ?? []) as { module: ModuleKey; enabled: boolean; settings: Record<string, unknown> | null }[]).map((m) => [m.module, { enabled: m.enabled, settings: m.settings ?? {} }])));
       setPlan(((sub as { plans?: OrgContextValue["plan"] } | null)?.plans) ?? null);
       if (o) {
         setOrg(o as Organization);
@@ -128,8 +135,8 @@ export function OrganizationProvider({ children }: { children: React.ReactNode }
   );
 
   const value = useMemo(
-    () => ({ org, role, status, memberships, plan, loading, switchOrg, reload: load }),
-    [org, role, status, memberships, plan, loading, switchOrg, load],
+    () => ({ org, role, status, memberships, plan, modules, loading, switchOrg, reload: load }),
+    [org, role, status, memberships, plan, modules, loading, switchOrg, load],
   );
 
   return <OrgContext.Provider value={value}>{children}</OrgContext.Provider>;

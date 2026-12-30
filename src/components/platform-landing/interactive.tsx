@@ -236,6 +236,31 @@ export function Countdown({ deadline, className }: { deadline: string; className
 }
 
 /** Faixa da oferta no topo da página: preço + prazo, leva aos planos. Some quando a oferta acaba. */
+/**
+ * A página fica pronta no servidor por alguns minutos: a primeira visita depois do prazo ainda traria o preço da oferta.
+ * Passou do prazo, recarrega (no máximo duas vezes) para mostrar o preço de tabela.
+ */
+export function StaleOffer({ deadline }: { deadline: string }) {
+  useEffect(() => {
+    const key = `fe-oferta:${deadline}`, end = Date.parse(deadline);
+    let again: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      if (Date.now() <= end) return;
+      clearInterval(t);
+      try {
+        const n = Number(sessionStorage.getItem(key)) || 0;
+        if (n >= 2) return;
+        sessionStorage.setItem(key, String(n + 1));
+        again = setTimeout(() => window.location.reload(), 1500 + n * 4000);
+      } catch { /* sem armazenamento não recarrega: evita ciclo */ }
+    };
+    const t = setInterval(check, 5000);
+    const first = setTimeout(check, 0);
+    return () => { clearInterval(t); clearTimeout(first); clearTimeout(again); };
+  }, [deadline]);
+  return null;
+}
+
 export function PromoBar({ label, deadline }: { label: string; deadline: string }) {
   const [left, setLeft] = useState<string | null>(null);
   useEffect(() => {

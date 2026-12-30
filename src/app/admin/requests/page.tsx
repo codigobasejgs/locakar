@@ -3,10 +3,10 @@
 import { AlertCircle, CheckCircle2, Clock, ExternalLink, Eye, FileCheck, MessageCircle, XCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/page-header";
-import { tenantAdminGet, tenantAdminPost, when } from "@/components/admin/tenant-api";
+import { LoadFailed, tenantAdminPost, useTenantAdmin, when } from "@/components/admin/tenant-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, StatCard } from "@/components/ui/card";
@@ -63,24 +63,19 @@ const LEAD_STATUS = {
   discarded: { label: "Descartado", tone: "neutral" as const },
 };
 
+const NO_LEADS: { leads: Lead[] } = { leads: [] };
+const NO_REQUESTS: { requests: AdminRentalRequest[] } = { requests: [] };
+
 /** Visitantes que pediram "Quero alugar" no WhatsApp (sem cadastro): a equipe chama e acompanha. */
 function LeadsPanel() {
-  const [leads, setLeads] = useState<Lead[] | null>(null);
+  const { data, setData, failed, reload } = useTenantAdmin("view=leads", NO_LEADS), leads = data?.leads;
   const [busy, setBusy] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    tenantAdminGet<{ leads: Lead[] }>("view=leads").then((r) => alive && setLeads(r?.leads ?? []));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   const setStatus = async (lead: Lead, status: Lead["status"]) => {
     setBusy(lead.id);
     try {
       await tenantAdminPost({ action: "lead.status", id: lead.id, status });
-      setLeads((l) => l?.map((x) => (x.id === lead.id ? { ...x, status } : x)) ?? null);
+      setData((d) => d && { leads: d.leads.map((x) => (x.id === lead.id ? { ...x, status } : x)) });
       toast.success("Interessado atualizado.");
     } catch (e) {
       toast.error((e as Error).message);
@@ -88,7 +83,7 @@ function LeadsPanel() {
     setBusy(null);
   };
 
-  if (!leads) return <Card><EmptyState title="Carregando interessados..." /></Card>;
+  if (!leads) return <Card>{failed ? <LoadFailed onRetry={reload} /> : <EmptyState title="Carregando interessados..." />}</Card>;
   if (!leads.length) return <Card><EmptyState title="Nenhum interessado ainda" description="Quem tocar em “Quero alugar” no WhatsApp do Copiloto aparece aqui." /></Card>;
   return (
     <Card>
@@ -127,7 +122,6 @@ function RequestsContent() {
   const params = useSearchParams();
   const [tab, setTab] = useState<"requests" | "leads">(params.get("tab") === "leads" ? "leads" : "requests");
   const { settings } = useAdminData();
-  const [requests, setRequests] = useState<AdminRentalRequest[] | null>(null);
   const [filter, setFilter] = useState<"all" | "pending" | "approved" | "rejected">("pending");
   const [selected, setSelected] = useState<AdminRentalRequest | null>(null);
   const [approving, setApproving] = useState(false);
@@ -140,20 +134,7 @@ function RequestsContent() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    const res = await tenantAdminGet<{ requests: AdminRentalRequest[] }>("view=requests");
-    if (res?.requests) setRequests(res.requests);
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    tenantAdminGet<{ requests: AdminRentalRequest[] }>("view=requests").then((res) => {
-      if (alive && res?.requests) setRequests(res.requests);
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const { data: list, failed, reload: load } = useTenantAdmin("view=requests", NO_REQUESTS), requests = list?.requests;
 
   const openModal = (r: AdminRentalRequest) => {
     setSelected(r);
@@ -283,7 +264,7 @@ function RequestsContent() {
 
       <Card data-tour="requests-list">
         {!requests ? (
-          <EmptyState title="Carregando solicitações..." />
+          failed ? <LoadFailed onRetry={load} /> : <EmptyState title="Carregando solicitações..." />
         ) : !filtered.length ? (
           <EmptyState
             title="Nenhuma solicitação encontrada"

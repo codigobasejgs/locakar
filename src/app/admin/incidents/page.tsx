@@ -2,10 +2,10 @@
 
 import { CheckCircle2, ExternalLink, XCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/page-header";
-import { tenantAdminGet, tenantAdminPost, when } from "@/components/admin/tenant-api";
+import { LoadFailed, tenantAdminPost, useTenantAdmin, when } from "@/components/admin/tenant-api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
@@ -37,12 +37,15 @@ interface Doc {
   url: string | null;
 }
 
+const NO_INCIDENTS: { incidents: Incident[] } = { incidents: [] };
+const NO_DOCS: { documents: Doc[] } = { documents: [] };
+
 /** Pedidos do App do Locatário que dependem da equipe: ocorrências no veículo e documentos enviados. */
 function TenantRequests() {
   const params = useSearchParams();
   const [tab, setTab] = useState<"ocorrencias" | "documentos">(params.get("tab") === "documentos" ? "documentos" : "ocorrencias");
-  const [incidents, setIncidents] = useState<Incident[] | null>(null);
-  const [docs, setDocs] = useState<Doc[] | null>(null);
+  const incidentList = useTenantAdmin("view=incidents", NO_INCIDENTS), docList = useTenantAdmin("view=documents", NO_DOCS);
+  const incidents = incidentList.data?.incidents, docs = docList.data?.documents;
   const [edit, setEdit] = useState<Incident | null>(null);
   const [status, setStatus] = useState("");
   const [notes, setNotes] = useState("");
@@ -50,27 +53,7 @@ function TenantRequests() {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const fetchAll = useCallback(async () => {
-    const [i, d] = await Promise.all([tenantAdminGet<{ incidents: Incident[] }>("view=incidents"), tenantAdminGet<{ documents: Doc[] }>("view=documents")]);
-    return { incidents: i?.incidents ?? [], documents: d?.documents ?? [] };
-  }, []);
-  const reload = async () => {
-    const r = await fetchAll();
-    setIncidents(r.incidents);
-    setDocs(r.documents);
-  };
-
-  useEffect(() => {
-    let alive = true;
-    fetchAll().then((r) => {
-      if (!alive) return;
-      setIncidents(r.incidents);
-      setDocs(r.documents);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [fetchAll]);
+  const reload = () => Promise.all([incidentList.reload(), docList.reload()]);
 
   const run = async (body: Record<string, unknown>, ok: string, done: () => void) => {
     setBusy(true);
@@ -115,7 +98,7 @@ function TenantRequests() {
       {tab === "ocorrencias" && (
         <Card data-tour="incidents-list">
           {!incidents ? (
-            <EmptyState title="Carregando..." />
+            incidentList.failed ? <LoadFailed onRetry={reload} /> : <EmptyState title="Carregando..." />
           ) : !incidents.length ? (
             <EmptyState title="Nenhuma ocorrência" description="Quando um cliente relatar um problema no app, aparece aqui." />
           ) : (
@@ -164,7 +147,7 @@ function TenantRequests() {
       {tab === "documentos" && (
         <Card data-tour="incidents-documents">
           {!docs ? (
-            <EmptyState title="Carregando..." />
+            docList.failed ? <LoadFailed onRetry={reload} /> : <EmptyState title="Carregando..." />
           ) : !docs.length ? (
             <EmptyState title="Nenhum documento" description="CNH e comprovante de endereço enviados pelo app aparecem aqui." />
           ) : (

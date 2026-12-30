@@ -192,7 +192,7 @@ export function AsaasSettings() {
           ))}
           <Checkbox label="Permitir cliente escolher (fatura Asaas)" checked={draft.allowUndefined} onChange={(e) => set("allowUndefined", e.target.checked)} />
         </div>
-        <p className="text-xs text-muted">Cartão é pago na fatura hospedada do Asaas: o LOCAKAR nunca recebe número do cartão ou CVV.</p>
+        <p className="text-xs text-muted">Cartão é pago na fatura hospedada do Asaas: o sistema nunca recebe número do cartão ou CVV.</p>
       </fieldset>
 
       {/* Cobrança */}
@@ -210,15 +210,15 @@ export function AsaasSettings() {
         <Field label="Desconto até (dias antes)" htmlFor="asaas-discount-days">
           <Input id="asaas-discount-days" inputMode="numeric" value={draft.discountDays} disabled={!draft.discountPercent} onChange={(e) => set("discountDays", e.target.value)} placeholder="0 = até o vencimento" />
         </Field>
-        <p className="text-xs text-muted sm:col-span-4">Em branco = nada é enviado (vale a configuração da sua conta Asaas). Parcelas já vencidas são cobradas com multa/juros calculados pelo LOCAKAR, com vencimento no dia.</p>
+        <p className="text-xs text-muted sm:col-span-4">Em branco = nada é enviado (vale a configuração da sua conta Asaas). Parcelas já vencidas são cobradas com multa/juros calculados pelo sistema, com vencimento no dia.</p>
       </fieldset>
 
       {/* Notificações */}
       <fieldset className="grid gap-2 sm:col-span-2">
         <legend className="mb-1 text-sm font-medium">Notificações da cobrança</legend>
         <Checkbox label="Asaas pode enviar notificações ao cliente (e-mail/SMS do Asaas)" checked={draft.notifyAsaas} onChange={(e) => set("notifyAsaas", e.target.checked)} />
-        <Checkbox label="LOCAKAR envia WhatsApp ao gerar a cobrança" checked={draft.notifyWhatsapp} onChange={(e) => set("notifyWhatsapp", e.target.checked)} />
-        <Checkbox label="LOCAKAR envia e-mail ao gerar a cobrança" checked={draft.notifyEmail} onChange={(e) => set("notifyEmail", e.target.checked)} />
+        <Checkbox label="Enviar WhatsApp ao gerar a cobrança" checked={draft.notifyWhatsapp} onChange={(e) => set("notifyWhatsapp", e.target.checked)} />
+        <Checkbox label="Enviar e-mail ao gerar a cobrança" checked={draft.notifyEmail} onChange={(e) => set("notifyEmail", e.target.checked)} />
         <p className="text-xs text-muted">Marque só um canal por tipo para o cliente não receber a mesma cobrança duas vezes.</p>
       </fieldset>
 

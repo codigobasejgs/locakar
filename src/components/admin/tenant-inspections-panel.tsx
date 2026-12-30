@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, XCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { FUEL_LABEL } from "@/lib/contract";
 import { PHOTO_SLOTS, TENANT_INSPECTION_KIND, TENANT_INSPECTION_STATUS } from "@/lib/tenant";
 import { formatNumber } from "@/lib/utils";
 import type { FuelLevel, InspectionItem, Rental } from "@/types";
-import { tenantAdminGet, tenantAdminPost, when } from "./tenant-api";
+import { LoadFailed, tenantAdminPost, useTenantAdmin, when } from "./tenant-api";
 
 interface AppInspection {
   id: string;
@@ -30,6 +30,7 @@ interface AppInspection {
   photos: { slot: string; url: string | null }[];
 }
 
+const NONE: { inspections: AppInspection[] } = { inspections: [] };
 const slotLabel = (slot: string) => PHOTO_SLOTS.find((s) => s.key === slot)?.label ?? "Avaria";
 
 /**
@@ -37,21 +38,13 @@ const slotLabel = (slot: string) => PHOTO_SLOTS.find((s) => s.key === slot)?.lab
  * checklist e fotos lado a lado). A vistoria oficial da equipe continua no painel ao lado.
  */
 export function TenantInspectionsPanel({ rental }: { rental: Rental }) {
-  const [list, setList] = useState<AppInspection[] | null>(null);
+  const { data, failed, reload } = useTenantAdmin(`view=inspections&rentalId=${encodeURIComponent(rental.id)}`, NONE), list = data?.inspections;
   const [open, setOpen] = useState<AppInspection | null>(null);
   const [compare, setCompare] = useState(false);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const fetchList = useCallback(async () => (await tenantAdminGet<{ inspections: AppInspection[] }>(`view=inspections&rentalId=${encodeURIComponent(rental.id)}`))?.inspections ?? [], [rental.id]);
-  useEffect(() => {
-    let alive = true;
-    fetchList().then((l) => alive && setList(l));
-    return () => {
-      alive = false;
-    };
-  }, [fetchList]);
-
+  if (failed && !list) return <Card className="mt-4"><CardHeader title="Vistorias feitas pelo cliente no app" /><LoadFailed onRetry={reload} /></Card>;
   if (!list?.length) return null;
   const delivery = list.find((i) => i.kind === "delivery");
   const ret = list.find((i) => i.kind === "return");
@@ -63,7 +56,7 @@ export function TenantInspectionsPanel({ rental }: { rental: Rental }) {
       await tenantAdminPost({ action: "inspection.review", id: open.id, approve, adminNotes: notes });
       toast.success(approve ? "Vistoria conferida. O cliente foi avisado." : "Pedido para refazer enviado ao cliente.");
       setOpen(null);
-      setList(await fetchList());
+      await reload();
     } catch (e) {
       toast.error((e as Error).message);
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ConversationDuty } from "@/components/modules/tasks";
 import { ArrowLeft, Bot, MessageSquare, RefreshCw, Search, Send, Tag, UserRound } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -178,6 +179,7 @@ function Thread({ api, provider, chat, modes, labels, patch, back }: {
         </label>
       </header>
       <p className="border-b border-line px-3 py-1.5 text-xs text-muted">{MODE_HINT[chat.mode]}</p>
+      <ConversationDuty jid={chat.id} name={shown(chat)} mode={chat.mode} onMode={(mode) => patch(chat.id, { mode })} />
 
       <div data-tour="conversations-labels" className="flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2">
         <Tag className="size-3.5 text-muted" aria-hidden />

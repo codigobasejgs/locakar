@@ -14,7 +14,7 @@ function Row({ icon: Icon, label, url, hint, copied, onCopy }: { icon: typeof Li
       <Icon className="size-3.5 text-brand-soft" /> {label}
     </p>
     <div className="flex items-center gap-2">
-      <input readOnly value={url} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 font-mono text-[11px] text-zinc-300" />
+      <input readOnly aria-label="Endereço para divulgar" value={url} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 font-mono text-[11px] text-zinc-300" />
       <Button type="button" size="sm" variant="outline" onClick={onCopy} aria-label={`Copiar ${label}`}>
         {copied ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
       </Button>
@@ -74,7 +74,7 @@ export function OrgShareLink() {
         <div className="flex flex-col items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} alt="QR Code da página da locadora" className="size-40 rounded-xl bg-white p-2" />
-          <a href={qr} download={`qrcode-${org.slug}.png`} className="text-xs text-brand-soft underline">
+          <a href={qr} download={`qrcode-${org.slug}.png`} className="inline-flex min-h-6 items-center text-xs text-brand-soft underline">
             Baixar QR Code
           </a>
         </div>

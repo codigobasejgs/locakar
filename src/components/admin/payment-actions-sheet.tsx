@@ -5,7 +5,8 @@ import { Dialog as D } from "radix-ui";
 import Link from "next/link";
 import { rentalHref } from "./rental-links";
 import type { CompanyProfile, Rental } from "@/types";
-import { paymentReceiptDocument } from "@/lib/documents";
+import { useOrganization } from "@/hooks/use-organization";
+import { docIssuer, paymentReceiptDocument } from "@/lib/documents";
 import { openDocument } from "@/components/admin/contract-panel";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
@@ -25,6 +26,9 @@ export interface UnifiedPaymentItem {
   paid: boolean;
   paidAt?: string;
   amountPaid?: number;
+  /** Principal em aberto e quanto já entrou por pagamento parcial. */
+  balance?: number;
+  partialPaid?: number;
   paymentMethod?: string;
   description: string;
   notes?: string;
@@ -69,11 +73,13 @@ export function PaymentActionsSheet({
   onAsaasInvoice,
   onAsaasReconcile,
 }: PaymentActionsSheetProps) {
+  const { org } = useOrganization();
   if (!payment) return null;
 
   const handleReceipt = () => {
     const html = paymentReceiptDocument({
       company,
+      issuer: docIssuer(org),
       receiptNumber: payment.id.slice(-8).toUpperCase(),
       clientName: payment.clientName,
       clientDoc: payment.clientCpf,
@@ -194,7 +200,7 @@ export function PaymentActionsSheet({
               </div>
               <div>
                 <p className="text-white">Gerar Recibo</p>
-                <p className="text-xs text-muted">Emite recibo oficial LOCAKAR em PDF / impressão</p>
+                <p className="text-xs text-muted">Emite o recibo da sua locadora em PDF ou para impressão</p>
               </div>
             </button>
 

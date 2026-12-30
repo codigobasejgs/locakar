@@ -4,13 +4,16 @@ import { AlertTriangle, Building2, Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { InstallButton } from "@/components/pwa/install-button";
 import { Logo } from "@/components/ui/logo";
+import { useDismiss } from "@/hooks/use-dismiss";
 import { useOrganization } from "@/hooks/use-organization";
 import { ROLE_LABEL } from "@/lib/permissions";
+import { PLATFORM } from "@/lib/platform";
+import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 
-/** Logo da locadora atual (ou o selo padrão). */
+/** Logo da locadora atual; sem logo, o nome dela. */
 export function OrgBrandLogo({ className = "w-28", variant = "light" }: { className?: string; variant?: "light" | "original" }) {
-  const { org } = useOrganization();
+  const { org, loading } = useOrganization();
   const b = org?.branding;
   const src = variant === "light" ? b?.logoLight || b?.logo : b?.logo;
   if (src) {
@@ -19,6 +22,9 @@ export function OrgBrandLogo({ className = "w-28", variant = "light" }: { classN
       <img src={src} alt={b?.displayName || org?.name || "Logo"} className={cn("h-9 w-auto max-w-40 object-contain", className)} />
     );
   }
+  // O logotipo do arquivo é da LOCAKAR: outra locadora sem logo mostra o próprio nome.
+  if (org && org.slug !== "locakar") return <span className="block max-w-40 truncate font-display text-base font-semibold text-white" title={b?.displayName || org.name}>{b?.displayName || org.name}</span>;
+  if (isSupabaseEnabled && !org) return <span className="block font-display text-base font-semibold text-white">{loading ? "" : PLATFORM.name}</span>;
   return <Logo className={className} variant={variant} />;
 }
 
@@ -32,6 +38,7 @@ export function OrgInstallButton(props: Omit<React.ComponentProps<typeof Install
 export function OrgSwitcher() {
   const { org, memberships, switchOrg } = useOrganization();
   const [open, setOpen] = useState(false);
+  const box = useDismiss<HTMLDivElement>(open, () => setOpen(false));
   if (!org) return null;
   if (memberships.length <= 1) {
     return (
@@ -43,7 +50,7 @@ export function OrgSwitcher() {
   }
 
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -57,8 +64,6 @@ export function OrgSwitcher() {
       </button>
 
       {open && (
-        <>
-          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div role="listbox" className="absolute right-0 top-full z-50 mt-1.5 w-64 rounded-2xl border border-line-strong bg-panel p-1.5 shadow-2xl">
             <p className="px-2.5 py-1 text-[11px] font-semibold text-muted uppercase tracking-wider">Suas locadoras</p>
             {memberships.map((m) => {
@@ -85,7 +90,6 @@ export function OrgSwitcher() {
               );
             })}
           </div>
-        </>
       )}
     </div>
   );

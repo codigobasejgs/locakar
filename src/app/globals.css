@@ -12,6 +12,7 @@
   --color-magenta: var(--theme-magenta);
   --color-brand-soft: var(--theme-brand-soft);
   --color-muted: var(--theme-muted);
+  --color-zinc-500: #8b8b96; /* texto de apoio: 4,5:1 sobre os painéis escuros */
   --color-line: var(--theme-line);
   --color-line-strong: var(--theme-line-strong);
 
@@ -82,10 +83,14 @@
 :root[data-theme="light"] .text-amber-300 {
   color: #92400e !important;
 }
+:root[data-theme="light"] .text-amber-100, :root[data-theme="light"] .text-amber-400 {
+  color: #92400e !important;
+}
+:root[data-theme="light"] .text-emerald-200, :root[data-theme="light"] .text-emerald-400,
 :root[data-theme="light"] .text-emerald-300 {
   color: #047857 !important;
 }
-:root[data-theme="light"] .text-red-300,
+:root[data-theme="light"] .text-red-200, :root[data-theme="light"] .text-red-300,
 :root[data-theme="light"] .text-red-400 {
   color: #b91c1c !important;
 }
@@ -259,7 +264,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-scroll-cue, .animate-soft-pulse { animation: none; }
+  .animate-scroll-cue, .animate-soft-pulse, .animate-in, .animate-out { animation: none !important; }
 }
 
 /* ---------- Tour guiado ---------- */

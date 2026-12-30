@@ -241,7 +241,7 @@ export function AsaasChargeDialog({ payment, config, existing, onClose, onChange
         open={confirmCancel}
         onOpenChange={setConfirmCancel}
         title="Cancelar cobrança?"
-        description="A cobrança será removida no Asaas e o link/Pix/boleto deixará de funcionar para o cliente. A parcela continua em aberto no LOCAKAR."
+        description="A cobrança será removida no Asaas e o link/Pix/boleto deixará de funcionar para o cliente. A parcela continua em aberto no sistema."
         confirmLabel="Cancelar cobrança"
         onConfirm={async () => {
           const r = await asaasApi<{ charge: AsaasCharge }>({ action: "cancel", id: charge!.id }).catch((e) => {

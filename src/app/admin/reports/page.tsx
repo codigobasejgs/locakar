@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/form";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
+import { cashFlow, dueFlow, type FlowEntry } from "@/lib/finance";
 import { downloadCSV, expensesByCategory, inPeriod, monthlySeries, rentalKm, rentalReceived } from "@/lib/analytics";
 import {
   CHART_COLORS,
@@ -65,6 +66,7 @@ export default function ReportsPage() {
   const [to, setTo] = useState(addDays(today, 60));
   const [vehicle, setVehicle] = useState("");
   const [status, setStatus] = useState("");
+  const [basis, setBasis] = useState<"cash" | "due">("cash");
 
   const start = month ? `${month}-01` : from;
   const end = month ? `${month}-31` : to;
@@ -107,21 +109,22 @@ export default function ReportsPage() {
         };
       }
       case "revenue": {
-        const list = d.rentals
-          .filter(byVehicle)
-          .flatMap((r) => r.receipts.filter((x) => x.paid && inPeriod(x.dueDate, start, end)).map((x) => ({ ...x, r })));
+        const rentals = d.rentals.filter(byVehicle);
+        const cash = basis === "cash";
+        const list = cash ? cashFlow({ rentals, expenses: [], maintenance: [], fines: [] }, start, end) : dueFlow({ rentals }, start, end);
+        const note = (x: FlowEntry) => (x.estimated ? `Estimado: ${x.estimated}` : "");
         return {
-          header: ["Data", "Locatário", "Placa", "Valor"],
-          rows: list
-            .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+          header: [cash ? "Data do pagamento" : "Vencimento", "Locatário", "Placa", "Lançamento", "Observação", "Valor"],
+          rows: [...list]
+            .sort((a, b) => b.date.localeCompare(a.date))
             .map<Row>((x) => ({
               id: x.id,
               amount: x.amount,
-              cells: [formatDate(x.dueDate), clientName(x.r.clientId), plate(x.r.vehicleId), formatCurrency(x.amount)],
-              csv: [x.dueDate, clientName(x.r.clientId), plate(x.r.vehicleId), x.amount],
+              cells: [formatDate(x.date), clientName(x.clientId!), plate(x.vehicleId), x.label, note(x) || "—", formatCurrency(x.amount)],
+              csv: [x.date, clientName(x.clientId!), plate(x.vehicleId), x.label, note(x), x.amount],
             })),
-          chart: { type: "bar" as const, data: monthlySeries({ ...d, rentals: d.rentals.filter(byVehicle) }, months), key: "receitas" },
-          totalLabel: "Receitas no período",
+          chart: { type: "bar" as const, data: monthlySeries({ ...d, rentals }, months), key: cash ? "receitas" : "previsto" },
+          totalLabel: cash ? "Recebido no período" : "Previsto no período",
         };
       }
       case "expenses": {
@@ -136,7 +139,7 @@ export default function ReportsPage() {
           })),
           chart: {
             type: "donut" as const,
-            data: expensesByCategory({ ...d, expenses: list, maintenance: [], fines: [] }).map((c, i) => ({ ...c, color: [CHART_COLORS.brand, CHART_COLORS.white][i] ?? CHART_COLORS.muted })),
+            data: expensesByCategory({ expenses: list, maintenance: [], fines: [] }).map((c, i) => ({ ...c, color: [CHART_COLORS.brand, CHART_COLORS.white][i] ?? CHART_COLORS.muted })),
             label: "total",
             currency: true,
           },
@@ -185,7 +188,7 @@ export default function ReportsPage() {
         };
       }
     }
-  }, [data, report, start, end, vehicle, status, clientName, plate]);
+  }, [data, report, start, end, vehicle, status, basis, clientName, plate]);
 
   const total = result.rows.reduce((acc, r) => acc + (r.amount ?? 0), 0);
   const title = REPORTS.find((r) => r.key === report)!.label;
@@ -256,6 +259,19 @@ export default function ReportsPage() {
         <Field label="Veículo" htmlFor="r-vehicle">
           <Select id="r-vehicle" value={vehicle} onChange={(e) => setVehicle(e.target.value)} options={vehicleOptions} placeholder="Todos" />
         </Field>
+        {report === "revenue" && (
+          <Field label="Receitas por" htmlFor="r-basis">
+            <Select
+              id="r-basis"
+              value={basis}
+              onChange={(e) => setBasis(e.target.value as "cash" | "due")}
+              options={[
+                { value: "cash", label: "Data do pagamento (caixa)" },
+                { value: "due", label: "Data do vencimento" },
+              ]}
+            />
+          </Field>
+        )}
         <Field label="Status" htmlFor="r-status">
           <Select
             id="r-status"
@@ -282,7 +298,7 @@ export default function ReportsPage() {
           />
           <div className="p-3 sm:p-5">
             {result.chart.type === "bar" ? (
-              <SimpleBarChart data={result.chart.data} xKey="label" currency series={[{ key: result.chart.key, name: "Receitas", color: CHART_COLORS.brand }]} />
+              <SimpleBarChart data={result.chart.data} xKey="label" currency series={[{ key: result.chart.key, name: basis === "cash" ? "Receitas" : "Previsto", color: CHART_COLORS.brand }]} />
             ) : result.chart.data.length ? (
               <DonutChart data={result.chart.data} centerLabel={result.chart.label} currency={"currency" in result.chart} />
             ) : (
@@ -304,7 +320,7 @@ export default function ReportsPage() {
         </Card>
 
         <Card data-tour="reports-table" className="overflow-hidden">
-          <div className="max-h-[560px] overflow-auto">
+          <div className="max-h-[560px] overflow-auto" role="region" aria-label="Tabela do relatório" tabIndex={0}>
             <table className="w-full min-w-[640px] text-left text-sm" aria-label={`Relatório de ${title}`}>
               <thead className="sticky top-0 bg-panel">
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-zinc-500">

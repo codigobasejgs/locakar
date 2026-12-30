@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Dialog as D } from "radix-ui";
 import { useTourActive } from "@/lib/tour-flag";
 import { cn } from "@/lib/utils";
@@ -21,11 +21,15 @@ const SIZES = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl" };
 
 export function Dialog({ open, onOpenChange, title, description, children, footer, size = "md" }: DialogProps) {
   const touring = useTourActive();
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <D.Root open={open} onOpenChange={onOpenChange} modal={!touring}>
       <D.Portal>
         <D.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <D.Content
+          // Sem Trigger do Radix: guarda quem abriu e devolve o foco ao fechar (teclado e leitor de tela não voltam ao topo).
+          onOpenAutoFocus={() => { opener.current = document.activeElement as HTMLElement | null; }}
+          onCloseAutoFocus={(e) => { if (opener.current?.isConnected) { e.preventDefault(); opener.current.focus(); } }}
           // Clicar no balão do tour guiado não fecha o formulário que ele está explicando.
           onInteractOutside={(e) => (e.target as Element | null)?.closest?.("[data-tour-overlay]") && e.preventDefault()}
           className={cn(

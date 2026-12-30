@@ -27,6 +27,8 @@ import { INTEREST_LABEL, PERIOD_LABEL, PERIOD_UNIT, billingOf, lateCharges } fro
 import { RENTAL_STATUS, ROUTES } from "@/lib/constants";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { formatCurrency, formatDate, formatNumber, hideCPF, todayISO } from "@/lib/utils";
+import { receiptBalance, settleReceipt, undoSettlement } from "@/lib/finance";
+import { ReceiptsPreview } from "@/components/admin/receipts-preview";
 
 export default function RentalDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,8 +67,8 @@ export default function RentalDetailPage() {
       r.id !== receiptId
         ? r
         : r.paid
-          ? { ...r, paid: false, paidAt: undefined, amountPaid: undefined }
-          : { ...r, paid: true, paidAt: today, amountPaid: r.dueDate < today ? lateCharges(r.amount, r.dueDate, today, billing).total : r.amount },
+          ? undoSettlement(r)
+          : settleReceipt(r, { at: today, amount: r.dueDate < today ? lateCharges(receiptBalance(r), r.dueDate, today, billing).total : receiptBalance(r), method: r.paymentMethod }),
     );
     if (await update("rentals", rental.id, { receipts, updatedAt: rental.updatedAt })) {
       toast.success("Parcela atualizada.");
@@ -95,7 +97,7 @@ export default function RentalDetailPage() {
 
   return (
     <>
-      <Link href={ROUTES.rentals} className="no-print mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-white">
+      <Link href={ROUTES.rentals} className="no-print mb-4 inline-flex min-h-6 items-center gap-1 text-sm text-muted hover:text-white">
         <ChevronLeft className="size-4" /> Locações
       </Link>
       <PageHeader
@@ -123,11 +125,12 @@ export default function RentalDetailPage() {
         <StatCard label="KM rodado" value={km != null ? `${formatNumber(km)} km` : "—"} icon={Gauge} />
       </div>
 
+      <ReceiptsPreview rental={rental} />
       {linked.length > 0 && <Card className="no-print mb-4 space-y-2 p-4">
         <h2 className="font-semibold">Outros vínculos do motorista ou do veículo</h2>
         {linked.map((r) => <RentalLink key={r.id} rental={r} />)}
       </Card>}
-      <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
+      <div className="grid gap-4 *:min-w-0 xl:grid-cols-[1fr_1.2fr]">
         <Card className="p-5" data-tour="rental-detail-contract-data">
           <h2 className="mb-4 font-display text-base font-semibold">Contrato</h2>
           <DetailList
@@ -159,11 +162,11 @@ export default function RentalDetailPage() {
                 : "Clique para marcar como paga / em aberto."
             }
           />
-          <ul className="grid gap-2 p-5 sm:grid-cols-2">
+          <ul className="grid gap-2 p-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))]">
             {rental.receipts.length === 0 && <li className="text-sm text-muted">Nenhuma parcela gerada.</li>}
             {rental.receipts.map((r, i) => {
               const late = !r.cancelled && !r.paid && r.dueDate < today;
-              const due = late ? lateCharges(r.amount, r.dueDate, today, billing) : null;
+              const due = late ? lateCharges(receiptBalance(r), r.dueDate, today, billing) : null;
               return (
                 <li key={r.id} className="flex items-stretch gap-1">
                   <button
@@ -203,7 +206,7 @@ export default function RentalDetailPage() {
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-4 grid gap-4 *:min-w-0 xl:grid-cols-2">
         <div id="contrato" data-tour="rental-detail-contract">
           <ContractPanel rental={rental} />
         </div>

@@ -12,7 +12,7 @@ import { SignaturePad } from "@/components/ui/signature-pad";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
 import { COMPANY } from "@/lib/company";
 import { getSupabase } from "@/lib/supabase/client";
-import { maskCPF } from "@/lib/utils";
+import { maskCpfCnpj } from "@/lib/utils";
 import { getWhatsAppUrl } from "@/lib/whatsapp";
 
 interface View {
@@ -55,7 +55,9 @@ export default function SignPage() {
   const orgName = view?.brand?.name || COMPANY.name;
   const whatsappUrl = view?.brand?.whatsapp
     ? `https://wa.me/${view.brand.whatsapp}?text=${encodeURIComponent(`Olá, ${orgName}! Tenho uma dúvida sobre o meu contrato.`)}`
-    : getWhatsAppUrl(`Olá, ${orgName}! Tenho uma dúvida sobre o meu contrato.`);
+    : view?.brand // outra locadora sem número cadastrado: a pessoa escolhe o contato, nunca cai no telefone da LOCAKAR
+      ? `https://wa.me/?text=${encodeURIComponent(`Olá, ${orgName}! Tenho uma dúvida sobre o meu contrato.`)}`
+      : getWhatsAppUrl(`Olá, ${orgName}! Tenho uma dúvida sobre o meu contrato.`);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,7 +83,9 @@ export default function SignPage() {
           {view?.brand?.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={view.brand.logo} alt={orgName} className="h-10 w-auto max-w-36 object-contain" />
-          ) : (
+          ) : view?.brand && view.brand.name !== COMPANY.name ? (
+            <span className="font-display text-lg font-semibold text-white">{orgName}</span>
+          ) : view === undefined ? <span /> : (
             <Logo priority className="w-28" />
           )}
           <span className="inline-flex items-center gap-1.5 text-xs text-muted">
@@ -137,11 +141,11 @@ export default function SignPage() {
                 <Field label="Nome completo" htmlFor="s-name" required>
                   <Input id="s-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={5} autoComplete="name" />
                 </Field>
-                <Field label="CPF" htmlFor="s-cpf" required hint="Confirme o CPF informado no contrato">
-                  <Input id="s-cpf" value={cpf} onChange={(e) => setCpf(maskCPF(e.target.value))} required inputMode="numeric" placeholder="000.000.000-00" />
+                <Field label="CPF ou CNPJ" htmlFor="s-cpf" required hint="Confirme o documento informado no contrato">
+                  <Input id="s-cpf" value={cpf} onChange={(e) => setCpf(maskCpfCnpj(e.target.value))} required autoCapitalize="characters" autoComplete="off" placeholder="000.000.000-00" />
                 </Field>
               </div>
-              <SelfieCapture onChange={setSelfie} />
+              <SelfieCapture onChange={setSelfie} keeper={orgName} />
               <SignaturePad onChange={setSignature} label="Sua assinatura" />
               <Checkbox
                 label="Li e concordo com todas as cláusulas deste contrato e reconheço a validade desta assinatura eletrônica."

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { useOrganization } from "@/hooks/use-organization";
-import { maskCNPJ, maskPhone } from "@/lib/utils";
+import { maskPhone, maskCpfCnpj } from "@/lib/utils";
 import type { Organization } from "@/types";
 
 /** Monta o formulário só com a locadora carregada; remonta quando ela muda. */
@@ -84,7 +84,7 @@ function CompanyForm({ org }: { org: Organization }) {
         </Field>
 
         <Field label="CNPJ / CPF" htmlFor="c-doc">
-          <Input id="c-doc" value={doc} onChange={(e) => setDoc(maskCNPJ(e.target.value))} placeholder="00.000.000/0000-00" />
+          <Input id="c-doc" value={doc} onChange={(e) => setDoc(maskCpfCnpj(e.target.value))} placeholder="00.000.000/0000-00" />
         </Field>
 
         <Field label="E-mail principal" htmlFor="c-email">

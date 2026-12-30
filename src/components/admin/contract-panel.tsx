@@ -8,15 +8,19 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
+import { Field, Input } from "@/components/ui/form";
 import { AutentiqueProcess, SendToAutentique, useContractSignature, type SignatureInfo, type SignatureState } from "@/components/admin/contract-signature";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { sendEmailRequest } from "@/lib/api";
 import { authService } from "@/lib/auth";
 import { CONTRACT_STATUS, ROUTES } from "@/lib/constants";
 import { missingClientFields, missingCompanyFields } from "@/lib/contract";
-import { contractDocument } from "@/lib/documents";
+import { contractDocument, docIssuer } from "@/lib/documents";
 import { newId } from "@/lib/utils";
 import type { Contract, Rental } from "@/types";
+import { useOrganization } from "@/hooks/use-organization";
+import { moduleOn } from "@/lib/modules";
+import { contractIssues } from "@/lib/contract-review";
 
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 
@@ -32,9 +36,13 @@ export function openDocument(html: string) {
 export function ContractPanel({ rental }: { rental: Rental }) {
   const { data, settings, create, update, reload } = useAdminData();
   const { clientById, vehicleById } = useLookups();
+  const { modules, org } = useOrganization();
   const [busy, setBusy] = useState(false);
   const [cancelling, setCancelling] = useState<Contract | null>(null);
   const [viewing, setViewing] = useState<Contract | null>(null);
+  /** Campos do modelo que não existem no sistema: a pessoa escreve antes de emitir. */
+  const [asking, setAsking] = useState<{ id: string; label: string }[] | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const client = clientById.get(rental.clientId);
   const vehicle = vehicleById.get(rental.vehicleId);
 
@@ -53,7 +61,7 @@ export function ContractPanel({ rental }: { rental: Rental }) {
 
   const signUrl = (c: Contract) => `${window.location.origin}/assinar/${c.token}`;
 
-  const issue = async () => {
+  const issue = async (manualValues?: Record<string, string>) => {
     if (!client || !vehicle) return;
     const missingCompany = missingCompanyFields(settings.company);
     if (missingCompany.length) return void toast.error(`Complete os dados da empresa em Configurações: ${missingCompany.join(", ")}.`);
@@ -66,14 +74,20 @@ export function ContractPanel({ rental }: { rental: Rental }) {
       const resolveRes = await fetch("/api/contracts/resolve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rentalId: rental.id }),
+        body: JSON.stringify({ rentalId: rental.id, manualValues }),
       });
       const resolved = await resolveRes.json();
       if (!resolveRes.ok) throw new Error(resolved.error || "Falha ao resolver contrato.");
 
-      if (resolved.missingRequired && resolved.missingRequired.length > 0) {
-        setBusy(false);
-        return void toast.error(`Dados obrigatórios pendentes: ${resolved.missingRequired.join(", ")}. Atualize antes de emitir.`);
+      const missing = ((resolved.missingRequired ?? []) as string[]).filter((x) => !x.startsWith("Campo adicional: "));
+      if (missing.length) return void toast.error(`Dados obrigatórios pendentes: ${missing.join(", ")}. Atualize antes de emitir.`);
+      if (resolved.missingManual?.length) return void setAsking(resolved.missingManual);
+      setAsking(null);
+      setAnswers({});
+
+      if (moduleOn(modules, "clause_review")) {
+        const stop = contractIssues(resolved.content, rental, client, undefined, settings.company.signerName ? 2 : 1).filter((i) => i.blocking);
+        if (stop.length) return void toast.error(`Contrato não emitido. ${stop.map((i) => i.text).join(" ")} ${stop[0].fix}`, { duration: 15000 });
       }
 
       const staff = await authService.getSession();
@@ -147,7 +161,7 @@ export function ContractPanel({ rental }: { rental: Rental }) {
       <div className="space-y-4 p-5">
         {!active && (
           <>
-            <Button onClick={issue} disabled={busy}>
+            <Button onClick={() => issue()} disabled={busy}>
               <FilePlus2 /> Gerar contrato
             </Button>
             {missingCompanyFields(settings.company).length > 0 && (
@@ -227,7 +241,7 @@ export function ContractPanel({ rental }: { rental: Rental }) {
                   <Button variant="ghost" size="sm" onClick={() => setViewing(c)}>
                     <Eye /> Ver
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => openDocument(contractDocument(c, { withSelfie: true }))}>
+                  <Button variant="ghost" size="sm" onClick={() => openDocument(contractDocument(c, docIssuer(org), { withSelfie: true }))}>
                     <Printer /> Imprimir
                   </Button>
                 </span>
@@ -244,6 +258,20 @@ export function ContractPanel({ rental }: { rental: Rental }) {
             <p className="mt-2 break-all text-xs text-muted">SHA-256: {viewing.contentHash ?? "—"}</p>
           </>
         )}
+      </Dialog>
+
+      <Dialog open={!!asking} onOpenChange={(o) => !o && !busy && setAsking(null)} title="Complete o contrato" description="O modelo da locadora tem campos que não estão no cadastro. Escreva o que deve sair em cada um." size="md">
+        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void issue(Object.fromEntries((asking ?? []).map((f) => [f.id, (answers[f.id] ?? "").trim()]))); }}>
+          {asking?.map((f) => (
+            <Field key={f.id} label={f.label} htmlFor={`manual-${f.id}`} required>
+              <Input id={`manual-${f.id}`} required maxLength={300} value={answers[f.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [f.id]: e.target.value })} />
+            </Field>
+          ))}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" disabled={busy} onClick={() => setAsking(null)}>Cancelar</Button>
+            <Button type="submit" disabled={busy}>Gerar contrato</Button>
+          </div>
+        </form>
       </Dialog>
 
       <ConfirmDialog

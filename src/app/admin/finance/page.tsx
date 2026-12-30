@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleDollarSign, Clock, Scale, TrendingDown, TrendingUp } from "lucide-react";
+import { CircleDollarSign, Clock, Scale, TrendingDown, TrendingUp, CalendarDays } from "lucide-react";
 import { useMemo, useState } from "react";
 import { MoneyAreaChart, SimpleBarChart } from "@/components/admin/charts";
 import { PageHeader } from "@/components/admin/page-header";
@@ -11,6 +11,8 @@ import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { financeTotals, monthlySeries } from "@/lib/analytics";
 import { CHART_COLORS } from "@/lib/constants";
 import { cn, formatCurrency, formatDate, lastMonths, todayISO } from "@/lib/utils";
+import { FinanceNotes } from "@/components/admin/finance-notes";
+import { receiptBalance } from "@/lib/finance";
 
 const RANGES = [
   { value: "3", label: "Últimos 3 meses" },
@@ -31,10 +33,11 @@ export default function FinancePage() {
     const totals = financeTotals(data!, today, `${months[0]}-01`, today);
 
     const pendingReceipts = data!.rentals
-      .flatMap((r) => r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => ({ ...x, clientId: r.clientId })))
+      .filter((r) => r.status !== "cancelled")
+      .flatMap((r) => r.receipts.filter((x) => receiptBalance(x) > 0 && x.dueDate <= today).map((x) => ({ ...x, amount: receiptBalance(x), clientId: r.clientId })))
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
     const pendingExpenses = data!.expenses.filter((e) => !e.paid).sort((a, b) => a.date.localeCompare(b.date));
-    return { series, flow, totals, pendingReceipts, pendingExpenses };
+    return { series, flow, totals, pendingReceipts, pendingExpenses, from: `${months[0]}-01` };
   }, [data, range, today]);
 
   return (
@@ -48,8 +51,9 @@ export default function FinancePage() {
 
       <ReceiptApprovalSection />
 
-      <div data-tour="finance-kpis" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-        <StatCard label="Receitas" value={formatCurrency(view.totals.receitas)} icon={TrendingUp} accent />
+      <div data-tour="finance-kpis" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-6">
+        <StatCard label="Previsto" value={formatCurrency(view.totals.previsto)} icon={CalendarDays} hint="pelo vencimento" />
+        <StatCard label="Receitas" value={formatCurrency(view.totals.receitas)} icon={TrendingUp} hint={view.totals.estornos ? `já sem ${formatCurrency(view.totals.estornos)} em estornos` : "pela data do pagamento"} accent />
         <StatCard label="Despesas" value={formatCurrency(view.totals.despesas)} icon={TrendingDown} hint="inclui manutenção" />
         <StatCard
           label="Saldo"
@@ -60,15 +64,18 @@ export default function FinancePage() {
         <StatCard label="Despesas pendentes" value={formatCurrency(view.totals.despesasPendentes)} icon={CircleDollarSign} />
       </div>
 
+      <FinanceNotes data={data!} from={view.from} to={today} />
+
       <div className="mt-6 grid gap-4 xl:grid-cols-2">
         <Card>
-          <CardHeader tour="finance-charts" title="Receitas x despesas" description="Comparativo mensal" />
+          <CardHeader tour="finance-charts" title="Previsto, receitas e despesas" description="Previsto pelo vencimento; receitas e despesas pela data do pagamento" />
           <div className="p-3 sm:p-5">
             <SimpleBarChart
               data={view.series}
               xKey="label"
               currency
               series={[
+                { key: "previsto", name: "Previsto", color: CHART_COLORS.muted },
                 { key: "receitas", name: "Receitas", color: CHART_COLORS.brand },
                 { key: "despesas", name: "Despesas", color: CHART_COLORS.white },
               ]}

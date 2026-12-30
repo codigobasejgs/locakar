@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { TX_STATUS_LABEL, normalizeHandle, type InfinitePaySettings, type TransactionStatus } from "@/lib/infinitepay";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
-import { formatCurrency, maskCNPJ, maskCPF, onlyDigits } from "@/lib/utils";
+import { formatCurrency, normalizeDoc, isAlnumCNPJ, maskCpfCnpj } from "@/lib/utils";
 
 interface Status {
   state: "disabled" | "configured" | "incomplete";
@@ -29,7 +29,7 @@ export function InfinitePaySettingsFields({ value, onChange }: { value: Infinite
   const [status, setStatus] = useState<Status | null>(null);
   const set = <K extends keyof InfinitePaySettings>(k: K, v: InfinitePaySettings[K]) => onChange({ ...value, [k]: v });
   const handleOk = !value.handle.trim() || Boolean(normalizeHandle(value.handle));
-  const doc = onlyDigits(value.docNumber);
+  const doc = normalizeDoc(value.docNumber);
 
   useEffect(() => {
     if (!isSupabaseEnabled) return;
@@ -70,12 +70,11 @@ export function InfinitePaySettingsFields({ value, onChange }: { value: Infinite
           ]}
         />
       </Field>
-      <Field label="CNPJ/CPF da conta InfinitePay" htmlFor="ip-doc" hint="Opcional: o app confere se o operador está logado na conta certa">
+      <Field label="CNPJ/CPF da conta InfinitePay" htmlFor="ip-doc" hint={isAlnumCNPJ(doc) ? "O app InfinitePay não confirma CNPJ com letras: a conferência usa só a InfiniteTag." : "Opcional: o app confere se o operador está logado na conta certa"}>
         <Input
           id="ip-doc"
-          inputMode="numeric"
-          value={doc.length > 11 ? maskCNPJ(doc) : maskCPF(doc)}
-          onChange={(e) => set("docNumber", onlyDigits(e.target.value).slice(0, 14))}
+          value={maskCpfCnpj(doc)}
+          onChange={(e) => set("docNumber", normalizeDoc(maskCpfCnpj(e.target.value)))}
           placeholder="00.000.000/0000-00"
         />
       </Field>

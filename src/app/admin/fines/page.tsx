@@ -15,6 +15,7 @@ import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { numOrUndef, numToStr, strOrUndef, useCrud } from "@/hooks/use-crud";
 import { sendEmailRequest } from "@/lib/api";
 import { FINE_STATUS, statusOptions } from "@/lib/constants";
+import { fineContractDeadline, fineSettings } from "@/lib/fleet-rules";
 import { addDays, daysBetween, formatCurrency, formatDate, newId, todayISO } from "@/lib/utils";
 import type { Fine, FineStatus } from "@/types";
 
@@ -31,7 +32,10 @@ type Draft = Record<
   | "amount"
   | "paymentDate"
   | "amountPaid"
-  | "notes",
+  | "paidBy"
+  | "notes"
+  | "noticeDate"
+  | "contractDeadline",
   string
 > & { status: FineStatus };
 
@@ -48,8 +52,11 @@ const empty = (): Draft => ({
   amount: "",
   paymentDate: "",
   amountPaid: "",
+  paidBy: "",
   status: "pending",
   notes: "",
+  noticeDate: "",
+  contractDeadline: "",
 });
 const toDraft = (f: Fine): Draft => ({
   clientId: f.clientId ?? "",
@@ -64,8 +71,11 @@ const toDraft = (f: Fine): Draft => ({
   amount: numToStr(f.amount),
   paymentDate: f.paymentDate ?? "",
   amountPaid: numToStr(f.amountPaid),
+  paidBy: f.paidBy ?? "",
   status: f.status,
   notes: f.notes ?? "",
+  noticeDate: f.noticeDate ?? "",
+  contractDeadline: f.contractDeadline ?? "",
 });
 
 function Deadline({ date, done }: { date?: string; done?: boolean }) {
@@ -76,13 +86,14 @@ function Deadline({ date, done }: { date?: string; done?: boolean }) {
   return (
     <Badge tone={tone}>
       {formatDate(date)}
-      {days >= 0 && days <= 30 && <span className="opacity-70"> · {days}d</span>}
+      {days >= 0 && days <= 30 && <span> · {days}d</span>}
     </Badge>
   );
 }
 
 export default function FinesPage() {
-  const { data } = useAdminData();
+  const { data, settings } = useAdminData();
+  const dueDays = fineSettings(settings).due;
   const { clientName, clientOptions, vehicleOptions, vehicleById, vehicleLabel } = useLookups();
   const crud = useCrud("fines", { empty, toDraft, noun: "Multa" });
   const { draft, bind, set } = crud;
@@ -121,8 +132,12 @@ export default function FinesPage() {
       amount: Number(draft.amount),
       paymentDate: strOrUndef(draft.paymentDate),
       amountPaid: numOrUndef(draft.amountPaid),
+      ...(draft.paidBy || crud.editing?.paidBy ? { paidBy: (strOrUndef(draft.paidBy) as Fine["paidBy"]) } : {}),
       status: draft.paymentDate && draft.amountPaid ? "paid" : draft.status,
       notes: strOrUndef(draft.notes),
+      noticeDate: strOrUndef(draft.noticeDate),
+      // Prazo contratual: o informado, ou notificação + N dias (Configurações → Alertas).
+      contractDeadline: strOrUndef(draft.contractDeadline) ?? (draft.noticeDate ? fineContractDeadline(draft.noticeDate, dueDays) : undefined),
     });
 
   const columns: Column<Fine>[] = [
@@ -149,6 +164,12 @@ export default function FinesPage() {
       ),
     },
     { key: "idDeadline", header: "Ident. condutor", sortValue: (f) => f.driverIdDeadline, cell: (f) => <Deadline date={f.driverIdDeadline} done={f.status !== "identify"} /> },
+    {
+      key: "contract",
+      header: "Prazo do motorista",
+      sortValue: (f) => f.contractDeadline,
+      cell: (f) => <Deadline date={f.contractDeadline} done={f.status === "paid" || f.status === "contested"} />,
+    },
     { key: "due", header: "Vencimento", sortValue: (f) => f.dueDate, cell: (f) => <Deadline date={f.dueDate} done={f.status === "paid"} /> },
     { key: "amount", header: "Valor", sortValue: (f) => f.amount, cell: (f) => formatCurrency(f.amount) },
     { key: "status", header: "Status", sortValue: (f) => effective(f), cell: (f) => <StatusBadge map={FINE_STATUS} value={effective(f)} /> },
@@ -245,6 +266,19 @@ export default function FinesPage() {
         <Field label="Limite pagto. com desconto" htmlFor="f-discountDeadline">
           <Input {...bind("discountDeadline")} type="date" />
         </Field>
+        <Field label="Data da notificação" htmlFor="f-noticeDate" hint={`Quando a notificação chegou. O motorista tem ${dueDays} dias para pagar.`}>
+          <Input
+            {...bind("noticeDate")}
+            onChange={(e) => {
+              set("noticeDate", e.target.value);
+              set("contractDeadline", e.target.value ? fineContractDeadline(e.target.value, dueDays) : "");
+            }}
+            type="date"
+          />
+        </Field>
+        <Field label="Prazo do motorista (contrato)" htmlFor="f-contractDeadline" hint="Lembrete no 5º dia e aviso de quebra contratual no prazo">
+          <Input {...bind("contractDeadline")} type="date" />
+        </Field>
         <Field label="Data de vencimento" htmlFor="f-dueDate" required>
           <Input {...bind("dueDate")} type="date" required />
         </Field>
@@ -259,6 +293,9 @@ export default function FinesPage() {
         </Field>
         <Field label="Valor pago (R$)" htmlFor="f-amountPaid">
           <Input {...bind("amountPaid")} type="number" min={0} step="0.01" />
+        </Field>
+        <Field label="Quem pagou" htmlFor="f-paidBy" hint="Só a multa paga pela locadora entra nas despesas" required={Boolean(draft.amountPaid)}>
+          <Select {...bind("paidBy")} required={Boolean(draft.amountPaid)} placeholder="Selecione" options={[{ value: "company", label: "Locadora" }, { value: "client", label: "Locatário ou condutor" }]} />
         </Field>
         <Field label="Observação" htmlFor="f-notes" className="sm:col-span-2">
           <Textarea {...bind("notes")} />

@@ -9,7 +9,7 @@ import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { busyVehicleIds, vehicleState } from "@/lib/reservations";
 import { advanceReceipts } from "@/lib/billing";
 import { todaySP } from "@/lib/utils";
-import { pinOrg } from "@/lib/org-path";
+import { pinOrg, recoverOrg } from "@/lib/org-path";
 import { storage } from "@/lib/storage";
 import { repositories, settingsRepository } from "@/repositories";
 import type { CollectionKey, Collections, EntityFor, Repository } from "@/repositories/types";
@@ -25,7 +25,9 @@ interface AdminDataContextValue {
   remove<K extends CollectionKey>(key: K, id: string, expectedVersion?: string): Promise<boolean>;
   /** Locação já excluída pelo servidor: tira da tela (com os contratos dela) e atualiza o veículo. */
   forgetRental(id: string): Promise<void>;
-  /** Relê um registro do banco (ex.: alterado por uma rota do servidor) e atualiza a tela. */
+  /** Relê coleções inteiras: funções do banco mudam vários registros de uma vez. */
+  refresh(...keys: CollectionKey[]): Promise<void>;
+  /** Relê um registro do banco (alterado ou criado por uma rota do servidor) e atualiza a tela. */
   reload<K extends CollectionKey>(key: K, id: string): Promise<void>;
   saveSettings(settings: CompanySettings): Promise<boolean>;
   resetDemo(): void;
@@ -37,13 +39,12 @@ const KEYS = Object.keys(repositories) as CollectionKey[];
 const repo = <K extends CollectionKey>(key: K) => repositories[key] as unknown as Repository<EntityFor<K>>;
 
 async function loadAll(): Promise<Collections> {
-  await authService.assertAccess();
   let orgId = await pinOrg(); // antes de ler: os dados e as gravações desta aba ficam presos a esta locadora
   if (isSupabaseEnabled && !orgId) {
-    const rec = await fetch("/api/platform/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autoRecover: true }) }).catch(() => null);
-    if (rec?.ok) orgId = await pinOrg();
-    if (!orgId) throw new Error("Sua conta ainda não está vinculada a uma locadora. Finalize o cadastro em /plataforma/cadastro.");
+    // Primeiro acesso depois de confirmar o e-mail: a locadora do cadastro nasce aqui, antes de cobrar o vínculo.
+    if (await recoverOrg()) orgId = await pinOrg();
   }
+  await authService.assertAccess();
   const lists = await Promise.all(KEYS.map((key) => repositories[key].getAll()));
   return Object.fromEntries(KEYS.map((key, i) => [key, lists[i]])) as Collections;
 }
@@ -163,7 +164,12 @@ export function AdminDataProvider({ children }: { children: React.ReactNode }) {
       },
       async reload(key, id) {
         const fresh = await repo(key).getById(id).catch(() => null);
-        if (fresh) patchCollection(key, (items) => items.map((it) => (it.id === id ? fresh : it)));
+        if (fresh) patchCollection(key, (items) => (items.some((it) => it.id === id) ? items.map((it) => (it.id === id ? fresh : it)) : [...items, fresh]));
+      },
+      async refresh(...keys) {
+        if (!isSupabaseEnabled) return;
+        // Falha ao reler não desfaz a ação já gravada: a tela segue com o que tinha.
+        await Promise.all(keys.map(async (key) => { const items = await repo(key).getAll().catch(() => null); if (items) patchCollection(key, () => items); }));
       },
       async saveSettings(next) {
         try {

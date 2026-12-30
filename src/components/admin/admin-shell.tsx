@@ -9,7 +9,8 @@ import { Toaster } from "sonner";
 import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import { AdminDataProvider, useAdminData } from "@/hooks/use-admin-data";
-import { BrandingStyle, OrganizationProvider } from "@/hooks/use-organization";
+import { BrandingStyle, OrganizationProvider, useOrganization } from "@/hooks/use-organization";
+import { useDismiss } from "@/hooks/use-dismiss";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useTheme } from "@/hooks/use-theme";
 import { OrgBrandLogo, OrgInstallButton, OrgStatusBanner, OrgSwitcher } from "./org-ui";
@@ -20,42 +21,56 @@ import { getSupabase } from "@/lib/supabase/client";
 import { exitDemo } from "@/lib/demo";
 import { isDemo, isSupabaseEnabled } from "@/lib/supabase/env";
 import { ROUTES } from "@/lib/constants";
+import { MODULE_GROUPS, moduleOn } from "@/lib/modules";
+import { can } from "@/lib/permissions";
 import { cn, todayISO } from "@/lib/utils";
-import { ADMIN_NAV, findNavItem } from "./nav";
+import { ADMIN_NAV, MODULE_NAV, findNavItem, type NavItem } from "./nav";
 import { ContextualHelpButton } from "@/help/components/contextual";
 import { AdminHelpProvider } from "@/help/components/context";
 import { TourInvites } from "@/help/components/tour-invites";
 import { TourProvider } from "@/help/components/tour-provider";
 import { HelpPalette } from "@/help/components/palette";
 
+function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  const { href, label, icon: Icon } = item;
+  return (
+    <Link
+      href={href}
+      data-tour={`nav-${href.split("/").pop()}`}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+        active ? "bg-magenta/12 text-white" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white",
+      )}
+    >
+      {active && (
+        <motion.span
+          layoutId="sidebar-active"
+          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-gradient-to-b from-brand-soft to-magenta"
+        />
+      )}
+      <Icon className={cn("size-4 shrink-0", active ? "text-brand-soft" : "text-zinc-500 group-hover:text-zinc-300")} aria-hidden />
+      {label}
+    </Link>
+  );
+}
+
 function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = usePathname();
-  const active = findNavItem(pathname).href;
+  const active = findNavItem(usePathname()).href;
+  const { modules, role } = useOrganization();
+  // Módulos ligados entram abaixo do menu de sempre, por assunto. Sem módulos, o menu é o mesmo de antes.
+  const extra = MODULE_NAV.filter((m) => moduleOn(modules, m.key) && can(role ?? undefined, m.view));
   return (
     <nav aria-label="Administração" className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
-      {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
-        const isActive = href === active;
-        return (
-          <Link
-            key={href}
-            href={href}
-            data-tour={`nav-${href.split("/").pop()}`}
-            onClick={onNavigate}
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-              isActive ? "bg-magenta/12 text-white" : "text-zinc-400 hover:bg-white/[0.04] hover:text-white",
-            )}
-          >
-            {isActive && (
-              <motion.span
-                layoutId="sidebar-active"
-                className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-gradient-to-b from-brand-soft to-magenta"
-              />
-            )}
-            <Icon className={cn("size-4 shrink-0", isActive ? "text-brand-soft" : "text-zinc-500 group-hover:text-zinc-300")} aria-hidden />
-            {label}
-          </Link>
+      {ADMIN_NAV.map((item) => <NavLink key={item.href} item={item} active={item.href === active} onNavigate={onNavigate} />)}
+      {MODULE_GROUPS.map((group) => {
+        const items = extra.filter((m) => m.group === group);
+        return items.length > 0 && (
+          <div key={group} role="group" aria-label={group} className="mt-4 flex flex-col gap-0.5 border-t border-line pt-3">
+            <p className="px-3 pb-1 text-xs font-semibold text-muted">{group}</p>
+            {items.map((item) => <NavLink key={item.href} item={item} active={item.href === active} onNavigate={onNavigate} />)}
+          </div>
         );
       })}
     </nav>
@@ -118,6 +133,8 @@ function AlertsBell() {
   const count = isSupabaseEnabled ? unread : alerts.length;
   const urgent = isSupabaseEnabled ? items.some((n) => !n.readAt && n.severity === "critical") : alerts.some((a) => a.tone === "danger");
 
+  const box = useDismiss<HTMLDivElement>(open, () => setOpen(false));
+
   // Número no ícone do app instalado (Chrome/Edge desktop e Android, Safari iOS 16.4+).
   useEffect(() => {
     if (!("setAppBadge" in navigator)) return;
@@ -130,19 +147,17 @@ function AlertsBell() {
   ].filter((t) => t.show);
 
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <Button variant="ghost" size="icon" aria-label={`Notificações (${count} não lidas)`} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Bell />
         {count > 0 && (
-          <span className={cn("absolute right-1 top-1 grid min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold text-white", urgent ? "bg-red-500" : "bg-magenta")}>
+          <span className={cn("absolute right-1 top-1 grid min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold", urgent ? "bg-red-700 text-[#fff]" : "bg-brand text-[var(--theme-on-brand,#fff)]")}>
             {count > 99 ? "99+" : count}
           </span>
         )}
       </Button>
       <AnimatePresence>
         {open && (
-          <>
-            <button type="button" aria-label="Fechar notificações" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
             <motion.div
               initial={{ opacity: 0, y: -6, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -223,7 +238,6 @@ function AlertsBell() {
                 </ul>
               )}
             </motion.div>
-          </>
         )}
       </AnimatePresence>
     </div>
@@ -250,8 +264,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
         <Menu />
       </Button>
       <nav aria-label="Trilha" className="min-w-0 flex-1 truncate text-sm">
-        <span className="text-muted">Painel</span>
-        <span className="mx-2 text-zinc-600">/</span>
+        <span className="max-sm:hidden"><span className="text-muted">Painel</span><span className="mx-2 text-zinc-600">/</span></span>
         <span className="font-medium text-white">{item.label}</span>
       </nav>
       <OrgInstallButton size="sm" variant="ghost" label="Instalar" className="hidden sm:inline-flex" />

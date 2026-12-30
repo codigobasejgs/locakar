@@ -10,7 +10,7 @@ import { Button } from "./button";
  * ponytail: prova de presença, não é reconhecimento facial automático; comparar com documento
  * exige provedor de biometria (ex.: Unico, idwall) — integrar quando houver contrato com um.
  */
-export function SelfieCapture({ onChange }: { onChange: (dataUrl: string | null) => void }) {
+export function SelfieCapture({ onChange, keeper }: { onChange: (dataUrl: string | null) => void; /** Locadora que guarda a foto. */ keeper: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const [state, setState] = useState<"idle" | "starting" | "live" | "taken" | "error">("idle");
@@ -111,7 +111,7 @@ export function SelfieCapture({ onChange }: { onChange: (dataUrl: string | null)
           </Button>
         )}
       </div>
-      <p className="text-xs text-zinc-500">A foto fica guardada apenas com a LOCAKAR, junto ao contrato, como comprovação de que foi você quem assinou.</p>
+      <p className="text-xs text-zinc-500">A foto fica guardada apenas com a {keeper}, junto ao contrato, como comprovação de que foi você quem assinou.</p>
     </div>
   );
 }

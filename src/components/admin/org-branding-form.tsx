@@ -13,7 +13,9 @@ import type { Organization } from "@/types";
 export function OrgBrandingForm() {
   const { org } = useOrganization();
   if (!org) return <div className="h-64 animate-pulse rounded-2xl bg-white/[0.04]" />;
-  return <BrandingForm key={org.id + JSON.stringify(org.branding)} org={org} />;
+  // Só o que é editado no formulário o refaz: enviar um logo não pode apagar o nome e as cores ainda não salvos.
+  const { displayName, primary, secondary, accent, theme } = org.branding ?? {};
+  return <BrandingForm key={JSON.stringify([org.id, displayName, primary, secondary, accent, theme])} org={org} />;
 }
 
 function BrandingForm({ org }: { org: Organization }) {

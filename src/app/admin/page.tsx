@@ -40,6 +40,7 @@ import { CHART_COLORS, RENTAL_STATUS, ROUTES, TONE_COLOR, VEHICLE_STATUS } from 
 import { busyVehicleIds, vehicleState } from "@/lib/reservations";
 import { formatCurrency, formatDate, formatNumber, todaySP } from "@/lib/utils";
 import type { FleetVehicle, VehicleStatus } from "@/types";
+import { JobsStatus, NextActions } from "@/components/admin/next-actions";
 
 const CATEGORY_COLORS = [CHART_COLORS.brand, CHART_COLORS.white, CHART_COLORS.brandSoft, CHART_COLORS.deep];
 
@@ -100,6 +101,7 @@ export default function DashboardPage() {
       />
 
       <OnboardingCard />
+      <NextActions />
 
       {data && <div className="mb-4 rounded-xl border border-line bg-panel p-4 text-sm"><p className="font-semibold">Valor FIPE da frota: {formatCurrency(fipeFleet(data.vehicles).total)}</p><p className="text-xs text-muted">Cobertura: {fipeFleet(data.vehicles).linked} de {fipeFleet(data.vehicles).applicable} veículos não vendidos. Referências mensais por veículo; não representa receita ou lucro.</p></div>}
       {/* Filtro flexível por qualquer data e período */}
@@ -112,6 +114,8 @@ export default function DashboardPage() {
           value={formatCurrency(execTotals.fleetInvested)}
           icon={Wallet}
           hint={`em ${execTotals.fleetTotal} veículos ativos`}
+          href={ROUTES.vehicles}
+          formula="Soma do valor de compra dos veículos não vendidos."
           accent
         />
         <StatCard
@@ -119,24 +123,30 @@ export default function DashboardPage() {
           value={execTotals.available}
           icon={CarFront}
           hint={`de ${execTotals.fleetTotal} veículos`}
+          href={ROUTES.vehicles}
+          formula="Veículos sem locação em curso, fora da oficina e não vendidos."
         />
         <StatCard
           label="Alugados"
           value={execTotals.rented}
           icon={KeyRound}
-          hint={`Ocupação ${execTotals.occupancyRate}%`}
+          hint={`${execTotals.occupancyRate}% em uso · ${execTotals.committedRate}% comprometidos`}
+          href={ROUTES.rentals}
+          formula="Em uso: alugados sobre a frota não vendida, agora. Comprometidos: soma também os reservados."
         />
         <StatCard
           label="Locações ativas"
           value={execTotals.activeRentals}
           icon={KeyRound}
           hint="em andamento ou atrasadas"
+          href={ROUTES.rentals}
         />
         <StatCard
           label="Reservas"
           value={execTotals.openReservations}
           icon={CalendarRange}
           hint="pendentes e confirmadas"
+          href={ROUTES.reservations}
         />
       </div>
 
@@ -146,7 +156,9 @@ export default function DashboardPage() {
           label="Faturamento recebido"
           value={formatCurrency(execTotals.faturamentoRecebido)}
           icon={CircleDollarSign}
-          hint={`no período (${range.label})`}
+          hint={`pela data do pagamento (${range.label})`}
+          href={ROUTES.payments}
+          formula="Dinheiro que entrou no período, com encargos recebidos e menos estornos. Vale o dia do pagamento, não o vencimento."
           accent={execTotals.faturamentoRecebido > 0}
         />
         <StatCard
@@ -154,12 +166,16 @@ export default function DashboardPage() {
           value={formatCurrency(execTotals.locacoesAVencer)}
           icon={CalendarDays}
           hint="parcelas futuras no período"
+          href={ROUTES.finance}
+          formula="Saldo aberto das parcelas com vencimento de hoje em diante, dentro do período."
         />
         <StatCard
           label="Valores em atraso"
           value={formatCurrency(execTotals.valoresEmAtraso)}
           icon={TriangleAlert}
           hint="vencidas com juros e multa"
+          href={ROUTES.finance}
+          formula="Saldo aberto das parcelas vencidas no período, com multa e juros de cada locação até hoje."
           accent={execTotals.valoresEmAtraso > 0}
         />
         <StatCard
@@ -167,12 +183,16 @@ export default function DashboardPage() {
           value={formatCurrency(execTotals.multasValor)}
           icon={TriangleAlert}
           hint="infrações no período"
+          href={ROUTES.fines}
+          formula="Valor das multas com infração ou vencimento no período."
         />
         <StatCard
           label="Lucro líquido"
           value={formatCurrency(execTotals.lucroLiquido)}
           icon={execTotals.lucroLiquido >= 0 ? TrendingUp : TrendingDown}
-          hint="faturamento - despesas"
+          hint="recebido menos despesas pagas"
+          href={ROUTES.reports}
+          formula="Recebido no período menos despesas e multas pagas no período. Não inclui depreciação."
           accent={execTotals.lucroLiquido > 0}
         />
       </div>
@@ -278,7 +298,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* Gráficos e Distribuições */}
-      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader tour="dashboard-charts" title="Receitas x despesas" description={`Série mensal histórica · período ativo: ${range.label}`} />
           <div className="p-3 sm:p-5">
@@ -313,7 +333,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Alertas, Reservas e Locações Recentes */}
-      <div className="mt-6 grid gap-4 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card>
           <CardHeader tour="dashboard-alerts" title="Alertas" description="Vencimentos e pendências" />
           <ul className="p-3">
@@ -336,7 +356,7 @@ export default function DashboardPage() {
           <CardHeader
             tour="dashboard-upcoming"
             title="Próximas reservas"
-            action={<Link href={ROUTES.reservations} className="text-xs font-semibold text-brand-soft hover:underline">Ver todas</Link>}
+            action={<Link href={ROUTES.reservations} className="inline-flex min-h-6 items-center text-xs font-semibold text-brand-soft hover:underline">Ver todas</Link>}
           />
           <ul className="p-3">
             {view.upcoming.map((r) => (
@@ -358,7 +378,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader
             title="Locações recentes"
-            action={<Link href={ROUTES.rentals} className="text-xs font-semibold text-brand-soft hover:underline">Ver todas</Link>}
+            action={<Link href={ROUTES.rentals} className="inline-flex min-h-6 items-center text-xs font-semibold text-brand-soft hover:underline">Ver todas</Link>}
           />
           <ul className="p-3">
             {view.recentRentals.map((r) => (
@@ -375,6 +395,8 @@ export default function DashboardPage() {
           </ul>
         </Card>
       </div>
+
+      <JobsStatus />
 
       {/* Modal de Visão 360° do Veículo */}
       <Vehicle360Dialog

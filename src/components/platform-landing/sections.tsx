@@ -278,21 +278,23 @@ export function Automations() {
     <section id="automacoes" aria-labelledby="fe-auto" className="py-24 sm:py-32">
       <Container>
         <Heading center id="fe-auto" eyebrow="Automações" title="Do contrato ao recebimento, no piloto automático." text="Você define as regras uma vez. O Frota Easy executa todos os dias, sem esquecer ninguém." />
-        <ol className="relative mt-16 grid gap-4 md:grid-cols-4">
+        <div className="relative mt-16">
           <div className="absolute left-0 right-0 top-[34px] hidden h-px bg-gradient-to-r from-transparent via-[rgb(166_77_255/0.5)] to-transparent md:block" aria-hidden="true" />
+          <ol className="grid gap-4 md:grid-cols-4">
           {flow.map((f, i) => (
-            <Reveal key={f.title} delay={i * 0.08} className="relative">
-              <li className="fe-card h-full p-6 text-center">
+            <li key={f.title}><Reveal delay={i * 0.08} className="relative h-full">
+              <div className="fe-card h-full p-6 text-center">
                 <span className="relative mx-auto grid size-[68px] place-items-center rounded-2xl border border-[rgb(166_77_255/0.4)] bg-[var(--fe-bg)] text-[var(--fe-accent-text)] shadow-[0_0_40px_-10px_rgb(166_77_255/0.7)]">
                   <f.icon className="size-6" aria-hidden="true" />
                   <span className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-[var(--fe-primary)] text-[11px] font-bold text-white">{i + 1}</span>
                 </span>
                 <h3 className="mt-5 font-semibold">{f.title}</h3>
                 <p className="fe-muted mt-2 text-sm leading-relaxed">{f.text}</p>
-              </li>
-            </Reveal>
+              </div>
+            </Reveal></li>
           ))}
-        </ol>
+          </ol>
+        </div>
       </Container>
     </section>
   );
@@ -499,7 +501,7 @@ export function Plans({ plans }: { plans: PlanRow[] }) {
             {deadline && <Countdown deadline={deadline} className="mt-6" />}
             {yearSave > 0 && (
               <p className="fe-text-2 mt-4 text-center text-sm">
-                No {best!.name}, você economiza <strong className="text-white">{brl(yearSave)} por ano</strong> e mantém esse preço enquanto a assinatura estiver ativa.
+                No {best!.name}, você economiza <strong className="text-white">{brl(yearSave)} por ano</strong>{best!.promo_guarantee === "while_active" ? " e mantém esse preço enquanto a assinatura estiver ativa" : ""}.
               </p>
             )}
           </Reveal>
@@ -533,7 +535,7 @@ export function Plans({ plans }: { plans: PlanRow[] }) {
                   >
                     {p.promo ? "Garantir este preço" : `Testar ${PLATFORM.trialDays} dias grátis`} <ArrowRight className="size-4" aria-hidden="true" />
                   </TrackedLink>
-                  <p className="fe-muted relative mt-2.5 text-center text-xs">{PLATFORM.trialDays} dias grátis · sem cartão · cancele quando quiser</p>
+                  <p className="fe-muted relative mt-2.5 text-center text-xs">{PLATFORM.trialDays} dias grátis · sem cartão · cancele quando quiser<br />Cada pagamento libera 30 dias.</p>
                   {copy && (
                     <div className="relative mt-7 border-t border-white/10 pt-6">
                       {copy.base && <p className="mb-3 text-sm font-semibold">{copy.base}</p>}

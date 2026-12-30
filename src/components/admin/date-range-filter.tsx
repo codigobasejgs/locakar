@@ -86,7 +86,8 @@ export function DateRangeFilter({ range, today, onChange }: DateRangeFilterProps
             <button
               onClick={() => selectPreset("last_6_months")}
               title="Restaurar padrão (6 meses)"
-              className="rounded p-1 text-muted hover:text-white"
+              aria-label="Restaurar padrão (6 meses)"
+              className="grid size-6 shrink-0 place-items-center rounded text-muted hover:text-white"
             >
               <RotateCcw className="size-3" />
             </button>

@@ -20,6 +20,7 @@ interface PaymentSettleDialogProps {
     paymentMethod: string;
     notes?: string;
     proofUrl?: string;
+    partial?: boolean;
   }) => Promise<void>;
 }
 
@@ -34,7 +35,8 @@ const PAYMENT_METHODS = [
 ];
 
 export function PaymentSettleDialog({ payment, onClose, onSuccess }: PaymentSettleDialogProps) {
-  const [amountPaid, setAmountPaid] = useState("");
+  // null = ninguém mexeu: vale o valor previsto.
+  const [typed, setTyped] = useState<string | null>(null);
   const [paidAt, setPaidAt] = useState(todayISO());
   const [paymentMethod, setPaymentMethod] = useState("PIX");
   const [notes, setNotes] = useState("");
@@ -42,8 +44,10 @@ export function PaymentSettleDialog({ payment, onClose, onSuccess }: PaymentSett
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // Inicializa o valor previsto quando o pagamento abre
-  const expectedAmount = payment?.lateCharges?.total ?? payment?.amount ?? 0;
+  const expectedAmount = payment?.lateCharges?.total ?? payment?.balance ?? payment?.amount ?? 0;
+  const amountPaid = typed ?? String(expectedAmount);
+  const [mode, setMode] = useState<"full" | "partial">("full");
+  const short = Number(amountPaid) < expectedAmount;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,6 +82,7 @@ export function PaymentSettleDialog({ payment, onClose, onSuccess }: PaymentSett
         paymentMethod,
         notes: notes.trim() || undefined,
         proofUrl,
+        partial: short && mode === "partial",
       });
       onClose();
     } catch (err) {
@@ -137,9 +142,8 @@ export function PaymentSettleDialog({ payment, onClose, onSuccess }: PaymentSett
               step="0.01"
               min="0.01"
               required
-              defaultValue={expectedAmount}
-              value={amountPaid || expectedAmount}
-              onChange={(e) => setAmountPaid(e.target.value)}
+              value={amountPaid}
+              onChange={(e) => setTyped(e.target.value)}
             />
           </Field>
 
@@ -153,6 +157,25 @@ export function PaymentSettleDialog({ payment, onClose, onSuccess }: PaymentSett
             />
           </Field>
         </div>
+
+        {short && (
+          <Field
+            label="Valor menor que o previsto"
+            htmlFor="settle-mode"
+            required
+            hint={mode === "partial" ? `Restam ${formatCurrency(Math.max(0, (payment.balance ?? payment.amount) - Number(amountPaid)))} desta parcela em aberto.` : "A diferença fica registrada como desconto."}
+          >
+            <Select
+              id="settle-mode"
+              value={mode}
+              onChange={(e) => setMode(e.target.value as "full" | "partial")}
+              options={[
+                { value: "full", label: "Quitar com desconto" },
+                { value: "partial", label: "Pagamento parcial: manter o restante em aberto" },
+              ]}
+            />
+          </Field>
+        )}
 
         <Field label="Forma de pagamento" htmlFor="settle-method" required>
           <Select

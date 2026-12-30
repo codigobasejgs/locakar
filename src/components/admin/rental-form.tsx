@@ -10,8 +10,11 @@ import { RentalLink } from "./rental-links";
 import { releaseOpenCharges } from "./asaas-charge-dialog";
 import { CONTRACT_TYPES, RENTAL_STATUS, WEEKDAYS, statusOptions, toOptions } from "@/lib/constants";
 import { busyClientIds, busyVehicleIds, canRent, findConflict, isOngoing } from "@/lib/reservations";
-import { formatPeriod, newId, todayISO, todaySP } from "@/lib/utils";
+import { formatPeriod, newId, todayISO, todaySP, docKind } from "@/lib/utils";
 import type { BillingConfig, BillingPeriod, InterestPeriod, Rental, RentalStatus } from "@/types";
+import { useOrganization } from "@/hooks/use-organization";
+import { moduleOn } from "@/lib/modules";
+import { useMemo } from "react";
 
 export type RentalDraft = {
   clientId: string;
@@ -97,12 +100,15 @@ type RentalCrud = ReturnType<typeof useCrud<"rentals", RentalDraft>>;
 /** Formulário de locação (compartilhado entre a lista e a página de detalhes). */
 export function RentalForm({ crud }: { crud: RentalCrud }) {
   const { data, update } = useAdminData();
-  const { clientOptions: allClients, vehicleById } = useLookups();
+  const { clientOptions: allClients, clientById, vehicleById } = useLookups();
+  const { modules } = useOrganization();
+  // Módulo Empresas ligado: a mesma empresa pagadora pode ter vários carros. Pessoa física continua com um.
+  const companies = useMemo(() => new Set(moduleOn(modules, "corporate") ? [...clientById.values()].filter((c) => docKind(c.cpf) === "cnpj").map((c) => c.id) : []), [modules, clientById]);
   const { draft, bind, set } = crud;
   // Só veículos que podem ser locados agora; na edição, o veículo atual continua na lista.
   const busy = busyVehicleIds(data?.rentals ?? [], crud.editing?.id);
   // Cliente com locação em curso não aparece em nova locação; na edição, o cliente da própria locação continua.
-  const busyClients = busyClientIds(data?.rentals ?? [], crud.editing?.id);
+  const busyClients = busyClientIds(data?.rentals ?? [], crud.editing?.id, companies);
   const clientOptions = allClients.filter((c) => c.value === crud.editing?.clientId || !busyClients.has(c.value));
   const vehicleOptions = (data?.vehicles ?? [])
     .filter((v) => v.id === crud.editing?.vehicleId || canRent(v, busy))
@@ -137,7 +143,7 @@ export function RentalForm({ crud }: { crud: RentalCrud }) {
     }
 
     if (endDate && endDate < draft.firstDue) return void toast.error("A primeira cobrança deve ser até o Período final.");
-    const chosenClient = draft.clientId !== crud.editing?.clientId && busyClientIds(data!.rentals, crud.editing?.id).has(draft.clientId);
+    const chosenClient = draft.clientId !== crud.editing?.clientId && busyClientIds(data!.rentals, crud.editing?.id, companies).has(draft.clientId);
     if (chosenClient) return void toast.error("Este cliente já tem uma locação em andamento.");
     const amount = Number(draft.weeklyRate) || 0;
     const billing: BillingConfig = {

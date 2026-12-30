@@ -16,17 +16,7 @@ import { strOrUndef, useCrud } from "@/hooks/use-crud";
 import { fetchAddressByCep } from "@/lib/cep";
 import { getSupabase } from "@/lib/supabase/client";
 import { orgPath } from "@/lib/org-path";
-import {
-  addDays,
-  formatDate,
-  hideDoc,
-  isValidDoc,
-  maskCEP,
-  maskDoc,
-  maskPhone,
-  newId,
-  todayISO,
-} from "@/lib/utils";
+import { addDays, formatDate, hideDoc, isValidDoc, maskCEP, maskDoc, maskPhone, newId, todayISO, docKind, normalizeDoc } from "@/lib/utils";
 import { clientKmLabel, clientKmPeriod, clientRegistrationDate } from "@/lib/client-display";
 import type { Client, DocType } from "@/types";
 
@@ -90,7 +80,7 @@ const empty = (): Draft => ({
 
 const toDraft = (c: Client): Draft => ({
   name: c.name,
-  docType: c.docType ?? (c.cpf.replace(/\D/g, "").length === 14 ? "cnpj" : "cpf"),
+  docType: c.docType ?? (docKind(c.cpf) ?? "cpf"),
   cpf: c.cpf,
   rg: c.rg ?? "",
   cnhNumber: c.cnhNumber ?? "",
@@ -162,7 +152,7 @@ export default function ClientsPage() {
     if (!file) return;
     setUploadingPdf(true);
     try {
-      const cleanDoc = draft.cpf.replace(/\D/g, "") || "doc";
+      const cleanDoc = normalizeDoc(draft.cpf) || "doc";
       const ext = file.name.split(".").pop() || "pdf";
       const path = await orgPath(`clientes/${cleanDoc}/cnh_digital_${Date.now()}.${ext}`);
       const { error } = await getSupabase().storage.from("documentos").upload(path, file, { upsert: true });
@@ -181,8 +171,8 @@ export default function ClientsPage() {
     if (!isValidDoc(draft.cpf, docType)) {
       return void toast.error(docType === "cnpj" ? "CNPJ inválido." : "CPF inválido.");
     }
-    const cleanDoc = draft.cpf.replace(/\D/g, "");
-    if (clients.some((c) => c.cpf.replace(/\D/g, "") === cleanDoc && c.id !== crud.editing?.id)) {
+    const cleanDoc = normalizeDoc(draft.cpf);
+    if (clients.some((c) => normalizeDoc(c.cpf) === cleanDoc && c.id !== crud.editing?.id)) {
       return void toast.error(`${docType.toUpperCase()} já cadastrado.`);
     }
 
@@ -324,7 +314,7 @@ export default function ClientsPage() {
         rows={clients}
         columns={columns}
         searchPlaceholder="Buscar por nome, CPF/CNPJ, telefone, cidade ou e-mail"
-        searchText={(c) => `${c.name} ${c.cpf} ${c.phone} ${c.email ?? ""} ${c.city ?? ""} ${c.cnhNumber ?? ""}`}
+        searchText={(c) => `${c.name} ${c.cpf} ${normalizeDoc(c.cpf)} ${c.phone} ${c.email ?? ""} ${c.city ?? ""} ${c.cnhNumber ?? ""}`}
         initialSort={{ key: "code", dir: "desc" }}
         filters={[
           {
@@ -410,7 +400,7 @@ export default function ClientsPage() {
           <Input
             {...bind("cpf", (v) => maskDoc(v, draft.docType))}
             required
-            inputMode="numeric"
+            inputMode={draft.docType === "cnpj" ? "text" : "numeric"}
             placeholder={draft.docType === "cnpj" ? "00.000.000/0000-00" : "000.000.000-00"}
           />
         </Field>

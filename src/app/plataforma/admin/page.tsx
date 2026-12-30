@@ -10,9 +10,12 @@ import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { brl, planPrice, type PlanRow } from "@/lib/plans";
 import { ROLE_LABEL } from "@/lib/permissions";
+import { PriceReview } from "@/components/platform/price-review";
 import { articles } from "@/help";
 import { PLATFORM } from "@/lib/platform";
 import type { OrgRole, OrgStatus } from "@/types";
+import { PlatformEconomics } from "@/components/platform/economics";
+import { OrgModules } from "@/components/platform/org-modules";
 
 interface OrgItem {
   id: string;
@@ -64,7 +67,8 @@ const ACTION_LABEL: Record<string, string> = {
   status: "Status alterado", plan: "Plano alterado", extend_trial: "Teste prorrogado", update_org: "Dados editados",
   add_member: "Membro adicionado", member_role: "Função alterada", remove_member: "Membro removido",
   support_access: "Acesso de suporte", add_admin: "Super Admin adicionado", remove_admin: "Super Admin removido",
-  config: "Configuração da plataforma", delete_org: "Locadora excluída", plan_price: "Preço de plano alterado",
+  module_on: "Recurso ligado", module_off: "Recurso desligado", internal: "Conta interna alterada", cost_add: "Custo registrado", cost_remove: "Custo removido",
+  config: "Configuração da plataforma", delete_org: "Locadora excluída", plan_price: "Preço de plano alterado", subscription_terms_decided: "Condição de preço registrada",
 };
 const ROLE_OPTIONS = (Object.keys(ROLE_LABEL) as OrgRole[]).map((r) => ({ value: r, label: ROLE_LABEL[r] }));
 const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR") : "—");
@@ -254,8 +258,10 @@ export default function SuperAdminPage() {
               </div>
             </section>
 
+            <PlatformEconomics run={run} />
             <PlanPricing plans={data.plans} run={run} />
             <div className="grid gap-6 lg:grid-cols-2">
+              <PriceReview run={run} />
               <PlatformConfig config={data.config} run={run} />
               <Admins admins={data.admins} me={data.me} run={run} />
             </div>
@@ -321,6 +327,8 @@ function OrgDialog({ org, plans, run, onClose }: { org: OrgItem; plans: PlanRow[
             <Button variant="outline" onClick={() => act({ action: "extend_trial", days: Number(days) }, "Teste prorrogado.")}>Prorrogar</Button>
           </div>
         </Section>
+
+        <Section title="Recursos liberados"><OrgModules orgId={id} act={act} /></Section>
 
         <Section title="Dados da locadora">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -412,7 +420,7 @@ function PlanPricing({ plans, run }: { plans: PlanRow[]; run: Run }) {
       </p>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         {sale.map((p) => (
-          <PlanPriceForm key={`${p.id}-${p.price_cents}-${p.promo_price_cents}-${p.promo_active}-${p.promo_label}-${p.promo_ends_at}`} plan={p} run={run} />
+          <PlanPriceForm key={`${p.id}-${p.price_cents}-${p.promo_price_cents}-${p.promo_active}-${p.promo_label}-${p.promo_ends_at}-${p.promo_guarantee}`} plan={p} run={run} />
         ))}
       </div>
     </section>
@@ -434,6 +442,7 @@ function PlanPriceForm({ plan, run }: { plan: PlanRow; run: Run }) {
   const [active, setActive] = useState(plan.promo_active);
   const [label, setLabel] = useState(plan.promo_label ?? "");
   const [ends, setEnds] = useState(toLocalInput(plan.promo_ends_at));
+  const [guarantee, setGuarantee] = useState<string>(plan.promo_guarantee ?? "none");
   const endsIso = ends ? new Date(ends).toISOString() : null;
   const preview = planPrice({ price_cents: toCents(price), promo_price_cents: toCents(promo), promo_active: active, promo_ends_at: endsIso });
   const id = (k: string) => `plan-${plan.id}-${k}`;
@@ -455,6 +464,9 @@ function PlanPriceForm({ plan, run }: { plan: PlanRow; run: Run }) {
       <Field label="Fim da promoção" htmlFor={id("ends")} hint="Cronômetro da landing. Depois desta data o preço volta ao de tabela sozinho. Vazio = sem prazo.">
         <Input id={id("ends")} type="datetime-local" value={ends} onChange={(e) => setEnds(e.target.value)} />
       </Field>
+      <Field label="Quem já aderiu à promoção" htmlFor={id("guarantee")} hint="Vale para novas adesões. Condições já contratadas não mudam.">
+        <Select id={id("guarantee")} value={guarantee} onChange={(e) => setGuarantee(e.target.value)} options={[{ value: "while_active", label: "Mantém o preço enquanto ativa" }, { value: "none", label: "Volta à tabela ao fim da promoção" }, { value: "review", label: "Texto ambíguo: revisar caso a caso" }]} />
+      </Field>
       <Field label="Selo da promoção" htmlFor={id("label")}>
         <Input id={id("label")} maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Por tempo limitado" />
       </Field>
@@ -465,7 +477,7 @@ function PlanPriceForm({ plan, run }: { plan: PlanRow; run: Run }) {
       <Button
         variant="outline"
         size="sm"
-        onClick={() => run({ action: "plan_price", planId: plan.id, priceCents: toCents(price), promoPriceCents: toCents(promo), promoActive: active, promoLabel: label, promoEndsAt: endsIso ?? "" }, `Preços do ${plan.name} salvos.`)}
+        onClick={() => run({ action: "plan_price", planId: plan.id, priceCents: toCents(price), promoPriceCents: toCents(promo), promoActive: active, promoLabel: label, promoEndsAt: endsIso ?? "", promoGuarantee: guarantee }, `Preços do ${plan.name} salvos.`)}
       >
         Salvar {plan.name}
       </Button>

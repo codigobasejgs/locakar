@@ -10,12 +10,16 @@ import { Dialog } from "@/components/ui/dialog";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { SignaturePad } from "@/components/ui/signature-pad";
 import { useAdminData, useLookups } from "@/hooks/use-admin-data";
+import { useOrganization } from "@/hooks/use-organization";
 import { sendEmailRequest } from "@/lib/api";
 import { authService } from "@/lib/auth";
+import { closeRental } from "@/lib/billing";
 import { FUEL_LABEL, FUEL_ORDER, INSPECTION_ITEMS } from "@/lib/contract";
-import { inspectionDocument } from "@/lib/documents";
-import { formatCurrency, formatNumber } from "@/lib/utils";
+import { docIssuer, inspectionDocument } from "@/lib/documents";
+import { formatCurrency, formatNumber, todaySP } from "@/lib/utils";
 import type { FuelLevel, Inspection, InspectionItem, Rental } from "@/types";
+import { ReturnUnit } from "./return-unit";
+import { releaseOpenCharges } from "./asaas-charge-dialog";
 import { openDocument } from "./contract-panel";
 
 type Kind = "delivery" | "return";
@@ -24,6 +28,7 @@ const when = (iso: string) => new Date(iso).toLocaleString("pt-BR", { dateStyle:
 
 export function InspectionPanel({ rental }: { rental: Rental }) {
   const { update } = useAdminData();
+  const { org } = useOrganization();
   const { clientById, vehicleById } = useLookups();
   const [open, setOpen] = useState<Kind | null>(null);
   const client = clientById.get(rental.clientId);
@@ -39,15 +44,18 @@ export function InspectionPanel({ rental }: { rental: Rental }) {
     }
   };
 
-  const save = async (kind: Kind, inspection: Inspection) => {
+  const save = async (kind: Kind, inspection: Inspection, unit: string) => {
+    // Devolver encerra a locação do mesmo jeito que o botão Finalizar: fecha a data e cancela o que ainda não venceu.
+    const closed = kind === "return" ? closeRental(rental, todaySP()) : null;
     const patch: Partial<Rental> =
-      kind === "delivery"
+      !closed
         ? { deliveryInspection: inspection, kmStart: inspection.km, status: "active" }
-        : { returnInspection: inspection, kmEnd: inspection.km, status: "finished" };
-    if (!(await update("rentals", rental.id, patch))) return false;
+        : { returnInspection: inspection, kmEnd: inspection.km, status: "finished", endDate: closed.endDate, receipts: closed.receipts, ...(unit ? { returnUnitId: unit } : {}) };
+    if (!(await update("rentals", rental.id, { ...patch, updatedAt: rental.updatedAt }))) return false;
+    if (closed) await releaseOpenCharges(rental.id, closed.cancelledIds);
     // Veículo acompanha a vistoria: entregue → alugado; devolvido → disponível.
     if (vehicle && vehicle.status !== "sold") await update("vehicles", vehicle.id, { status: kind === "delivery" ? "rented" : "available" });
-    toast.success(kind === "delivery" ? "Entrega registrada." : "Devolução registrada.");
+    toast.success(!closed ? "Entrega registrada." : closed.cancelledIds.length ? `Devolução registrada. ${closed.cancelledIds.length} parcela(s) que ainda não venceu(ram) foi(ram) cancelada(s).` : "Devolução registrada.");
     await email(kind); // e-mail e/ou WhatsApp; avisa na tela se nenhum canal estiver disponível
     return true;
   };
@@ -71,7 +79,7 @@ export function InspectionPanel({ rental }: { rental: Rental }) {
               {done.extraCharges ? ` · adicionais ${formatCurrency(done.extraCharges)}` : ""}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => openDocument(inspectionDocument(kind, done, meta))}>
+              <Button size="sm" variant="outline" onClick={() => openDocument(inspectionDocument(kind, done, meta, docIssuer(org)))}>
                 <Printer /> Termo
               </Button>
               <Button size="sm" variant="ghost" onClick={() => email(kind)}>
@@ -92,7 +100,7 @@ export function InspectionPanel({ rental }: { rental: Rental }) {
   return (
     <Card>
       <CardHeader title="Vistorias" description="Checklist e assinatura do cliente na entrega e na devolução." />
-      <div className="grid gap-3 p-5 md:grid-cols-2">
+      <div className="grid gap-3 p-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
         {block("delivery")}
         {block("return")}
       </div>
@@ -102,8 +110,8 @@ export function InspectionPanel({ rental }: { rental: Rental }) {
           rental={rental}
           clientName={client?.name ?? ""}
           onClose={() => setOpen(null)}
-          onSave={async (i) => {
-            if (await save(open, i)) setOpen(null);
+          onSave={async (i, unit) => {
+            if (await save(open, i, unit)) setOpen(null);
           }}
         />
       )}
@@ -122,7 +130,7 @@ function InspectionDialog({
   rental: Rental;
   clientName: string;
   onClose: () => void;
-  onSave: (i: Inspection) => Promise<void>;
+  onSave: (i: Inspection, returnUnit: string) => Promise<void>;
 }) {
   const delivery = rental.deliveryInspection;
   const [km, setKm] = useState(String(kind === "return" ? (delivery?.km ?? rental.kmStart ?? "") : (rental.kmStart ?? "")));
@@ -134,6 +142,7 @@ function InspectionDialog({
   const [signer, setSigner] = useState(clientName);
   const [signature, setSignature] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [unit, setUnit] = useState("");
 
   const minKm = kind === "return" ? (delivery?.km ?? rental.kmStart ?? 0) : 0;
   const fuelDrop = kind === "return" && delivery && FUEL_ORDER.indexOf(fuel) < FUEL_ORDER.indexOf(delivery.fuel);
@@ -153,10 +162,10 @@ function InspectionDialog({
       damages: damages.trim() || undefined,
       notes: notes.trim() || undefined,
       extraCharges: extra ? Number(extra) : undefined,
-      staffName: staff?.email ?? "Equipe LOCAKAR",
+      staffName: staff?.email ?? "Equipe da locadora",
       clientName: signer.trim() || clientName,
       clientSignature: signature,
-    });
+    }, unit);
     setSaving(false);
   };
 
@@ -192,6 +201,7 @@ function InspectionDialog({
             </Field>
           )}
         </div>
+        {kind === "return" && <ReturnUnit rental={rental} value={unit} onChange={setUnit} disabled={saving} />}
         {fuelDrop && <p className="text-sm text-amber-300">Combustível abaixo do nível da entrega: avalie a cobrança da diferença.</p>}
 
         <fieldset>

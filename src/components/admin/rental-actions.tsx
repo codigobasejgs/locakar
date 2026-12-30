@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { ReturnUnit } from "@/components/admin/return-unit";
 import { RentalLink, rentalHref } from "@/components/admin/rental-links";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -77,6 +78,7 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
   const [unresolved, setUnresolved] = useState<string[]>([]);
   const [force, setForce] = useState(false);
   const [cancelFuture, setCancelFuture] = useState(true);
+  const [unit, setUnit] = useState("");
   const closed = closeRental(rental, todaySP(), cancelFuture);
   const futureCount = closeRental(rental, todaySP()).cancelledIds.length;
   const canRelease = isOngoing(rental.status) || rental.status === "pending";
@@ -111,7 +113,7 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
     setBusy(true);
     try {
       if (release) {
-        if (!await update("rentals", rental.id, { status: pending ? "cancelled" : "finished", endDate: closed.endDate, receipts: closed.receipts, updatedAt: rental.updatedAt })) return;
+        if (!await update("rentals", rental.id, { status: pending ? "cancelled" : "finished", endDate: closed.endDate, receipts: closed.receipts, ...(unit && !pending ? { returnUnitId: unit } : {}), updatedAt: rental.updatedAt })) return;
         await releaseOpenCharges(rental.id, closed.cancelledIds);
         toast.success(pending ? "Locação pendente cancelada." : "Locação finalizada. Histórico mantido.");
       } else if (receipt) {
@@ -154,6 +156,7 @@ export function RentalActionDialog({ action, close, onDeleted }: { action: Renta
           <p>Encerra a locação, libera o veículo e para de criar parcelas. O cadastro, o contrato e o histórico ficam.</p>
           {open.length - futureCount > 0 && <p>{open.length - futureCount} parcela(s) já vencida(s) continuam em aberto, como dívida do cliente.</p>}
           {futureCount > 0 && <Checkbox label={`Cancelar ${futureCount} parcela(s) que ainda não venceu(ram)`} checked={cancelFuture} disabled={busy} onChange={(e) => setCancelFuture(e.target.checked)} />}
+          {!pending && <ReturnUnit rental={rental} value={unit} onChange={setUnit} disabled={busy} />}
         </>
           : receipt ? <p>Remover definitivamente a parcela de <strong>{formatCurrency(receipt.amount)}</strong> com vencimento em {formatDate(receipt.dueDate)}? Isso não libera o veículo.</p>
           : <p>Apaga esta locação e as {rental.receipts.length} parcela(s) dela. O cliente e o veículo continuam cadastrados. Para manter o histórico, prefira liberar o veículo.</p>}

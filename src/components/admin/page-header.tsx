@@ -16,11 +16,11 @@ export function PageHeader({
 }) {
   return (
     <div data-tour={tour && `${tour}-header`} className={cn("mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
-      <div>
+      <div className="min-w-0 break-words">
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
-      {actions && <div data-tour={tour && `${tour}-actions`} className="no-print flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div data-tour={tour && `${tour}-actions`} className="no-print flex flex-wrap gap-2 sm:max-w-[65%] sm:shrink-0 sm:justify-end">{actions}</div>}
     </div>
   );
 }

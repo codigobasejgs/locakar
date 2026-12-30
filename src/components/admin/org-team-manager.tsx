@@ -12,6 +12,7 @@ import type { OrgRole } from "@/types";
 
 interface Member {
   user_id: string;
+  email?: string | null;
   role: OrgRole;
   created_at: string;
 }
@@ -53,6 +54,7 @@ export function OrgTeamManager() {
   const sendInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
+    setLastLink(null); // o link anterior é de outra pessoa
     try {
       const res = await fetch("/api/org", {
         method: "POST",
@@ -122,7 +124,7 @@ export function OrgTeamManager() {
             <p className="text-xs text-muted">Controle quem pode acessar o painel e quais funções cada membro desempenha.</p>
           </div>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)}>
+        <Button size="sm" onClick={() => { setLastLink(null); setOpen(true); }}>
           <UserPlus className="size-4" /> Convidar usuário
         </Button>
       </div>
@@ -134,7 +136,7 @@ export function OrgTeamManager() {
           {members.map((m) => (
             <div key={m.user_id} className="flex items-center justify-between p-3 text-xs">
               <div>
-                <p className="font-medium text-white font-mono text-[11px]">{m.user_id}</p>
+                <p className="break-all font-medium text-white">{m.email ?? "E-mail indisponível"}</p>
                 <p className="text-[11px] text-muted">Membro desde {new Date(m.created_at).toLocaleDateString("pt-BR")}</p>
               </div>
               <div className="flex items-center gap-2">
@@ -142,7 +144,7 @@ export function OrgTeamManager() {
                   {ROLE_LABEL[m.role] ?? m.role}
                 </Badge>
                 {m.role !== "owner" && (
-                  <Button size="sm" variant="danger" title="Remover" onClick={() => removeMember(m.user_id)}>
+                  <Button size="sm" variant="danger" aria-label={`Remover ${m.email ?? "membro"}`} title="Remover" onClick={() => removeMember(m.user_id)}>
                     <Trash2 className="size-3.5" />
                   </Button>
                 )}
@@ -200,7 +202,7 @@ export function OrgTeamManager() {
             <div className="rounded-xl border border-line-strong bg-white/5 p-3 space-y-2">
               <p className="text-xs text-muted">Envie este link direto para o colaborador:</p>
               <div className="flex items-center gap-2">
-                <input readOnly value={lastLink} className="flex-1 rounded-lg border border-line bg-panel p-2 font-mono text-[11px] text-zinc-300" />
+                <input readOnly aria-label="Link do convite" value={lastLink} className="flex-1 rounded-lg border border-line bg-panel p-2 font-mono text-[11px] text-zinc-300" />
                 <Button type="button" size="sm" onClick={copyLink}>
                   {copied ? <Check className="size-4 text-emerald-400" /> : <Copy className="size-4" />}
                 </Button>

@@ -13,11 +13,17 @@ import { useAdminData, useLookups } from "@/hooks/use-admin-data";
 import { numOrUndef, numToStr, strOrUndef, useCrud } from "@/hooks/use-crud";
 import { MAINTENANCE_STATUS, statusOptions } from "@/lib/constants";
 import { formatCurrency, formatDate, formatNumber, newId, todayISO } from "@/lib/utils";
-import type { Maintenance, MaintenanceStatus } from "@/types";
+import { MAINTENANCE_DEFAULT_DAYS, MAINTENANCE_TYPE_LABEL, nextMaintenanceDate } from "@/lib/fleet-rules";
+import { addDays } from "@/lib/utils";
+import type { Maintenance, MaintenanceStatus, MaintenanceType } from "@/types";
+
+const TYPE_OPTIONS = (Object.keys(MAINTENANCE_TYPE_LABEL) as MaintenanceType[]).map((t) => ({ value: t, label: MAINTENANCE_TYPE_LABEL[t] }));
 
 type Draft = {
   date: string;
   vehicleId: string;
+  type: MaintenanceType;
+  nextIntervalDays: string;
   description: string;
   currentKm: string;
   nextKm: string;
@@ -30,7 +36,9 @@ type Draft = {
 const empty = (): Draft => ({
   date: todayISO(),
   vehicleId: "",
-  description: "",
+  type: "oil",
+  nextIntervalDays: String(MAINTENANCE_DEFAULT_DAYS.oil),
+  description: MAINTENANCE_TYPE_LABEL.oil,
   currentKm: "",
   nextKm: "",
   supplier: "",
@@ -41,6 +49,8 @@ const empty = (): Draft => ({
 const toDraft = (m: Maintenance): Draft => ({
   date: m.date,
   vehicleId: m.vehicleId,
+  type: m.type ?? "other",
+  nextIntervalDays: numToStr(m.nextIntervalDays),
   description: m.description,
   currentKm: numToStr(m.currentKm),
   nextKm: numToStr(m.nextKm),
@@ -54,7 +64,10 @@ export default function MaintenancePage() {
   const { data } = useAdminData();
   const { vehicleOptions, vehicleById, vehicleLabel } = useLookups();
   const crud = useCrud("maintenance", { empty, toDraft, noun: "Manutenção" });
-  const { draft, bind } = crud;
+  const { draft, bind, set } = crud;
+  // Próxima data = realização + intervalo (ex.: óleo hoje + 45 dias); motorista e locadora são avisados antes.
+  const days = numOrUndef(draft.nextIntervalDays);
+  const previewNext = draft.date && days && days > 0 ? addDays(draft.date, days) : undefined;
   const items = data!.maintenance;
 
   const submit = () =>
@@ -62,6 +75,9 @@ export default function MaintenancePage() {
       id: crud.editing?.id ?? newId(),
       date: draft.date,
       vehicleId: draft.vehicleId,
+      type: draft.type,
+      nextIntervalDays: days && days > 0 ? Math.round(days) : undefined,
+      nextDate: previewNext,
       description: draft.description.trim(),
       currentKm: numOrUndef(draft.currentKm),
       nextKm: numOrUndef(draft.nextKm),
@@ -80,11 +96,23 @@ export default function MaintenancePage() {
       cell: (m) => (
         <div>
           <p className="font-medium">{m.description}</p>
+          <p className="text-xs text-brand-soft">{MAINTENANCE_TYPE_LABEL[m.type ?? "other"]}</p>
           <p className="text-xs text-muted">{m.supplier ?? "—"}</p>
         </div>
       ),
     },
     { key: "km", header: "KM atual", sortValue: (m) => m.currentKm, cell: (m) => <span className="tabular-nums">{formatNumber(m.currentKm)}</span> },
+    {
+      key: "nextDate",
+      header: "Próxima data",
+      sortValue: (m) => nextMaintenanceDate(m),
+      cell: (m) => {
+        const next = nextMaintenanceDate(m);
+        if (!next) return <span className="text-muted">—</span>;
+        const late = m.status === "done" && next < todayISO();
+        return <span className={late ? "text-red-400" : "text-muted"}>{formatDate(next)}</span>;
+      },
+    },
     { key: "next", header: "Próxima KM", sortValue: (m) => m.nextKm, cell: (m) => <span className="tabular-nums text-muted">{formatNumber(m.nextKm)}</span> },
     { key: "status", header: "Status", sortValue: (m) => m.status, cell: (m) => <StatusBadge map={MAINTENANCE_STATUS} value={m.status} /> },
     {
@@ -131,6 +159,7 @@ export default function MaintenancePage() {
         filters={[
           { key: "status", label: "Status", options: statusOptions(MAINTENANCE_STATUS), predicate: (m, v) => m.status === v },
           { key: "vehicle", label: "Veículo", options: vehicleOptions, predicate: (m, v) => m.vehicleId === v },
+          { key: "type", label: "Tipo", options: TYPE_OPTIONS, predicate: (m, v) => (m.type ?? "other") === v },
         ]}
         onEdit={crud.openEdit}
         onDelete={crud.setDeleting}
@@ -140,6 +169,19 @@ export default function MaintenancePage() {
         <Field label="Placa" htmlFor="f-vehicleId" required>
           <Select {...bind("vehicleId")} options={vehicleOptions} placeholder="Selecione" required />
         </Field>
+        <Field label="Tipo" htmlFor="f-type" required>
+          <Select
+            {...bind("type")}
+            onChange={(e) => {
+              const t = e.target.value as MaintenanceType;
+              set("type", t);
+              // Sugestões ao trocar o tipo; não apaga o que a locadora já escreveu.
+              if (!draft.description.trim() || Object.values(MAINTENANCE_TYPE_LABEL).includes(draft.description)) set("description", MAINTENANCE_TYPE_LABEL[t]);
+              if (MAINTENANCE_DEFAULT_DAYS[t] && !draft.nextIntervalDays) set("nextIntervalDays", String(MAINTENANCE_DEFAULT_DAYS[t]));
+            }}
+            options={TYPE_OPTIONS}
+          />
+        </Field>
         <Field label="Data" htmlFor="f-date" required>
           <Input {...bind("date")} type="date" required />
         </Field>
@@ -148,6 +190,9 @@ export default function MaintenancePage() {
         </Field>
         <Field label="KM atual" htmlFor="f-currentKm">
           <Input {...bind("currentKm")} type="number" min={0} />
+        </Field>
+        <Field label="Próxima em (dias)" htmlFor="f-nextIntervalDays" hint={previewNext ? `Próxima prevista para ${formatDate(previewNext)}` : "Ex.: troca de óleo a cada 45 dias"}>
+          <Input {...bind("nextIntervalDays")} type="number" min={1} max={3650} />
         </Field>
         <Field label="Próxima KM" htmlFor="f-nextKm">
           <Input {...bind("nextKm")} type="number" min={0} />

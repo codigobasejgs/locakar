@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${body.variable} ${heading.variable}`}>
+    <html lang="pt-BR" suppressHydrationWarning data-scroll-behavior="smooth" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-dvh font-sans antialiased">
         <MotionProvider>
           {children}

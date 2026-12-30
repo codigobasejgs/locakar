@@ -22,6 +22,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Select } from "@/components/ui/form";
+import { NO_PHOTO, hasPhoto } from "@/lib/vehicle-image";
 import { useAdminData } from "@/hooks/use-admin-data";
 import { usePlanFeature } from "@/hooks/use-organization";
 import { numOrUndef, numToStr, strOrUndef, useCrud } from "@/hooks/use-crud";
@@ -103,7 +104,7 @@ const toDraft = (v: FleetVehicle): Draft => ({
   licensingDueDate: v.licensingDueDate ?? "",
   purchaseDate: v.purchaseDate ?? "",
   purchaseValue: numToStr(v.purchaseValue),
-  photos: Array.isArray(v.photos) ? v.photos : v.image ? [v.image] : [],
+  photos: Array.isArray(v.photos) ? v.photos : hasPhoto(v.image) ? [v.image] : [],
   crlvUrl: v.crlvUrl ?? "",
   status: v.status,
 });
@@ -266,7 +267,7 @@ export default function VehiclesPage() {
     const modelName = draft.model.trim();
     const fullName = `${brandName} ${modelName}`;
     const selection = draft.fipeSelection && fipeSelectionValid(draft, draft.fipeSelection) ? draft.fipeSelection : undefined;
-    const mainImage = draft.photos[0] || "/logos/locakar-circular.png";
+    const mainImage = draft.photos[0] || NO_PHOTO;
 
     if (crud.editing?.fipe && [draft.brand.trim() !== crud.editing.brand, draft.model.trim() !== crud.editing.model, yearNum !== crud.editing.year, draft.yearModel !== (crud.editing.yearModel ?? ""), draft.vehicleType !== crud.editing.vehicleType, draft.fuel !== crud.editing.fuel].some(Boolean) && !confirm("A identidade do veículo mudou. O vínculo FIPE atual será removido; o histórico ficará preservado. Continuar?")) return;
     const id = crud.editing?.id ?? newId();
@@ -314,7 +315,7 @@ export default function VehiclesPage() {
         <div className="flex items-center gap-3">
           <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg border border-line bg-surface">
             <VehiclePhoto
-              src={v.photos?.[0] || v.image || "/logos/locakar-circular.png"}
+              src={v.photos?.[0] || v.image}
               alt={v.name}
               sizes="64px"
               className="object-contain p-1"
