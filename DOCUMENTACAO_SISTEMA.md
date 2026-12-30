@@ -244,5 +244,5 @@ O que falta para a operação completa do dia a dia:
 2. **Chave PIX das cobranças** (bloqueia cobranças): cadastrar a chave em Configurações → PIX e fazer a leitura do QR de teste de R$ 1,00 no app do banco.
 3. **Atualização do banco**: rodar a migration `supabase/migrations/20260929000000_alerts_client_push.sql` no SQL Editor do Supabase para liberar o push do cliente.
 4. **Número do WhatsApp de envio**: hoje as mensagens saem do número pessoal `(11) 95164-5271`, não do número da LOCAKAR. Para trocar: Configurações → WhatsApp → Desconectar e ler o QR Code com o celular da empresa.
-5. **Segurança das credenciais**: trocar a senha do painel (`Locakar*2026`), a chave privada VAPID e as chaves do Resend e da Evolution, pois foram compartilhadas em conversa de texto.
+5. **Segurança das credenciais**: nenhuma senha, chave ou token fica neste documento. Valores ficam só nas variáveis de ambiente do provedor (ex.: `RESEND_API_KEY`, `EVOLUTION_API_KEY`, `VAPID_PRIVATE_KEY`). Uma credencial já publicada em versão anterior deve ser considerada exposta: siga `docs/entrega-frota-easy/resposta-credenciais.md`.
 6. **Revisão jurídica**: as cláusulas gerais do contrato são um modelo inicial e devem ser revisadas por um advogado.

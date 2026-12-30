@@ -50,3 +50,7 @@ next-env.d.ts
 .next-help/
 # Workers/modelos gerados de dependências versionadas por predev/prebuild.
 /public/vendor/crlv/
+
+# mapas do app web, só para os testes locais
+/.app-maps/
+/.evidencias/

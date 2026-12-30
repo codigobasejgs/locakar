@@ -9,16 +9,23 @@ const nextConfig: NextConfig = {
   // Evita que um package-lock.json em pasta-pai seja tomado como raiz do workspace.
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
+  // Só nos testes: mapas para saber quais ações das telas foram executadas (scripts/e2e/coverage.cjs).
+  productionBrowserSourceMaps: process.env.E2E_MAPS === "1",
   images: {
     remotePatterns: [{ protocol: "https", hostname: new URL(SUPABASE_URL).hostname, port: "", pathname: "/storage/v1/object/public/veiculos/**", search: "" }],
     maximumRedirects: 0,
   },
   // Captura de screenshots da Central de Ajuda roda num dev isolado (não disputa a pasta .next com outro dev).
   ...(process.env.HELP_DIST_DIR ? { distDir: process.env.HELP_DIST_DIR } : {}),
-  // Logo lido do disco pelas rotas que geram PDF (lib/pdf.ts).
+  // Logo do próprio site lido do disco pelas rotas que geram PDF (lib/server/org-logo.ts).
   outputFileTracingIncludes: {
-    "/api/email": ["./public/logos/locakar-logo-light.png"],
-    "/api/sign": ["./public/logos/locakar-logo-light.png"],
+    "/api/email": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/sign": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/contracts/*/external": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/contracts/*/signature": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/copilot": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/webhooks/autentique": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
+    "/api/webhooks/evolution": ["./public/logos/*.png", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
     // Ícones dos apps instaláveis: logos que vivem no próprio site (ex.: LOCAKAR).
     "/pwa/[slug]/[file]": ["./public/logos/*.{png,jpg,jpeg,webp}", "./public/brand/**/*.{png,jpg,jpeg,webp}"],
   },

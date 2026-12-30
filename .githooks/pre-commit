@@ -1,0 +1,3 @@
+#!/bin/sh
+# Ative uma vez por cópia: git config core.hooksPath .githooks
+exec node scripts/check-secrets.cjs --staged

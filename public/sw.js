@@ -8,7 +8,7 @@
  * Web Push (VAPID): evento "push" mostra a notificação; clique abre a tela certa do painel.
  * Troque VERSION a cada mudança relevante neste arquivo.
  */
-const VERSION = "v8";
+const VERSION = "v9";
 const PAGES = `locakar-pages-${VERSION}`;
 const STATIC = `locakar-static-${VERSION}`;
 const MEDIA = `locakar-media-${VERSION}`;
@@ -29,13 +29,23 @@ const PRECACHE = [
   "/icons/admin-192.png",
 ];
 
+/** Scripts e estilos da página sem conexão: sem eles o botão "Tentar novamente" e a volta automática não funcionam. */
+async function offlineAssets() {
+  const page = await (await caches.open(PAGES)).match(OFFLINE_URL);
+  if (!page) return;
+  const files = [...new Set((await page.text()).match(/\/_next\/static\/[\w./~-]+\.(?:js|css|woff2)/g) || [])];
+  const cache = await caches.open(STATIC);
+  await Promise.all(files.map((url) => cache.add(url).catch(() => {})));
+}
+
 self.addEventListener("install", (event) => {
   self.skipWaiting(); // Assume o controle imediatamente, limpando versões antigas do /admin
   event.waitUntil(
     caches
       .open(PAGES)
       // Falha individual não impede a instalação (ex.: rota indisponível no momento).
-      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => {})))),
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(new Request(url, { cache: "reload" })).catch(() => {}))))
+      .then(offlineAssets),
   );
 });
 
@@ -158,7 +168,7 @@ self.addEventListener("push", (event) => {
   const critical = data.severity === "critical";
   event.waitUntil(
     (async () => {
-      await self.registration.showNotification(data.title || "LOCAKAR", {
+      await self.registration.showNotification(data.title || "Aviso", {
         body: data.body || "",
         icon: url.startsWith("/admin") ? "/icons/admin-192.png" : "/icons/icon-192.png",
         badge: "/icons/badge-96.png",
