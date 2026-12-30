@@ -190,7 +190,8 @@ export default function PagamentosScreen() {
                 <Text style={[styles.amount, i.paid && { color: Colors.textMuted }, !i.paid && i.late && { color: Colors.danger }]}>{money(i.paid ? (i.amountPaid ?? i.amount) : i.total)}</Text>
               </View>
               {i.proofStatus === "rejected" && !i.paid && i.rejectionReason && <Text style={styles.rejected}>Motivo da recusa: {i.rejectionReason}</Text>}
-              {!i.paid && i.proofStatus !== "pending_review" && (
+              {i.disputed && !i.paid && <Text style={styles.muted}>Em análise pela locadora. Este valor não é cobrado até a decisão.</Text>}
+              {!i.paid && !i.disputed && i.proofStatus !== "pending_review" && (
                 anyMethod(i) ? (
                   <Button label={i.proofStatus === "rejected" ? "Pagar ou reenviar comprovante" : asaasFor(i) || cardEnabled || gateways.length ? "Pagar agora" : "Pagar com PIX"} size="sm" onPress={() => openInstallment(i)} />
                 ) : (
@@ -307,7 +308,7 @@ export default function PagamentosScreen() {
 
               {open && step === "proof" && image && (
                 <>
-                  {image.startsWith("pdf:") ? <Text style={styles.body}>Comprovante PDF anexado.</Text> : <Image source={{ uri: image }} style={styles.preview} accessibilityLabel="Prévia do comprovante" />}
+                  {image.startsWith("pdf:") ? <Text style={styles.body}>Comprovante PDF anexado.</Text> : <Image source={{ uri: image }} style={styles.preview} accessibilityRole="image" accessibilityLabel="Prévia do comprovante" />}
                   <Text style={[styles.muted, { textAlign: "center" }]}>Valor, data e recebedor precisam estar legíveis.</Text>
                   <Button label={sending ? "Enviando..." : `Enviar comprovante de ${money(open.total)}`} loading={sending} onPress={send} />
                   <Button label="Escolher outra imagem" variant="ghost" disabled={sending} onPress={() => setStep("pix")} />

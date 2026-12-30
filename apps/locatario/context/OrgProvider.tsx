@@ -31,7 +31,7 @@ export function OrgProvider({ children }: { children: React.ReactNode }) {
       if (!alive) return;
       // Link para locadora inexistente: volta para o padrão em vez de travar o app.
       if (!b && s !== DEFAULT_ORG) {
-        await setOrgSlug(DEFAULT_ORG);
+        await setOrgSlug(DEFAULT_ORG, false);
         setBrand(await fetchOrgBrand(API_URL, DEFAULT_ORG));
         setSlug(DEFAULT_ORG);
         return;
@@ -54,7 +54,7 @@ export function OrgProvider({ children }: { children: React.ReactNode }) {
     setBrand((cur) => ({ ...(cur ?? ({} as OrgBrand)), ...b }) as OrgBrand);
   }, []);
 
-  setOrgWhatsapp(brand?.whatsapp ?? null);
+  setOrgWhatsapp(brand?.whatsapp ?? null, slug === DEFAULT_ORG);
   // Web: o app instalado na tela de início leva o nome e o ícone desta locadora.
   useOrgAppHead(slug ?? "", brand?.name);
   if (!slug) return <View style={{ flex: 1, backgroundColor: "#050505" }} />;
@@ -66,7 +66,8 @@ export function useOrg() {
   return ctx ?? { slug: DEFAULT_ORG, brand: null, switchOrg: async () => {}, applyBrand: () => {} };
 }
 
-/** Nome exibido da locadora (fallback LOCAKAR). */
+/** Nome exibido da locadora aberta. */
 export function useBrandName() {
-  return useOrg().brand?.name || "LOCAKAR";
+  const { brand, slug } = useOrg();
+  return brand?.name || (slug === DEFAULT_ORG ? "LOCAKAR" : "Sua locadora");
 }

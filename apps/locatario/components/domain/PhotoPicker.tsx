@@ -1,10 +1,11 @@
 import { Camera, Image as ImageIcon, X } from "lucide-react-native";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Radius, Spacing, type ThemeColors } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeProvider";
 import { useThemedStyles } from "../../hooks/useThemedStyles";
-import { PermissionDenied, pickImage } from "../../services/upload";
+import { PermissionDenied, pickImage, storePhoto } from "../../services/upload";
+import { photoUri } from "../../services/photoStore";
 
 /**
  * Quadro de foto: câmera ou galeria (no navegador, só arquivo). Mostra a prévia e permite trocar/remover.
@@ -16,13 +17,23 @@ export function PhotoPicker({
   uri,
   onChange,
   onError,
+  owner,
 }: {
   label: string;
   hint?: string;
   uri: string | null;
   onChange: (uri: string | null) => void;
   onError: (message: string) => void;
+  /** Dona do rascunho: guarda a foto no aparelho e devolve a referência local em vez do arquivo temporário. */
+  owner?: string;
 }) {
+  const [shown, setShown] = useState<{ ref: string; uri: string | null } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    if (uri) photoUri(uri).then((u) => alive && setShown({ ref: uri, uri: u }), () => alive && setShown({ ref: uri, uri: null }));
+    return () => { alive = false; };
+  }, [uri]);
+  const lost = Boolean(uri && shown?.ref === uri && !shown.uri);
   const { colors: Colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [busy, setBusy] = useState(false);
@@ -30,7 +41,13 @@ export function PhotoPicker({
     setBusy(true);
     try {
       const picked = await pickImage(source);
-      if (picked) onChange(picked);
+      if (picked) {
+        try {
+          onChange(owner ? await storePhoto(owner, picked) : picked);
+        } catch (e) {
+          onError((e as Error).message || "Não foi possível guardar a foto.");
+        }
+      }
     } catch (e) {
       onError(e instanceof PermissionDenied ? e.message : "Não foi possível abrir a câmera/galeria.");
     }
@@ -50,8 +67,10 @@ export function PhotoPicker({
           </TouchableOpacity>
         )}
       </View>
-      {uri ? (
-        <Image source={{ uri }} style={styles.preview} accessibilityLabel={`Foto: ${label}`} />
+      {lost ? (
+        <Text style={styles.hint} accessibilityRole="alert">Esta foto não está mais neste aparelho. Remova e tire de novo.</Text>
+      ) : uri ? (
+        <Image source={shown?.ref === uri && shown.uri ? { uri: shown.uri } : undefined} style={styles.preview} accessibilityRole="image" accessibilityLabel={`Foto: ${label}`} />
       ) : (
         <View style={styles.actions}>
           {Platform.OS !== "web" && (

@@ -79,7 +79,7 @@ export default function ReservasScreen() {
         {(data?.fleet ?? []).map((v) => {
           const on = vehicleId === v.id;
           return (
-            <TouchableOpacity key={v.id} onPress={() => setVehicleId(v.id)} style={[styles.car, on && styles.carOn]} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={v.name}>
+            <TouchableOpacity key={v.id} onPress={() => setVehicleId(v.id)} style={[styles.car, on && styles.carOn]} accessibilityRole="radio" aria-checked={on} accessibilityLabel={v.name}>
               <Image source={{ uri: v.image.startsWith("http") ? v.image : `${API_URL}${v.image}` }} style={styles.carImage} resizeMode="contain" />
               <View style={{ flex: 1 }}>
                 <Text style={styles.title}>{v.name}</Text>

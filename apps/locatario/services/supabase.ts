@@ -35,6 +35,9 @@ const webStore = {
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || "https://hhqtpsqcurjwnubfoeuv.supabase.co";
 const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_6lqpcj-s2Gjz7Jm2juxpFg_3bIGwzNK";
 
+/** Aberto pelo link de "Esqueci minha senha". Lido antes de o cliente limpar o endereço. */
+export const openedForRecovery = Platform.OS === "web" && typeof window !== "undefined" && /(^|[#&?])type=recovery(&|$)/.test(window.location.hash);
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     storage: Platform.OS === "web" ? webStore : nativeStore,

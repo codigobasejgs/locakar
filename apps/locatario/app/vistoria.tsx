@@ -8,30 +8,18 @@ import { SignaturePad } from "../components/domain/SignaturePad";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Input } from "../components/ui/Input";
-import { DAMAGE_SLOT, FUEL, INSPECTION_ITEMS, INSPECTION_KIND, MAX_DAMAGE_PHOTOS, PHOTO_SLOTS, type FuelLevel } from "../constants/tenant";
+import { FUEL, INSPECTION_ITEMS, INSPECTION_KIND, MAX_DAMAGE_PHOTOS, PHOTO_SLOTS } from "../constants/tenant";
 import { Radius, Spacing, type ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeProvider";
 import { useThemedStyles } from "../hooks/useThemedStyles";
 import { useLocatario } from "../hooks/useLocatario";
-import { api } from "../services/api";
-import { readCache, removeCache, writeCache } from "../services/cache";
-import { newId, uploadImage } from "../services/upload";
+import { api, ApiError } from "../services/api";
+import { readCache, writeCache } from "../services/cache";
+import { newId } from "../services/upload";
 import { useBrandName } from "../context/OrgProvider";
+import { draftKey, flushInspections, sendInspection, type Draft } from "../services/inspectionQueue";
+import { isDemo } from "../services/demo";
 
-/** Rascunho salvo no aparelho a cada passo: sem internet no pátio, nada se perde. */
-interface Draft {
-  requestId: string;
-  rentalId: string;
-  kind: string;
-  km: string;
-  fuel: FuelLevel | null;
-  items: Record<string, { ok: boolean | null; note: string }>;
-  photos: Record<string, string>; // slot → uri local
-  damagePhotos: string[];
-  damages: string;
-  notes: string;
-  uploaded: Record<string, string>; // uri local → caminho no Storage (reenvio não sobe de novo)
-}
 
 const STEPS = ["Dados", "Quilometragem", "Combustível", "Checklist", "Fotos", "Avarias", "Assinatura", "Confirmar"];
 
@@ -57,22 +45,25 @@ export default function VistoriaScreen() {
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const params = useLocalSearchParams<{ kind?: string }>();
-  const { activeRental: rental, summary, refresh } = useLocatario();
+  const { session, activeRental: rental, summary, refresh } = useLocatario();
+  const owner = session?.user.id ?? "demo";
   const kind = params.kind && params.kind in INSPECTION_KIND ? params.kind : rental?.delivery ? "periodic" : "delivery";
-  const draftKey = `vistoria:${rental?.id}:${kind}`;
+  const key = draftKey(owner, rental?.id ?? "", kind);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [step, setStep] = useState(0);
   const [signature, setSignature] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"sent" | "queued" | null>(null);
   const loaded = useRef(false);
 
   useEffect(() => {
     if (!rental || loaded.current) return;
     loaded.current = true;
     (async () => {
-      const base = (await readCache<Draft>(draftKey)) ?? emptyDraft(rental.id, kind);
+      const base = (await readCache<Draft>(key)) ?? emptyDraft(rental.id, kind);
+      if (base.queued) { setDraft(base); setDone("queued"); return; }
+      if (base.problem) setMessage(`A vistoria não foi aceita: ${base.problem}`);
       // Fotos já enviadas pelo WhatsApp: entram no rascunho com o mesmo requestId e caminho (nada é reenviado).
       const wa = await api<{ draft: { requestId: string; photos: { slot: string; path: string; url: string }[] } | null }>(
         `/api/tenant/inspections?draft=${encodeURIComponent(rental.id)}&kind=${kind}`,
@@ -89,18 +80,29 @@ export default function VistoriaScreen() {
         uploaded[p.url] = p.path;
       }
       const next = { ...base, requestId: wa.requestId, photos, uploaded };
-      writeCache(draftKey, next);
+      writeCache(key, next);
       setDraft(next);
     })();
-  }, [rental, draftKey, kind]);
+  }, [rental, key, kind]);
 
   const update = (patch: Partial<Draft>) =>
     setDraft((d) => {
       if (!d) return d;
       const next = { ...d, ...patch };
-      writeCache(draftKey, next);
+      writeCache(key, next);
       return next;
     });
+
+  const retry = async () => {
+    setMessage(null);
+    setProgress("Enviando...");
+    await flushInspections(owner);
+    const now = await readCache<Draft>(key);
+    setProgress(null);
+    if (!now) { refresh(); setDone("sent"); }
+    else if (now.queued) setMessage("Ainda sem conexão com o servidor.");
+    else { setDraft(now); setDone(null); setStep(0); setMessage(`A vistoria não foi aceita: ${now.problem ?? "confira os dados"}`); }
+  };
 
   if (!rental || !summary) return <Screen><Text style={styles.body}>Nenhuma locação encontrada.</Text></Screen>;
   if (!draft) return <Screen loading>{null}</Screen>;
@@ -112,13 +114,17 @@ export default function VistoriaScreen() {
           <View style={styles.okCircle}>
             <Check color={Colors.success} size={32} />
           </View>
-          <Text style={styles.title}>Vistoria enviada</Text>
-          <Text style={[styles.body, { textAlign: "center" }]}>A {brandName} vai conferir as fotos. Você recebe um aviso quando for conferida.</Text>
+          <Text style={styles.title}>{done === "sent" ? "Vistoria enviada" : "Vistoria aguardando internet"}</Text>
+          <Text style={[styles.body, { textAlign: "center" }]}>{done === "sent" ? `A ${brandName} vai conferir as fotos. Você recebe um aviso quando for conferida.` : `Ainda não chegou à ${brandName}. As fotos estão guardadas neste aparelho e o envio acontece sozinho com o app aberto e a internet de volta. Não saia da conta antes disso.`}</Text>
+          {done === "queued" && <Button label="Tentar enviar agora" onPress={retry} loading={!!progress} style={{ alignSelf: "stretch" }} />}
+          {done === "queued" && message && <Text style={styles.error} accessibilityRole="alert">{message}</Text>}
           <Button label="Voltar" onPress={() => router.back()} style={{ alignSelf: "stretch" }} />
         </Card>
       </Screen>
     );
   }
+
+  if (draft.queued) return <Screen loading>{null}</Screen>;
 
   const km = Number(draft.km.replace(/\D/g, ""));
   const minKm = kind === "delivery" ? 0 : (rental.kmStart ?? rental.delivery?.km ?? 0);
@@ -143,40 +149,20 @@ export default function VistoriaScreen() {
   const send = async () => {
     setMessage(null);
     try {
-      // Sobe cada foto uma vez (reenvio após falha só sobe o que faltou).
-      const all: { slot: string; uri: string }[] = [
-        ...PHOTO_SLOTS.map((s) => ({ slot: s.key, uri: draft.photos[s.key] })),
-        ...draft.damagePhotos.map((uri) => ({ slot: DAMAGE_SLOT, uri })),
-      ];
-      const uploaded = { ...draft.uploaded };
-      for (const [n, p] of all.entries()) {
-        setProgress(`Enviando fotos (${n + 1} de ${all.length})...`);
-        if (!uploaded[p.uri]) {
-          uploaded[p.uri] = await uploadImage("vistorias", `${rental.id}/app/${draft.requestId}/${p.slot}_${n}.jpg`, p.uri);
-          update({ uploaded });
-        }
-      }
-      setProgress("Registrando a vistoria...");
-      await api("/api/tenant/inspections", {
-        method: "POST",
-        body: {
-          requestId: draft.requestId,
-          rentalId: rental.id,
-          kind,
-          km,
-          fuel: draft.fuel,
-          items: INSPECTION_ITEMS.map((i) => ({ key: i.key, ok: draft.items[i.key].ok, note: draft.items[i.key].note })),
-          photos: all.map((p) => ({ slot: p.slot, path: uploaded[p.uri] })),
-          damages: draft.damages,
-          notes: draft.notes,
-          signature,
-        },
-      });
-      await removeCache(draftKey);
+      await sendInspection(key, { ...draft, problem: undefined }, signature!, setProgress);
       refresh();
-      setDone(true);
+      setDone("sent");
     } catch (e) {
-      setMessage(`${(e as Error).message} Seu rascunho está salvo no celular: toque em Enviar de novo quando tiver internet.`);
+      const status = e instanceof ApiError ? e.status : 0;
+      if (isDemo || (status >= 400 && status < 500 && status !== 429)) setMessage((e as Error).message);
+      else {
+        // Falha passageira: fica assinada na fila deste aparelho e segue sozinha.
+        const now = (await readCache<Draft>(key)) ?? draft;
+        const queued = { ...now, problem: undefined, queued: { at: new Date().toISOString(), signature: signature! } };
+        await writeCache(key, queued);
+        setDraft(queued);
+        setDone("queued");
+      }
     }
     setProgress(null);
   };
@@ -188,7 +174,7 @@ export default function VistoriaScreen() {
           {INSPECTION_KIND[kind]} · passo {step + 1} de {STEPS.length}
         </Text>
         <Text style={styles.title}>{STEPS[step]}</Text>
-        <View style={styles.progress} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: STEPS.length, now: step + 1 }}>
+        <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={`Passo ${step + 1} de ${STEPS.length}`} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
           <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
         </View>
       </View>
@@ -216,7 +202,7 @@ export default function VistoriaScreen() {
       {step === 2 && (
         <View style={styles.fuelRow} accessibilityRole="radiogroup">
           {FUEL.map((f) => (
-            <TouchableOpacity key={f.key} onPress={() => update({ fuel: f.key })} style={[styles.fuel, draft.fuel === f.key && styles.fuelOn]} accessibilityRole="radio" accessibilityState={{ checked: draft.fuel === f.key }}>
+            <TouchableOpacity key={f.key} onPress={() => update({ fuel: f.key })} style={[styles.fuel, draft.fuel === f.key && styles.fuelOn]} accessibilityRole="radio" aria-checked={draft.fuel === f.key}>
               <Text style={[styles.fuelText, draft.fuel === f.key && { color: Colors.text }]}>{f.label}</Text>
             </TouchableOpacity>
           ))}
@@ -231,11 +217,11 @@ export default function VistoriaScreen() {
             <Card key={it.key} style={{ gap: Spacing.sm }}>
               <Text style={styles.itemLabel}>{it.label}</Text>
               <View style={{ flexDirection: "row", gap: Spacing.sm }}>
-                <TouchableOpacity onPress={() => set({ ok: true })} style={[styles.choice, v.ok === true && styles.choiceOk]} accessibilityRole="radio" accessibilityState={{ checked: v.ok === true }} accessibilityLabel={`${it.label}: OK`}>
+                <TouchableOpacity onPress={() => set({ ok: true })} style={[styles.choice, v.ok === true && styles.choiceOk]} accessibilityRole="radio" aria-checked={v.ok === true} accessibilityLabel={`${it.label}: OK`}>
                   <Check color={v.ok === true ? Colors.success : Colors.textMuted} size={18} />
                   <Text style={styles.choiceText}>OK</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => set({ ok: false })} style={[styles.choice, v.ok === false && styles.choiceBad]} accessibilityRole="radio" accessibilityState={{ checked: v.ok === false }} accessibilityLabel={`${it.label}: com problema`}>
+                <TouchableOpacity onPress={() => set({ ok: false })} style={[styles.choice, v.ok === false && styles.choiceBad]} accessibilityRole="radio" aria-checked={v.ok === false} accessibilityLabel={`${it.label}: com problema`}>
                   <X color={v.ok === false ? Colors.danger : Colors.textMuted} size={18} />
                   <Text style={styles.choiceText}>Problema</Text>
                 </TouchableOpacity>
@@ -249,7 +235,7 @@ export default function VistoriaScreen() {
 
       {step === 4 &&
         PHOTO_SLOTS.map((s) => (
-          <PhotoPicker key={s.key} label={s.label} hint={s.hint} uri={draft.photos[s.key] ?? null} onError={setMessage} onChange={(uri) => {
+          <PhotoPicker key={s.key} owner={owner} label={s.label} hint={s.hint} uri={draft.photos[s.key] ?? null} onError={setMessage} onChange={(uri) => {
             const photos = { ...draft.photos };
             if (uri) photos[s.key] = uri;
             else delete photos[s.key];
@@ -261,10 +247,10 @@ export default function VistoriaScreen() {
         <>
           <Input label="Avarias encontradas (se houver)" placeholder="Ex.: risco na porta traseira direita" value={draft.damages} onChangeText={(damages) => update({ damages })} multiline maxLength={1000} />
           {draft.damagePhotos.map((uri, n) => (
-            <PhotoPicker key={uri} label={`Foto da avaria ${n + 1}`} uri={uri} onError={setMessage} onChange={(u) => update({ damagePhotos: u ? draft.damagePhotos.map((x, i) => (i === n ? u : x)) : draft.damagePhotos.filter((_, i) => i !== n) })} />
+            <PhotoPicker key={uri} owner={owner} label={`Foto da avaria ${n + 1}`} uri={uri} onError={setMessage} onChange={(u) => update({ damagePhotos: u ? draft.damagePhotos.map((x, i) => (i === n ? u : x)) : draft.damagePhotos.filter((_, i) => i !== n) })} />
           ))}
           {draft.damagePhotos.length < MAX_DAMAGE_PHOTOS && (
-            <PhotoPicker label="Adicionar foto de avaria" hint="De perto, com boa luz." uri={null} onError={setMessage} onChange={(u) => u && update({ damagePhotos: [...draft.damagePhotos, u] })} />
+            <PhotoPicker owner={owner} label="Adicionar foto de avaria" hint="De perto, com boa luz." uri={null} onError={setMessage} onChange={(u) => u && update({ damagePhotos: [...draft.damagePhotos, u] })} />
           )}
           <Input label="Observações" placeholder={`Algo mais que a ${brandName} precisa saber?`} value={draft.notes} onChangeText={(notes) => update({ notes })} multiline maxLength={1000} />
         </>

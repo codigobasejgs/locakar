@@ -59,7 +59,7 @@ export default function DocumentosScreen() {
                 {doc.status === "rejected" && doc.rejectionReason ? ` · motivo: ${doc.rejectionReason}` : ""}
               </Text>
             )}
-            {doc?.url && !picked[kind] && <Image source={{ uri: doc.url }} style={styles.preview} resizeMode="contain" accessibilityLabel={info.label} />}
+            {doc?.url && !picked[kind] && <Image source={{ uri: doc.url }} style={styles.preview} resizeMode="contain" accessibilityRole="image" accessibilityLabel={info.label} />}
             {!pending && (
               <>
                 <PhotoPicker label={doc ? "Enviar nova foto" : "Foto do documento"} hint={info.hint} uri={picked[kind] ?? null} onError={(text) => setMessage({ kind, text })} onChange={(u) => setPicked((p) => ({ ...p, [kind]: u }))} />

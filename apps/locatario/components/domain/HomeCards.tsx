@@ -69,7 +69,7 @@ export function RentalStatusCard({
           </Text>
           {subtitle ? <Text style={[styles.carSub, { color: colors.textMuted }]}>{subtitle}</Text> : null}
         </View>
-        {image ? <Image source={{ uri: image }} style={styles.carImage} resizeMode="contain" accessibilityLabel={title} /> : null}
+        {image ? <Image source={{ uri: image }} style={styles.carImage} resizeMode="contain" accessibilityRole="image" accessibilityLabel={title} /> : null}
       </View>
       {status && <Badge label={status.label} tone={status.tone} />}
 

@@ -27,7 +27,7 @@ if (Platform.OS !== "web") {
 async function pushToken(ask: boolean): Promise<string | null> {
   if (Platform.OS === "web" || !Device.isDevice || !EAS_PROJECT_ID) return null;
   if (Platform.OS === "android") {
-    await Notifications.setNotificationChannelAsync("default", { name: "Avisos da LOCAKAR", importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync("default", { name: "Avisos da locadora", importance: Notifications.AndroidImportance.HIGH });
   }
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== "granted" && ask) status = (await Notifications.requestPermissionsAsync()).status;

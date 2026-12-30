@@ -1,3 +1,4 @@
+import { BrandLogo } from "../ui/BrandLogo";
 import { useRouter, type Href } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import {
@@ -16,7 +17,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react-native";
-import { Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { whatsappUrl } from "../../constants/company";
 import { Radius, SIDEBAR_WIDTH, Spacing, TAB_BAR_HEIGHT, Type } from "../../constants/theme";
@@ -24,6 +25,7 @@ import { useTheme } from "../../context/ThemeProvider";
 import { useLayout } from "../../hooks/useLayout";
 import { useLocatario } from "../../hooks/useLocatario";
 import { useBrandName } from "../../context/OrgProvider";
+import { pendingInspections } from "../../services/inspectionQueue";
 
 /** Abas do navegador (mesmos nomes de arquivo em app/(tabs)). */
 const TABS: Record<string, { label: string; short: string; icon: LucideIcon }> = {
@@ -73,7 +75,7 @@ function BottomBar({ state, navigation }: BottomTabBarProps) {
           <Pressable
             key={route.key}
             accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
+            aria-selected={focused}
             accessibilityLabel={tab.label}
             onPress={() => {
               const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
@@ -117,7 +119,7 @@ function NavItem({
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityState={{ selected: active }}
+      {...(active ? { "aria-current": "page" } : null)}
       onPress={onPress}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.navItem,
@@ -136,8 +138,8 @@ function NavItem({
 function Sidebar({ state, navigation }: BottomTabBarProps) {
   const brandName = useBrandName();
   const router = useRouter();
-  const { summary, signOut } = useLocatario();
-  const { colors, isDark, toggleTheme, logoSource } = useTheme();
+  const { session, summary, signOut } = useLocatario();
+  const { colors, isDark, toggleTheme } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
@@ -152,8 +154,8 @@ function Sidebar({ state, navigation }: BottomTabBarProps) {
         },
       ]}
     >
-      <Image source={logoSource} style={styles.sideLogo} resizeMode="contain" accessibilityLabel={`${brandName}`} />
-      <View style={styles.navGroup} accessibilityRole="menu">
+      <BrandLogo style={styles.sideLogo} />
+      <View style={styles.navGroup} role="navigation" accessibilityLabel="Menu">
         {state.routes.map((route, index) => {
           const tab = TABS[route.name];
           if (!tab || route.name === "perfil") return null;
@@ -187,7 +189,7 @@ function Sidebar({ state, navigation }: BottomTabBarProps) {
             />
           ) : null,
         )}
-        <NavItem label="Sair" icon={LogOut} onPress={signOut} />
+        <NavItem label="Sair" icon={LogOut} onPress={async () => { if (session && (await pendingInspections(session.user.id)).length) navigation.navigate("perfil"); else await signOut(); }} />
         <Text style={[styles.brandLine, { color: colors.textSubtle }]}>{brandName} · Locadora de veículos</Text>
       </View>
     </View>

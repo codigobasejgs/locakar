@@ -43,7 +43,7 @@ export default function InicioScreen() {
   const first = summary.client.name.split(" ")[0];
   const installments = activeRental?.installments ?? [];
   const next = nextToPay(installments);
-  const overdue = installments.filter((i) => !i.paid && i.late && i.proofStatus !== "pending_review");
+  const overdue = installments.filter((i) => !i.paid && !i.disputed && i.late && i.proofStatus !== "pending_review");
   const inReview = installments.filter((i) => i.proofStatus === "pending_review").length;
   const rejected = installments.filter((i) => !i.paid && i.proofStatus === "rejected");
   const cnhDays = summary.client.cnhExpiry ? Math.round((Date.parse(summary.client.cnhExpiry) - Date.parse(summary.today)) / 86_400_000) : null;

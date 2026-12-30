@@ -103,7 +103,9 @@ export default function SolicitarLocacaoScreen() {
     loaded.current = true;
     readCache<Draft>(DRAFT_KEY).then((saved) => {
       if (saved) {
-        setDraft((d) => ({ ...d, ...saved, vehicleId: params.vehicleId || saved.vehicleId || d.vehicleId }));
+        // Foto escolhida no navegador some ao recarregar a página: pede de novo em vez de falhar no envio.
+        const kept = (uri: string | null) => (uri?.startsWith("blob:") ? null : uri);
+        setDraft((d) => ({ ...d, ...saved, cnhFrontUri: kept(saved.cnhFrontUri), cnhBackUri: kept(saved.cnhBackUri), addressProofUri: kept(saved.addressProofUri), selfieUri: kept(saved.selfieUri), vehicleId: params.vehicleId || saved.vehicleId || d.vehicleId }));
       }
     });
     if (!fleet.length) {
@@ -117,6 +119,13 @@ export default function SolicitarLocacaoScreen() {
       writeCache(DRAFT_KEY, next);
       return next;
     });
+
+  /** Trocar a foto descarta o envio anterior dela. */
+  const photo = (field: "cnhFrontUri" | "cnhBackUri" | "addressProofUri" | "selfieUri", key: string) => (uri: string | null) => {
+    const uploaded = { ...draft.uploaded };
+    delete uploaded[key];
+    update({ [field]: uri, uploaded });
+  };
 
   const handleCep = async (val: string) => {
     const masked = maskCep(val);
@@ -268,7 +277,7 @@ export default function SolicitarLocacaoScreen() {
       <View>
         <Text style={styles.kicker}>Passo {step + 1} de {STEPS.length}</Text>
         <Text style={styles.title}>{STEPS[step]}</Text>
-        <View style={styles.progress} accessibilityRole="progressbar" accessibilityValue={{ min: 1, max: STEPS.length, now: step + 1 }}>
+        <View style={styles.progress} accessibilityRole="progressbar" accessibilityLabel={`Passo ${step + 1} de ${STEPS.length}`} aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
           <View style={[styles.progressFill, { width: `${((step + 1) / STEPS.length) * 100}%` }]} />
         </View>
       </View>
@@ -281,7 +290,7 @@ export default function SolicitarLocacaoScreen() {
             {fleet.map((v) => {
               const on = draft.vehicleId === v.id;
               return (
-                <TouchableOpacity key={v.id} onPress={() => update({ vehicleId: v.id })} style={[styles.carCard, on && styles.carCardOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                <TouchableOpacity key={v.id} onPress={() => update({ vehicleId: v.id })} style={[styles.carCard, on && styles.carCardOn]} accessibilityRole="radio" aria-checked={on}>
                   <Image source={{ uri: v.image.startsWith("http") ? v.image : `${API_URL}${v.image}` }} style={styles.carImg} resizeMode="contain" />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.carName}>{v.name}</Text>
@@ -322,7 +331,7 @@ export default function SolicitarLocacaoScreen() {
                 onPress={() => update({ planType: key })}
                 style={[styles.planBtn, draft.planType === key && styles.planBtnOn, { flexBasis: "48%" }]}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: draft.planType === key }}
+                aria-checked={draft.planType === key}
               >
                 <Text style={[styles.planText, draft.planType === key && styles.planTextOn]}>{label}</Text>
               </TouchableOpacity>
@@ -384,7 +393,7 @@ export default function SolicitarLocacaoScreen() {
             <Text style={styles.label}>Categoria da CNH</Text>
             <View style={styles.catsRow}>
               {CATEGORIES.map((cat) => (
-                <TouchableOpacity key={cat} onPress={() => update({ cnhCategory: cat })} style={[styles.catChip, draft.cnhCategory === cat && styles.catChipOn]} accessibilityRole="radio" accessibilityState={{ checked: draft.cnhCategory === cat }}>
+                <TouchableOpacity key={cat} onPress={() => update({ cnhCategory: cat })} style={[styles.catChip, draft.cnhCategory === cat && styles.catChipOn]} accessibilityRole="radio" aria-checked={draft.cnhCategory === cat}>
                   <Text style={[styles.catText, draft.cnhCategory === cat && { color: Colors.text }]}>{cat}</Text>
                 </TouchableOpacity>
               ))}
@@ -397,10 +406,10 @@ export default function SolicitarLocacaoScreen() {
       {/* Passo 3: Documentos */}
       {step === 3 && (
         <View style={{ gap: Spacing.md }}>
-          <PhotoPicker label="1. CNH (frente)" hint="Foto nítida com boa iluminação." uri={draft.cnhFrontUri} onError={setMessage} onChange={(uri) => update({ cnhFrontUri: uri })} />
-          <PhotoPicker label="2. CNH (verso)" hint="Mostre o verso completo da CNH." uri={draft.cnhBackUri} onError={setMessage} onChange={(uri) => update({ cnhBackUri: uri })} />
-          <PhotoPicker label="3. Comprovante de endereço" hint="Conta de água, luz ou internet dos últimos 3 meses no seu nome." uri={draft.addressProofUri} onError={setMessage} onChange={(uri) => update({ addressProofUri: uri })} />
-          <PhotoPicker label="4. Selfie com a CNH" hint="Segure sua CNH ao lado do rosto, mostrando que é você." uri={draft.selfieUri} onError={setMessage} onChange={(uri) => update({ selfieUri: uri })} />
+          <PhotoPicker label="1. CNH (frente)" hint="Foto nítida com boa iluminação." uri={draft.cnhFrontUri} onError={setMessage} onChange={photo("cnhFrontUri", "front")} />
+          <PhotoPicker label="2. CNH (verso)" hint="Mostre o verso completo da CNH." uri={draft.cnhBackUri} onError={setMessage} onChange={photo("cnhBackUri", "back")} />
+          <PhotoPicker label="3. Comprovante de endereço" hint="Conta de água, luz ou internet dos últimos 3 meses no seu nome." uri={draft.addressProofUri} onError={setMessage} onChange={photo("addressProofUri", "address")} />
+          <PhotoPicker label="4. Selfie com a CNH" hint="Segure sua CNH ao lado do rosto, mostrando que é você." uri={draft.selfieUri} onError={setMessage} onChange={photo("selfieUri", "selfie")} />
         </View>
       )}
 

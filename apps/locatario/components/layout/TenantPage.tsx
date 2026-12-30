@@ -1,13 +1,13 @@
+import { BrandLogo } from "../ui/BrandLogo";
 import { useRouter } from "expo-router";
 import { Moon, Sun } from "lucide-react-native";
 import React from "react";
-import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Radius, Spacing, Type } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeProvider";
 import { useLayout } from "../../hooks/useLayout";
 import { useLocatario } from "../../hooks/useLocatario";
-import { useBrandName } from "../../context/OrgProvider";
 
 /**
  * Página das abas: header (logo no celular, título no desktop), rolagem natural,
@@ -67,10 +67,9 @@ export function TenantPage({
 }
 
 function MobileHeader({ gutter }: { gutter: number }) {
-  const brandName = useBrandName();
   const router = useRouter();
   const { summary } = useLocatario();
-  const { colors, isDark, toggleTheme, logoSource } = useTheme();
+  const { colors, isDark, toggleTheme } = useTheme();
 
   const initials = (summary?.client.name ?? "")
     .split(" ")
@@ -90,7 +89,7 @@ function MobileHeader({ gutter }: { gutter: number }) {
         },
       ]}
     >
-      <Image source={logoSource} style={styles.logo} resizeMode="contain" accessibilityLabel={`${brandName}`} />
+      <BrandLogo style={styles.logo} />
 
       <View style={styles.headerRight}>
         <Pressable

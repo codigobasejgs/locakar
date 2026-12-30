@@ -58,7 +58,7 @@ export function Button({ label, variant = "primary", size = "md", loading = fals
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: off, busy: loading }}
+      aria-disabled={off} aria-busy={loading}
       style={({ pressed, hovered, focused }: State) => [
         styles.base,
         !gradient && [styles.row, styles[`size_${size}`], variantStyle],

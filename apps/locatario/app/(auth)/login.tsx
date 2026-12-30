@@ -1,8 +1,9 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { InstallAppCard } from "../../components/domain/InstallAppCard";
+import { BrandLogo } from "../../components/ui/BrandLogo";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Spacing, type ThemeColors } from "../../constants/theme";
@@ -14,7 +15,7 @@ import { useBrandName } from "../../context/OrgProvider";
 
 export default function LoginScreen() {
   const brandName = useBrandName();
-  const { colors: Colors, logoSource } = useTheme();
+  const { colors: Colors } = useTheme();
   const styles = useThemedStyles(makeStyles);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -52,7 +53,7 @@ export default function LoginScreen() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.header}>
-            <Image source={logoSource} style={styles.logo} resizeMode="contain" accessibilityLabel={brandName} />
+            <BrandLogo style={styles.logo} />
             <Text style={styles.title}>Entrar</Text>
             <Text style={styles.subtitle}>Acompanhe sua locação, pague com PIX e envie comprovantes.</Text>
           </View>

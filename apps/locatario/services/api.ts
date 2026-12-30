@@ -1,4 +1,4 @@
-import { currentOrgSlug } from "./org";
+import { chosenOrgSlug } from "./org";
 import { demoApi, isDemo } from "./demo";
 import { supabase } from "./supabase";
 
@@ -34,7 +34,7 @@ export async function api<T>(path: string, init: { method?: "GET" | "POST"; body
   try {
     res = await fetch(`${API_URL}${path}`, {
       method: init.method ?? "GET",
-      headers: { Authorization: `Bearer ${token}`, "x-org": currentOrgSlug(), ...(init.body ? { "Content-Type": "application/json" } : {}) },
+      headers: { Authorization: `Bearer ${token}`, ...(chosenOrgSlug() ? { "x-org": chosenOrgSlug()! } : {}), ...(init.body ? { "Content-Type": "application/json" } : {}) },
       body: init.body ? JSON.stringify(init.body) : undefined,
     });
   } catch {
@@ -65,6 +65,8 @@ export interface Installment {
   pixCode: string | null;
   proofStatus: ProofStatus;
   rejectionReason: string | null;
+  /** Contestação em análise: não é cobrada até a decisão. */
+  disputed?: boolean;
   /** Cobrança Asaas em aberto desta parcela (null = fluxo PIX/manual). */
   asaas?: { id: string; billingType: string | null; invoiceUrl: string | null } | null;
   infinitepay?: { id: string; url: string } | null;

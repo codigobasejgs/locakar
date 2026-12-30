@@ -31,7 +31,8 @@ export async function clearCache() {
   try {
     // Mantém a instalação e a locadora escolhida (o link de divulgação continua valendo após sair).
     const keep = [`${PREFIX}installation`, `${PREFIX}org_slug`];
-    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX) && !keep.includes(k) && !k.startsWith(`${PREFIX}org_brand:`));
+    // Rascunhos de vistoria são presos à conta: sessão vencida não apaga trabalho não enviado (sair da conta apaga, ver inspectionQueue).
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX) && !keep.includes(k) && !k.startsWith(`${PREFIX}org_brand:`) && !k.startsWith(`${PREFIX}vistoria:`));
     await AsyncStorage.multiRemove(keys);
   } catch {
     /* idem */

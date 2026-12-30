@@ -21,6 +21,9 @@ interface LocatarioContextValue {
   refreshing: boolean;
   /** Muda quando algo é atualizado (tempo real ou puxar para atualizar). */
   version: number;
+  /** Entrou pelo link de "Esqueci minha senha" e ainda não criou a senha nova. */
+  recovering: boolean;
+  recovered: () => void;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }

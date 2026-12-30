@@ -81,6 +81,10 @@ export function demoApi<T>(path: string, method: "GET" | "POST"): T {
     "/api/tenant/inspections": { inspections: [] },
     "/api/tenant/documents": { documents: [] },
     "/api/tenant/incidents": { incidents: [] },
+    "/api/tenant/rights": {
+      enabled: { deposits: true, disputes: true, privacy: true }, disputes: [], requests: [], possessions: [],
+      deposits: [{ rentalId: "demo-l1", statement: { totals: {}, entries: [{ id: "d1", kind: "received", cents: 80_000, status: "done", date: day(-35), reason: null, contest: null, resolution: null }] } }],
+    },
     "/api/tenant/reservations": { reservations: [], fleet: s.fleet },
   };
   return (data[base] ?? {}) as T;

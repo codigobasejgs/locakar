@@ -36,6 +36,7 @@
     },
     "web": {
       "output": "single",
+      "lang": "pt-BR",
       "favicon": "./assets/icon.png",
       "name": "App do Locatário",
       "shortName": "Locatário",

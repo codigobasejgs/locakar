@@ -43,7 +43,7 @@ export default function VeiculoScreen() {
   return (
     <Screen refreshing={refreshing} onRefresh={refresh} error={vehicle.error}>
       <Card style={{ padding: 0, overflow: "hidden" }}>
-        {image && <Image source={{ uri: image }} style={styles.image} resizeMode="contain" accessibilityLabel={v.name} />}
+        {image && <Image source={{ uri: image }} style={styles.image} resizeMode="contain" accessibilityRole="image" accessibilityLabel={v.name} />}
         <View style={{ padding: Spacing.md, gap: Spacing.md }}>
           <View>
             <Text style={styles.name}>{v.name}</Text>
@@ -86,7 +86,7 @@ export default function VeiculoScreen() {
           </Text>
           {i.adminNotes && <Text style={styles.note}>{brandName}: {i.adminNotes}</Text>}
           <View style={styles.thumbs}>
-            {i.photos.slice(0, 6).map((p, n) => (p.url ? <Image key={n} source={{ uri: p.url }} style={styles.thumb} accessibilityLabel={`Foto ${n + 1}`} /> : null))}
+            {i.photos.slice(0, 6).map((p, n) => (p.url ? <Image key={n} source={{ uri: p.url }} style={styles.thumb} accessibilityRole="image" accessibilityLabel={`Foto ${n + 1}`} /> : null))}
           </View>
         </Card>
       ))}

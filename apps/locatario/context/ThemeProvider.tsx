@@ -11,6 +11,7 @@ import {
   type ThemeName,
 } from "../constants/theme";
 import { readCache, writeCache } from "../services/cache";
+import { DEFAULT_ORG } from "../services/org";
 import { useOrg } from "./OrgProvider";
 
 interface ThemeContextValue {
@@ -20,8 +21,8 @@ interface ThemeContextValue {
   colors: ThemeColors;
   setMode: (mode: ThemeMode) => Promise<void>;
   toggleTheme: () => Promise<void>;
-  /** Logo da locadora (URL) ou o logo padrão empacotado. */
-  logoSource: number | { uri: string };
+  /** Logo da locadora (URL). O logo empacotado é da LOCAKAR e só vale para ela; null = mostrar o nome. */
+  logoSource: number | { uri: string } | null;
   /** Nome exibido da locadora. */
   brandName: string;
 }
@@ -64,7 +65,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const { brand } = useOrg();
+  const { brand, slug } = useOrg();
   const theme: ThemeName = useMemo(() => resolveTheme(mode, systemScheme), [mode, systemScheme]);
   // Antes do render dos filhos: quem ainda lê `Colors` direto já pega a paleta certa.
   setActiveTheme(theme);
@@ -98,8 +99,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const colors = useMemo(() => brandedPalette(theme === "light" ? LightPalette : DarkPalette, theme, brand), [theme, brand]);
   // Logo da locadora: no tema claro prefere a versão para fundo claro (logoLight é "para fundo claro").
   const remote = theme === "light" ? brand?.logoLight || brand?.logo : brand?.logo || brand?.logoLight;
-  const logoSource = useMemo(() => (remote ? { uri: remote } : theme === "light" ? LOGO_DARK : LOGO_LIGHT), [remote, theme]);
-  const brandName = brand?.name || "LOCAKAR";
+  const logoSource = useMemo(() => (remote ? { uri: remote } : slug !== DEFAULT_ORG ? null : theme === "light" ? LOGO_DARK : LOGO_LIGHT), [remote, theme, slug]);
+  const brandName = brand?.name || (slug === DEFAULT_ORG ? "LOCAKAR" : "Sua locadora");
 
   const value = useMemo(
     () => ({

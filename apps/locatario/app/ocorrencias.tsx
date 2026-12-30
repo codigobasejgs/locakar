@@ -1,5 +1,5 @@
 import { AlertTriangle, MessageCircle, Plus } from "lucide-react-native";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { PhotoPicker } from "../components/domain/PhotoPicker";
 import { Empty, Screen, SectionTitle } from "../components/domain/Screen";
@@ -31,6 +31,8 @@ export default function OcorrenciasScreen() {
   const [description, setDescription] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [requestId, setRequestId] = useState(newId);
+  // Foto que já subiu não sobe de novo ao tentar outra vez (o armazenamento não deixa sobrescrever).
+  const uploaded = useRef<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -43,13 +45,14 @@ export default function OcorrenciasScreen() {
     setSending(true);
     try {
       const paths = [];
-      for (const [n, uri] of photos.entries()) paths.push(await uploadImage("ocorrencias", `${summary.client.id}/${requestId}_${n}.jpg`, uri));
+      for (const uri of photos) paths.push((uploaded.current[uri] ??= await uploadImage("ocorrencias", `${summary.client.id}/${requestId}_${newId()}.jpg`, uri)));
       await api("/api/tenant/incidents", { method: "POST", body: { requestId, rentalId: r.id, category, description, photos: paths } });
       setForm(false);
       setCategory(null);
       setDescription("");
       setPhotos([]);
       setRequestId(newId());
+      uploaded.current = {};
       await reload();
     } catch (e) {
       setMessage((e as Error).message);
@@ -88,7 +91,7 @@ export default function OcorrenciasScreen() {
           <Text style={styles.cardTitle}>Novo relato · {r.vehicle?.plate}</Text>
           <View style={styles.chips} accessibilityRole="radiogroup">
             {Object.entries(INCIDENT_CATEGORY).map(([key, label]) => (
-              <TouchableOpacity key={key} onPress={() => setCategory(key)} style={[styles.chip, category === key && styles.chipOn]} accessibilityRole="radio" accessibilityState={{ checked: category === key }}>
+              <TouchableOpacity key={key} onPress={() => setCategory(key)} style={[styles.chip, category === key && styles.chipOn]} accessibilityRole="radio" aria-checked={category === key}>
                 <Text style={[styles.chipText, category === key && { color: Colors.text }]}>{label}</Text>
               </TouchableOpacity>
             ))}
@@ -128,7 +131,7 @@ export default function OcorrenciasScreen() {
             {i.photos.length > 0 && (
               <View style={styles.thumbs}>
                 {i.photos.map((src, n) => (
-                  <Image key={n} source={{ uri: src }} style={styles.thumb} accessibilityLabel={`Foto ${n + 1}`} />
+                  <Image key={n} source={{ uri: src }} style={styles.thumb} accessibilityRole="image" accessibilityLabel={`Foto ${n + 1}`} />
                 ))}
               </View>
             )}

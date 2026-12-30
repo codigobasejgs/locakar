@@ -93,7 +93,7 @@ export function AsaasPay({ installment, rentalId, methods, onPaid }: { installme
         <>
           {charge.billingType === "PIX" && (
             <>
-              {pix?.image ? <Image source={{ uri: pix.image }} style={styles.qr} accessibilityLabel="QR Code Pix" /> : <Text style={styles.muted}>Carregando QR Code...</Text>}
+              {pix?.image ? <Image source={{ uri: pix.image }} style={styles.qr} accessibilityRole="image" accessibilityLabel="QR Code Pix" /> : <Text style={styles.muted}>Carregando QR Code...</Text>}
               {pix?.payload && (
                 <>
                   <Text selectable style={styles.code} numberOfLines={3}>{pix.payload}</Text>

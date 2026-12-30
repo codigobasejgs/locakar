@@ -28,7 +28,14 @@ export interface OrgBrand {
 }
 
 let current = DEFAULT_ORG;
+/** A pessoa (ou o link) escolheu a locadora? O padrão do aplicativo não é escolha: ver chosenOrgSlug. */
+let chosen = false;
 export const currentOrgSlug = () => current;
+/**
+ * Locadora para o cabeçalho x-org. Sem escolha vai vazio e o servidor usa o cadastro que a pessoa já tem.
+ * Mandar o padrão criava, sem ela pedir, um cadastro com nome, CPF e telefone na LOCAKAR para cliente de outra locadora.
+ */
+export const chosenOrgSlug = () => (chosen ? current : null);
 
 function slugFromUrl(url: string | null) {
   if (!url) return null;
@@ -45,12 +52,14 @@ export async function initOrg(): Promise<string> {
     Platform.OS === "web" && typeof window !== "undefined" ? slugFromUrl(window.location.href) : slugFromUrl(await Linking.getInitialURL());
   const saved = await readCache<string>("org_slug");
   current = fromLink ?? (saved && SLUG.test(saved) ? saved : DEFAULT_ORG);
+  chosen = Boolean(fromLink) || current !== DEFAULT_ORG;
   if (current !== saved) await writeCache("org_slug", current);
   return current;
 }
 
-export async function setOrgSlug(slug: string) {
+export async function setOrgSlug(slug: string, explicit = true) {
   if (!SLUG.test(slug)) return;
+  chosen = explicit;
   current = slug;
   await writeCache("org_slug", slug);
 }

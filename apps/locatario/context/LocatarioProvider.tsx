@@ -3,11 +3,13 @@ import type { Session } from "@supabase/supabase-js";
 import { ApiError, api, type TenantSummary } from "../services/api";
 import { clearCache, readCache, writeCache } from "../services/cache";
 import { registerDevice, unregisterDevice } from "../services/device";
-import { supabase } from "../services/supabase";
+import { openedForRecovery, supabase } from "../services/supabase";
 import { LocatarioContext, type TenantState } from "../hooks/useLocatario";
 import { setOrgSlug } from "../services/org";
 import { isDemo } from "../services/demo";
 import { useOrg } from "./OrgProvider";
+import { addNetworkStateListener } from "expo-network";
+import { flushInspections, forgetInspections } from "../services/inspectionQueue";
 
 /** Tabelas que a equipe altera e o app mostra: mudou, a tela recarrega sozinha (Supabase Realtime + RLS). */
 const LIVE_TABLES = ["payment_receipts", "vehicle_incidents", "tenant_documents", "tenant_inspections"];
@@ -23,6 +25,9 @@ export function LocatarioProvider({ children }: { children: React.ReactNode }) {
   const [version, setVersion] = useState(0);
   const registered = useRef(false);
   const { applyBrand } = useOrg();
+  // Veio do link de redefinição: só segue para o app depois de criar a senha nova.
+  const [recovering, setRecovering] = useState(openedForRecovery);
+  const recovered = useCallback(() => setRecovering(false), []);
 
   const load = useCallback(async () => {
     try {
@@ -68,6 +73,7 @@ export function LocatarioProvider({ children }: { children: React.ReactNode }) {
       setSession(next);
       if (!next) {
         setSummary(null);
+        setRecovering(false);
         registered.current = false;
         setState("signed-out");
       } else if (event === "SIGNED_IN") {
@@ -87,6 +93,18 @@ export function LocatarioProvider({ children }: { children: React.ReactNode }) {
       registered.current = false; // tenta de novo na próxima atualização
     });
   }, [state, consent]);
+
+  // Fila de vistorias assinadas sem internet: tenta ao abrir, quando a rede volta e a cada minuto enquanto houver pendência.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (isDemo || !userId || state !== "ready") return;
+    let alive = true;
+    const run = () => flushInspections(userId).then((n) => { if (alive && n) { setVersion((v) => v + 1); load(); } }, () => {});
+    run();
+    const net = addNetworkStateListener((s) => { if (s.isConnected) run(); });
+    const timer = setInterval(run, 60_000);
+    return () => { alive = false; net.remove(); clearInterval(timer); };
+  }, [userId, state, load]);
 
   // Tempo real: aprovação de comprovante, resposta de ocorrência, documento conferido...
   const clientId = summary?.client.id;
@@ -124,12 +142,13 @@ export function LocatarioProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     await unregisterDevice(); // antes de sair: precisa do token para parar o push deste aparelho
+    if (userId) await forgetInspections(userId); // aparelho compartilhado: fotos e rascunhos saem junto
     await clearCache();
     await supabase.auth.signOut();
-  }, []);
+  }, [userId]);
 
   return (
-    <LocatarioContext.Provider value={{ session, state, summary, activeRental, error, offline, refreshing, version, refresh, signOut }}>
+    <LocatarioContext.Provider value={{ session, state, summary, activeRental, error, offline, refreshing, version, recovering, recovered, refresh, signOut }}>
       {children}
     </LocatarioContext.Provider>
   );

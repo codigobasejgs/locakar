@@ -1,19 +1,6 @@
 import type React from "react";
 import { useRouter, type Href } from "expo-router";
-import {
-  Building2,
-  CalendarDays,
-  ChevronRight,
-  FileText,
-  HelpCircle,
-  Laptop,
-  LogOut,
-  Moon,
-  ShieldCheck,
-  Sun,
-  TriangleAlert,
-  type LucideIcon,
-} from "lucide-react-native";
+import { Building2, CalendarDays, ChevronRight, FileText, HelpCircle, Laptop, LogOut, Moon, ShieldCheck, Sun, TriangleAlert, type LucideIcon, Scale } from "lucide-react-native";
 import { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { SectionHeader, TenantPage } from "../../components/layout/TenantPage";
@@ -26,6 +13,7 @@ import { Radius, Spacing, Type } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeProvider";
 import { useLocatario } from "../../hooks/useLocatario";
 import { useBrandName, useOrg } from "../../context/OrgProvider";
+import { pendingInspections } from "../../services/inspectionQueue";
 
 /** CNH: só os 4 últimos dígitos. */
 const hideCnh = (n: string) => {
@@ -52,7 +40,8 @@ function Row({ label, value }: { label: string; value: string }) {
 export default function PerfilScreen() {
   const brandName = useBrandName();
   const router = useRouter();
-  const { summary, signOut, refresh } = useLocatario();
+  const { session, summary, signOut, refresh } = useLocatario();
+  const [unsent, setUnsent] = useState(0);
   const { colors, mode, setMode } = useTheme();
   const { switchOrg, slug } = useOrg();
   const [confirmExit, setConfirmExit] = useState(false);
@@ -107,7 +96,7 @@ export default function PerfilScreen() {
                 key={opt.key}
                 onPress={() => setMode(opt.key)}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
+                aria-checked={active}
                 accessibilityLabel={`Tema ${opt.label}`}
                 style={({ pressed }) => [
                   styles.themeOption,
@@ -141,6 +130,7 @@ export default function PerfilScreen() {
             ["Meus documentos", "/documentos", <FileText key="d" color={colors.brandSoft} size={18} />],
             ["Multas", "/multas", <TriangleAlert key="m" color={colors.brandSoft} size={18} />],
             ["Reservas", "/reservas", <CalendarDays key="r" color={colors.brandSoft} size={18} />],
+            ["Caução, contestações e meus dados", "/direitos", <Scale key="x" color={colors.brandSoft} size={18} />],
             ["Privacidade e segurança", "/privacidade", <ShieldCheck key="p" color={colors.brandSoft} size={18} />],
           ] as [string, Href, React.ReactNode][]
         ).map(([label, href, icon], i) => (
@@ -177,7 +167,6 @@ export default function PerfilScreen() {
                 }}
                 style={({ pressed }) => [styles.menu, pressed && { backgroundColor: colors.surfaceHover }]}
                 accessibilityRole="button"
-                accessibilityState={{ selected: o.active }}
               >
                 <View style={[styles.menuIcon, { backgroundColor: colors.surfaceElevated }]}>
                   <Building2 color={o.active ? colors.brandSoft : colors.textMuted} size={18} />
@@ -206,14 +195,14 @@ export default function PerfilScreen() {
 
       {confirmExit ? (
         <Card style={{ gap: Spacing.sm }}>
-          <Text style={[styles.body, { color: colors.text }]}>Sair desta conta neste aparelho?</Text>
+          <Text style={[styles.body, { color: colors.text }]}>{unsent ? `Você tem ${unsent} vistoria(s) que ainda não chegou(aram) à locadora. Sair agora apaga as fotos e o rascunho deste aparelho.` : "Sair desta conta neste aparelho?"}</Text>
           <View style={{ flexDirection: "row", gap: Spacing.sm }}>
             <Button label="Cancelar" variant="ghost" onPress={() => setConfirmExit(false)} style={{ flex: 1 }} />
-            <Button label="Sair" variant="danger" onPress={signOut} style={{ flex: 1 }} />
+            <Button label={unsent ? "Sair e apagar" : "Sair"} variant="danger" onPress={signOut} style={{ flex: 1 }} />
           </View>
         </Card>
       ) : (
-        <Button label="Sair da conta" variant="ghost" icon={<LogOut color={colors.danger} size={18} />} onPress={() => setConfirmExit(true)} />
+        <Button label="Sair da conta" variant="ghost" icon={<LogOut color={colors.danger} size={18} />} onPress={async () => { setUnsent(session ? (await pendingInspections(session.user.id)).length : 0); setConfirmExit(true); }} />
       )}
 
       <Text style={[styles.version, { color: colors.textSubtle }]}>{brandName} · app do locatário 1.0.0</Text>

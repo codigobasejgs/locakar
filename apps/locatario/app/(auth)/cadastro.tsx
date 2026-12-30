@@ -78,15 +78,17 @@ export default function CadastroScreen() {
     setLoading(false);
     if (err) {
       if (err.status === 429 || /rate limit/i.test(err.message)) {
-        return setError("Limite de envio de e-mails atingido no Supabase. Desative 'Confirm email' em Authentication > Providers > Email no painel do Supabase para criar a conta na hora.");
+        return setError("Muitos cadastros ao mesmo tempo agora. Espere alguns minutos e toque em Criar conta de novo. O que você preencheu continua aqui.");
       }
       return setError(
         /registered|exists/i.test(err.message)
           ? "Já existe uma conta com este e-mail. Entre ou use \"Esqueci minha senha\"."
-          : err.message || "Não foi possível criar a conta. Tente de novo."
+          : "Não foi possível criar a conta. Confira a internet e tente de novo."
       );
     }
-    // Se "Confirm email" estiver desativado no Supabase, a conta já nasce confirmada e logada.
+    // Conta já existente: o servidor não revela o motivo, só devolve sem identidade. Nenhum e-mail sai.
+    if (signUpData.user && signUpData.user.identities?.length === 0) return setError("Já existe uma conta com este e-mail. Entre ou use \"Esqueci minha senha\".");
+    // Sem confirmação por e-mail exigida, a conta já nasce logada.
     if (signUpData.session) return;
     setSentTo(email.trim().toLowerCase());
   };

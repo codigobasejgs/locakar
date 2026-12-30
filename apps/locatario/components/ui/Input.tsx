@@ -25,6 +25,7 @@ export function Input({ label, error, hint, style, ...props }: InputProps) {
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         placeholderTextColor={Colors.textSubtle}
         style={[styles.input, error && styles.inputError, style]}
         {...props}
