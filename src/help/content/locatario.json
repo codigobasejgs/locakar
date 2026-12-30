@@ -202,8 +202,8 @@
     ],
     "minutes": 5,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-28",
+    "version": 2,
     "prerequisites": [
       "Veículo entregue e locação ativa."
     ],
@@ -232,10 +232,12 @@
     ],
     "tips": [
       "Se a conexão de internet oscilar durante as fotos, o aplicativo guarda seu rascunho no aparelho para você enviar assim que restabelecer o sinal.",
-      "Tire as fotos em local iluminado para garantir nitidez dos detalhes."
+      "Tire as fotos em local iluminado para garantir nitidez dos detalhes.",
+      "Sem internet? Continue e assine. A vistoria fica guardada neste aparelho, só na sua conta, e o envio acontece sozinho com o app aberto e a internet de volta."
     ],
     "warnings": [
-      "A assinatura com o dedo confirma a autenticidade das fotos e protege o locatário contra cobranças indevidas de avarias já existentes."
+      "A assinatura com o dedo confirma a autenticidade das fotos e protege o locatário contra cobranças indevidas de avarias já existentes.",
+      "Não saia da conta enquanto a vistoria estiver aguardando internet: sair apaga as fotos deste aparelho."
     ],
     "problems": [
       {

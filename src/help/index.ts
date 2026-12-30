@@ -6,9 +6,10 @@ import tenantExtra from "./content/locatario-extra.json";
 import account from "./content/conta.json";
 import basics from "./content/primeiros-passos.json";
 import troubleshooting from "./content/problemas.json";
+import modules from "./content/modulos.json";
 import type { HelpArticle } from "./types";
 
-export const articles = [...basics, ...operation, ...settings, ...payments, ...tenant, ...tenantExtra, ...account, ...troubleshooting] as HelpArticle[];
+export const articles = [...basics, ...operation, ...modules, ...settings, ...payments, ...tenant, ...tenantExtra, ...account, ...troubleshooting] as HelpArticle[];
 const names: Record<string, string> = {
   "primeiros-passos": "Primeiros passos", dashboard: "Dashboard", veiculos: "Veículos", clientes: "Clientes",
   reservas: "Reservas", locacoes: "Locações", contratos: "Contratos", pagamentos: "Pagamentos", financeiro: "Financeiro",
@@ -16,6 +17,7 @@ const names: Record<string, string> = {
   configuracoes: "Configurações", empresa: "Empresa", aparencia: "Aparência e marca", equipe: "Equipe e permissões",
   integracoes: "Integrações", notificacoes: "Notificações", seguranca: "Segurança", solicitacoes: "Solicitações",
   rastreamento: "Rastreamento", vistorias: "Vistorias", ocorrencias: "Ocorrências e documentos", locatario: "Guia do locatário",
+  "operacao-diaria": "Operação diária", juridico: "Jurídico",
   plataforma: "Super Admin", problemas: "Solução de problemas", conta: "Conta e acesso", textos: "Textos e mensagens",
 };
 export const categoryName = (slug: string) => names[slug] ?? slug;

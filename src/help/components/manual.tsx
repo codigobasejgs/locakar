@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { articles, categoriesOf, helpVersion } from "@/help";
-import { canReadArticle } from "@/help/access";
+import { canReadArticle, featureAvailable } from "@/help/access";
 import { useHelp } from "@/help/components/context";
 import { Breadcrumb } from "@/help/components/ui";
 import { glossaryFor } from "@/help/glossary";
@@ -17,7 +17,7 @@ import { glossaryFor } from "@/help/glossary";
  */
 export default function ManualPage() {
   const { access, base, brand } = useHelp();
-  const list = useMemo(() => articles.filter((a) => canReadArticle(a, access)), [access]);
+  const list = useMemo(() => articles.filter((a) => canReadArticle(a, access) && featureAvailable(a, access)), [access]);
   const chapters = useMemo(() => categoriesOf(list).map((c) => ({ ...c, items: list.filter((a) => a.category === c.slug) })), [list]);
   const terms = glossaryFor(access.audience);
   const title = access.audience === "tenant" ? "Guia completo do aplicativo" : "Manual completo do sistema";

@@ -146,8 +146,8 @@
     ],
     "minutes": 3,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Parcela pendente ou vencida."
     ],
@@ -159,7 +159,7 @@
       },
       {
         "title": "Passo 2 — Preencha os dados do recebimento",
-        "text": "Confira e preencha os campos:",
+        "text": "O valor já vem preenchido com o que falta receber. Confira e altere se precisar:",
         "fields": [
           {
             "name": "Valor recebido (R$)",

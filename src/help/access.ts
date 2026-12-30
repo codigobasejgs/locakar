@@ -7,9 +7,9 @@ export function canReadArticle(article: HelpArticle, access: HelpAccess) {
   if (article.audience === "platform") return access.platformAdmin;
   return Boolean(access.role && can(access.role, article.permission));
 }
-export function featureAvailable(article: HelpArticle, access: HelpAccess) {
-  return !article.feature || access.modules?.[article.feature] !== false;
-}
+/** Recurso do plano: ausente = disponível. Módulo opcional ("mod:..."): só quando a locadora tem ligado. */
+export const featureOn = (feature: string | undefined, access: HelpAccess) => !feature || (feature.startsWith("mod:") ? access.modules?.[feature] === true : access.modules?.[feature] !== false);
+export const featureAvailable = (article: HelpArticle, access: HelpAccess) => featureOn(article.feature, access);
 export function routeMatches(pattern: string, current: string) {
   const [path, hash] = current.split("#");
   const [base, expectedHash] = pattern.split("#");

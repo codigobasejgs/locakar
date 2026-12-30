@@ -12,7 +12,7 @@
     "prerequisites": ["E-mail válido que você acessa."],
     "steps": [
       { "title": "Entrar no painel", "text": "Acesse /admin/login, informe e-mail e senha e toque em Entrar. O painel abre na locadora ativa da sua conta." },
-      { "title": "Criar uma locadora nova", "text": "Em /plataforma/cadastro preencha os dados e toque para criar. A locadora começa em teste grátis de 30 dias.", "fields": [
+      { "title": "Criar uma locadora nova", "text": "Em /plataforma/cadastro preencha os dados e toque para criar. Abra o link de confirmação enviado ao seu e-mail e entre com a senha escolhida: a locadora é criada nesse primeiro acesso, em teste grátis de 30 dias.", "fields": [
         { "name": "Nome da sua locadora", "required": true, "description": "Nome exibido no painel e no app.", "example": "Locadora Exemplo" },
         { "name": "Endereço exclusivo no sistema", "required": true, "description": "Parte do link público (/l/endereco) e do app; letras minúsculas, números e hífen.", "example": "locadora-exemplo" },
         { "name": "WhatsApp de contato", "required": false, "description": "Telefone de atendimento." },

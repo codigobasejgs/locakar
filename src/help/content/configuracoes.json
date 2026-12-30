@@ -249,8 +249,8 @@
     ],
     "minutes": 4,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Perfil de Proprietário (owner) ou Administrador (admin)."
     ],
@@ -301,7 +301,7 @@
       },
       {
         "title": "Passo 5 — Aceite pelo colaborador",
-        "text": "O convidado abre o link /convite/[token], entra com a conta dele e confirma o aceite. Ele é adicionado à equipe imediatamente."
+        "text": "O convidado abre o link /convite/[token]. Se ainda não tem conta, cria a senha ali mesmo; se já tem, entra com ela. Se estiver conectado com outro e-mail, a página oferece sair. Depois do aceite ele entra na equipe na hora."
       }
     ],
     "tips": [
@@ -309,7 +309,7 @@
       "Para remover um colaborador desligado da empresa, clique no ícone de lixeira vermelha ao lado do nome dele."
     ],
     "warnings": [
-      "O convite só pode ser aceito pelo mesmo endereço de e-mail para o qual foi emitido: entrar com outro e-mail causará erro de permissão.",
+      "O convite só pode ser aceito com o mesmo e-mail para o qual foi emitido.",
       "O sistema não permite que você remova o seu próprio acesso."
     ],
     "problems": [
@@ -693,8 +693,8 @@
     ],
     "minutes": 5,
     "difficulty": "Intermediário",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-28",
+    "version": 2,
     "prerequisites": [
       "Conta cadastrada na tabela de Super Admins da plataforma (is_platform_admin)."
     ],
@@ -742,6 +742,14 @@
       {
         "title": "Passo 4 — Exclusão definitiva de locadoras",
         "text": "Caso uma locadora de testes ou cancelada precise ser apagada com todos os seus dados, digite o slug exato no campo de confirmação e confirme a exclusão. A locadora principal da plataforma é protegida contra exclusão acidental."
+      },
+      {
+        "title": "Passo 5 — Libere recursos por locadora",
+        "text": "Clique em Gerenciar e veja Recursos liberados. Tudo começa desligado. Ligue um por vez, com o motivo. Desligar esconde a tela e mantém os dados."
+      },
+      {
+        "title": "Passo 6 — Acompanhe a economia",
+        "text": "Em Economia da plataforma veja contratado, faturado, recebido e custos do mês. Custo não informado aparece como falta. Marque contas internas para tirá-las dos números."
       }
     ],
     "tips": [

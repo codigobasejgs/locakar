@@ -1,0 +1,1747 @@
+[
+  {
+    "slug": "principal-condutor",
+    "title": "Como registrar o principal condutor do veículo",
+    "description": "Acompanhe a indicação do motorista responsável de cada carro, com protocolo, pendências e histórico.",
+    "category": "multas",
+    "audience": "admin",
+    "permission": "read",
+    "keywords": [
+      "condutor",
+      "motorista",
+      "indicacao",
+      "detran",
+      "protocolo"
+    ],
+    "aliases": [
+      "indicar principal condutor",
+      "trocar motorista do carro"
+    ],
+    "routes": [
+      "/admin/condutores"
+    ],
+    "sources": [
+      "src/app/admin/condutores/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Veículo e motorista cadastrados."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Abra Principal condutor",
+        "text": "No menu lateral, clique em Principal condutor. Os números no topo mostram quantos veículos estão regulares, com pendência e sem indicação."
+      },
+      {
+        "title": "Passo 2 — Cadastre a indicação",
+        "text": "Clique em Nova indicação, escolha o veículo e o motorista, informe a situação, a data e o protocolo recebido do órgão de trânsito."
+      },
+      {
+        "title": "Passo 3 — Troque quando o motorista mudar",
+        "text": "Clique em Trocar motorista. A indicação atual é encerrada com a data de hoje e fica em Motoristas anteriores."
+      }
+    ],
+    "tips": [
+      "O aviso em amarelo aparece quando o motorista da locação em andamento é diferente do indicado."
+    ],
+    "warnings": [
+      "O painel não envia a indicação ao órgão de trânsito: faça a indicação no canal oficial e registre o protocolo aqui."
+    ],
+    "problems": [
+      {
+        "question": "A lista de motoristas está vazia",
+        "answer": "Cadastre o motorista em Clientes antes de fazer a indicação."
+      }
+    ],
+    "faq": [
+      {
+        "question": "Posso ter dois condutores indicados para o mesmo carro?",
+        "answer": "Não. Cada veículo tem uma indicação em aberto; a troca encerra a anterior."
+      }
+    ],
+    "related": [
+      "gerenciar-multas-transito",
+      "cadastrar-cliente"
+    ],
+    "result": "Cada veículo mostra quem está indicado, desde quando e com qual protocolo."
+  },
+  {
+    "slug": "importar-planilhas",
+    "title": "Como importar frota, clientes e contratos de uma planilha",
+    "description": "Traga dados de outro sistema com conferência antes de gravar e desfazer por lote.",
+    "category": "primeiros-passos",
+    "audience": "admin",
+    "permission": "settings",
+    "feature": "mod:importer",
+    "keywords": [
+      "importar",
+      "planilha",
+      "excel",
+      "csv",
+      "migrar"
+    ],
+    "aliases": [
+      "trazer dados de outro sistema",
+      "subir planilha de clientes"
+    ],
+    "routes": [
+      "/admin/importar"
+    ],
+    "sources": [
+      "src/app/admin/importar/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Escolha o tipo e baixe o modelo",
+        "text": "Abra Importar planilhas e escolha entre frota, clientes, contratos e saldos. Clique em Baixar modelo para ver as colunas esperadas."
+      },
+      {
+        "title": "Passo 2 — Envie o arquivo e confira as colunas",
+        "text": "Escolha um arquivo CSV ou XLSX. O sistema sugere qual coluna vai para cada campo. Ajuste o que estiver errado."
+      },
+      {
+        "title": "Passo 3 — Revise as linhas",
+        "text": "Cada linha aparece como nova, já existente ou com problema. Nada foi gravado até aqui. Corrija a planilha se houver erro e envie de novo."
+      },
+      {
+        "title": "Passo 4 — Grave o lote",
+        "text": "Confirme para gravar. O lote fica em Importações feitas, com a opção Desfazer."
+      }
+    ],
+    "tips": [
+      "Importe nesta ordem: frota, clientes, contratos e saldos. O contrato precisa do carro e do cliente.",
+      "Enviar o mesmo arquivo duas vezes não duplica os registros."
+    ],
+    "warnings": [
+      "Desfazer só remove o que não foi alterado nem usado depois da importação."
+    ],
+    "problems": [
+      {
+        "question": "Uma linha diz que o documento é inválido",
+        "answer": "Confira o CPF ou CNPJ na planilha. O Excel costuma apagar zeros à esquerda: formate a coluna como texto."
+      },
+      {
+        "question": "O arquivo não abre",
+        "answer": "Use CSV ou XLSX. Arquivos XLS antigos precisam ser salvos de novo como XLSX."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "cadastrar-veiculo",
+      "cadastrar-cliente"
+    ],
+    "result": "Os dados do sistema antigo ficam no painel, com registro de quem importou e quando."
+  },
+  {
+    "slug": "cotacoes-e-reserva-pelo-site",
+    "title": "Como receber cotações pelo site e transformar em reserva",
+    "description": "Defina grupos e tarifas, envie propostas com prazo e confirme a reserva depois do aceite.",
+    "category": "reservas",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:quotes",
+    "keywords": [
+      "cotacao",
+      "proposta",
+      "tarifa",
+      "sinal",
+      "site"
+    ],
+    "aliases": [
+      "orçamento de aluguel",
+      "cliente pediu preço",
+      "reserva pelo site"
+    ],
+    "routes": [
+      "/admin/cotacoes"
+    ],
+    "sources": [
+      "src/app/admin/cotacoes/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Cadastre grupos e tarifas",
+        "text": "Em Grupos de veículos crie o grupo e escolha os carros. Em Tarifas informe a diária por quantidade de dias e, se quiser, por período."
+      },
+      {
+        "title": "Passo 2 — Divulgue o link",
+        "text": "Em Regras do site copie o Link da vitrine. O cliente escolhe datas, grupo e adicionais e recebe a proposta na hora."
+      },
+      {
+        "title": "Passo 3 — Acompanhe a proposta",
+        "text": "Pedido sem preço espera você clicar em Alterar e gerar a proposta. Cada mudança cria uma versão nova e a anterior deixa de valer."
+      },
+      {
+        "title": "Passo 4 — Confirme a reserva",
+        "text": "Depois do aceite a vaga fica retida pelo tempo definido. Se houver sinal, confira o Pix e clique em Sinal recebido. Depois, Confirmar reserva."
+      }
+    ],
+    "tips": [
+      "Escolha uma validade curta para períodos de muita procura.",
+      "O cliente que já existe é reconhecido pelo CPF ou CNPJ, sem cadastro repetido."
+    ],
+    "warnings": [
+      "O sistema não confirma sozinho o Pix do sinal: confira o valor na sua conta antes de clicar em Sinal recebido."
+    ],
+    "problems": [
+      {
+        "question": "O cliente aceitou, mas não havia carro livre",
+        "answer": "A cotação vai para revisão. Ofereça outro grupo ou devolva o sinal. O valor recebido continua registrado."
+      },
+      {
+        "question": "O link diz que a locadora não recebe cotações",
+        "answer": "Cadastre pelo menos um grupo ativo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "criar-reserva"
+    ],
+    "result": "O cliente recebe preço e prazo por escrito e a reserva sai com o valor que ele aceitou."
+  },
+  {
+    "slug": "agenda-por-horario",
+    "title": "Como usar a agenda da frota por horário",
+    "description": "Veja entregas, devoluções, preparo e oficina na mesma linha do tempo e evite dois clientes no mesmo carro.",
+    "category": "reservas",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:scheduling",
+    "keywords": [
+      "agenda",
+      "horario",
+      "disponibilidade",
+      "preparo",
+      "calendario"
+    ],
+    "aliases": [
+      "ver carro livre por hora",
+      "quem fica com o carro amanhã"
+    ],
+    "routes": [
+      "/admin/agenda"
+    ],
+    "sources": [
+      "src/app/admin/agenda/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Abra a agenda",
+        "text": "Cada linha é um carro. As barras mostram locação, reserva, preparo, oficina e transferência."
+      },
+      {
+        "title": "Passo 2 — Escolha o período",
+        "text": "Use os botões no topo para mudar o dia, a semana ou voltar para Hoje. No celular a agenda vira uma lista por carro."
+      },
+      {
+        "title": "Passo 3 — Reserve com horário",
+        "text": "Clique em Reservar, escolha cliente, carro, retirada e devolução com hora. O tempo de preparo é somado no final."
+      }
+    ],
+    "tips": [
+      "Defina o tempo de preparo em cada unidade para contar limpeza e abastecimento."
+    ],
+    "warnings": [
+      "Reservas antigas, sem hora, continuam ocupando o dia inteiro."
+    ],
+    "problems": [
+      {
+        "question": "O sistema diz que o carro está ocupado",
+        "answer": "Abra a linha do carro e veja o que ocupa aquele horário. Pode ser preparo, oficina ou transferência."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "criar-reserva",
+      "fluxo-completo-locacao"
+    ],
+    "result": "A equipe enxerga conflitos antes de prometer o carro."
+  },
+  {
+    "slug": "troca-extensao-e-atraso",
+    "title": "Como trocar o carro, estender a locação ou resolver um atraso",
+    "description": "Veja quais atrasos atrapalham a próxima reserva e proponha a mudança com aceite do locatário.",
+    "category": "locacoes",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:swaps",
+    "keywords": [
+      "troca",
+      "extensao",
+      "atraso",
+      "aditivo",
+      "carro reserva"
+    ],
+    "aliases": [
+      "trocar o carro do cliente",
+      "aumentar o prazo da locação"
+    ],
+    "routes": [
+      "/admin/trocas"
+    ],
+    "sources": [
+      "src/app/admin/trocas/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Veja os riscos",
+        "text": "Em Próxima ação aparecem as locações que podem atrasar outra reserva, com o tempo que sobra."
+      },
+      {
+        "title": "Passo 2 — Proponha a mudança",
+        "text": "Clique em Trocar carro ou Estender. Informe motivo, horário e diferença de valor. O carro novo fica retido até a resposta."
+      },
+      {
+        "title": "Passo 3 — Envie o link",
+        "text": "Copie o link e mande ao locatário. Ele lê o texto, aceita ou recusa. Enquanto não responder, nada muda."
+      },
+      {
+        "title": "Passo 4 — Conclua na entrega",
+        "text": "Depois do aceite, clique em Concluir e informe a quilometragem dos dois carros."
+      }
+    ],
+    "tips": [
+      "Depois da troca, uma multa é atribuída ao carro certo pelo horário."
+    ],
+    "warnings": [
+      "O contrato original não é alterado: a mudança fica registrada como aditivo."
+    ],
+    "problems": [
+      {
+        "question": "O link venceu",
+        "answer": "Cancele a proposta e gere outra. A retenção do carro é liberada sozinha."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "criar-locacao-contrato"
+    ],
+    "result": "Prazo, carro e cobrança mudam juntos, com o aceite guardado."
+  },
+  {
+    "slug": "empresas-e-condutores",
+    "title": "Como alugar para empresas com condutores autorizados",
+    "description": "Separe quem paga de quem dirige, com centro de custo e autorização por período.",
+    "category": "clientes",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:corporate",
+    "keywords": [
+      "empresa",
+      "condutor",
+      "frota",
+      "centro de custo",
+      "pessoa juridica"
+    ],
+    "aliases": [
+      "alugar para pj",
+      "funcionario dirigindo o carro"
+    ],
+    "routes": [
+      "/admin/empresas"
+    ],
+    "sources": [
+      "src/app/admin/empresas/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Escolha a empresa",
+        "text": "Cadastre a empresa em Clientes com o CNPJ e selecione aqui."
+      },
+      {
+        "title": "Passo 2 — Autorize os condutores",
+        "text": "Clique em Autorizar, escolha a pessoa e o período. A CNH precisa estar válida."
+      },
+      {
+        "title": "Passo 3 — Informe quem está com cada carro",
+        "text": "Em Carros e condutores clique em Trocar condutor e informe a data e a hora."
+      },
+      {
+        "title": "Passo 4 — Defina pagador e centro de custo",
+        "text": "Clique em Pagador para separar os gastos por área da empresa."
+      }
+    ],
+    "tips": [
+      "Com este recurso ligado, a mesma empresa pode ter vários carros ao mesmo tempo."
+    ],
+    "warnings": [
+      "O condutor vê só o próprio uso, nunca os valores da empresa."
+    ],
+    "problems": [
+      {
+        "question": "A lista de condutores está vazia",
+        "answer": "Cadastre a pessoa em Clientes e depois autorize aqui."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "cadastrar-cliente",
+      "principal-condutor"
+    ],
+    "result": "Você sabe quem dirigia cada carro em cada dia."
+  },
+  {
+    "slug": "tarefas-da-equipe",
+    "title": "Como dividir tarefas e assumir conversas do WhatsApp",
+    "description": "Defina responsável, prazo e próxima ação. Assumir uma conversa pausa o robô.",
+    "category": "operacao-diaria",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:team_inbox",
+    "keywords": [
+      "tarefa",
+      "responsavel",
+      "prazo",
+      "equipe",
+      "atendimento"
+    ],
+    "aliases": [
+      "parar o robô do whatsapp",
+      "quem vai resolver"
+    ],
+    "routes": [
+      "/admin/tarefas"
+    ],
+    "sources": [
+      "src/app/admin/tarefas/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Crie a tarefa",
+        "text": "Clique em Nova tarefa, escreva o que precisa ser feito, escolha responsável e prazo."
+      },
+      {
+        "title": "Passo 2 — Acompanhe",
+        "text": "Use os filtros para ver só as suas, as atrasadas ou uma área. Clique em Começar e depois em Concluir."
+      },
+      {
+        "title": "Passo 3 — Assuma a conversa",
+        "text": "Em Conversas, clique em Assumir conversa. O robô para de responder na hora. Use Devolver ao robô quando terminar."
+      }
+    ],
+    "tips": [
+      "Escreva a próxima ação com um verbo: ligar, conferir, enviar."
+    ],
+    "warnings": [
+      "Enquanto alguém da equipe está na conversa, o robô não responde, nem para mensagens que já estavam na fila."
+    ],
+    "problems": [
+      {
+        "question": "O robô voltou a responder",
+        "answer": "Alguém clicou em Devolver ao robô. Assuma de novo se precisar."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "configurar-whatsapp-notificacoes"
+    ],
+    "result": "Nada fica sem dono e o cliente não recebe duas respostas diferentes."
+  },
+  {
+    "slug": "oficina-programada",
+    "title": "Como programar a oficina pela quilometragem",
+    "description": "Calcule a próxima revisão pelo uso real e pare o carro sem atrapalhar reservas.",
+    "category": "manutencao",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:predictive_maintenance",
+    "keywords": [
+      "revisao",
+      "quilometragem",
+      "oficina",
+      "preventiva",
+      "km"
+    ],
+    "aliases": [
+      "quando trocar o óleo",
+      "programar revisão"
+    ],
+    "routes": [
+      "/admin/oficina"
+    ],
+    "sources": [
+      "src/app/admin/oficina/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Veja as próximas revisões",
+        "text": "A lista mostra a data provável de cada carro, calculada pelo ritmo de uso."
+      },
+      {
+        "title": "Passo 2 — Registre a quilometragem",
+        "text": "Clique em Registrar km quando tiver uma leitura nova. Leitura menor que a anterior ou alta demais fica em Leituras para conferir."
+      },
+      {
+        "title": "Passo 3 — Programe a parada",
+        "text": "Clique em Programar parada. O horário entra na agenda e respeita as reservas existentes."
+      }
+    ],
+    "tips": [
+      "Quanto mais leituras, melhor a previsão. Aproveite entrega e devolução."
+    ],
+    "warnings": [
+      "A previsão usa o que foi registrado. Siga sempre o manual do fabricante."
+    ],
+    "problems": [
+      {
+        "question": "O carro não tem previsão",
+        "answer": "Falta uma segunda leitura de quilometragem ou o plano de revisão do veículo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "cadastrar-manutencao"
+    ],
+    "result": "A revisão acontece no momento certo, com o carro livre."
+  },
+  {
+    "slug": "comparar-vistorias",
+    "title": "Como comparar a vistoria de entrega com a de devolução",
+    "description": "Veja as fotos lado a lado, marque diferenças e registre orçamento e contestação.",
+    "category": "vistorias",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:guided_inspection",
+    "keywords": [
+      "avaria",
+      "comparar",
+      "fotos",
+      "dano",
+      "devolucao"
+    ],
+    "aliases": [
+      "carro voltou riscado",
+      "cobrar avaria"
+    ],
+    "routes": [
+      "/admin/vistorias"
+    ],
+    "sources": [
+      "src/app/admin/vistorias/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Escolha a locação",
+        "text": "As fotos da entrega e da devolução aparecem lado a lado, pelo mesmo ângulo."
+      },
+      {
+        "title": "Passo 2 — Marque a diferença",
+        "text": "Clique em Apontar diferença, toque no ponto da foto e descreva."
+      },
+      {
+        "title": "Passo 3 — Confirme e apresente",
+        "text": "Depois de conferir, clique em Confirmar, informe o orçamento e clique em Apresentar para mostrar ao locatário."
+      },
+      {
+        "title": "Passo 4 — Trate a contestação",
+        "text": "Se o locatário não concordar, clique em Contestado, registre o motivo e responda."
+      }
+    ],
+    "tips": [
+      "Tire as fotos sempre dos mesmos ângulos, com o carro limpo e boa luz."
+    ],
+    "warnings": [
+      "A foto original nunca é alterada: a marcação fica por cima."
+    ],
+    "problems": [
+      {
+        "question": "Falta foto de um ângulo",
+        "answer": "O ângulo aparece como ausente. Sem a foto da entrega não dá para afirmar que o dano é novo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "vistoria-entrega-devolucao"
+    ],
+    "result": "A cobrança de avaria tem foto, orçamento e a resposta do cliente."
+  },
+  {
+    "slug": "extrato-de-caucao",
+    "title": "Como controlar a caução do começo ao fim",
+    "description": "Registre recebimento, retenção com contestação e devolução no mesmo extrato.",
+    "category": "financeiro",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:deposits",
+    "keywords": [
+      "caucao",
+      "garantia",
+      "retencao",
+      "devolver",
+      "deposito"
+    ],
+    "aliases": [
+      "devolver caução",
+      "descontar da caução"
+    ],
+    "routes": [
+      "/admin/caucoes"
+    ],
+    "sources": [
+      "src/app/admin/caucoes/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-29",
+    "version": 2,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Abra o extrato",
+        "text": "Clique em Abrir extrato na locação. Aparecem recebido, retido e o que falta devolver."
+      },
+      {
+        "title": "Passo 2 — Registre o recebimento",
+        "text": "Clique em Recebida e informe valor, data e forma. Bloqueio no cartão vai em Garantia no cartão, porque não é dinheiro em caixa."
+      },
+      {
+        "title": "Passo 3 — Proponha a retenção",
+        "text": "Clique em Propor retenção com valor e motivo. O locatário vê no aplicativo e pode contestar."
+      },
+      {
+        "title": "Passo 4 — Decida e devolva",
+        "text": "Aprove ou desfaça a retenção e registre a Devolução do saldo."
+      }
+    ],
+    "tips": [
+      "Anexe o motivo com clareza: ele aparece para o locatário."
+    ],
+    "warnings": [
+      "O sistema registra a devolução, mas não faz a transferência bancária."
+    ],
+    "problems": [
+      {
+        "question": "Não consigo devolver o valor inteiro",
+        "answer": "Há uma retenção aguardando decisão. Decida primeiro."
+      },
+      {
+        "question": "Comprovante já usado com outro valor",
+        "answer": "O mesmo número de comprovante não pode entrar com outro valor ou em outra locação. Confira se o número foi digitado certo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "dar-baixa-pagamento"
+    ],
+    "result": "Recebido, retido e devolvido sempre fecham."
+  },
+  {
+    "slug": "conciliar-recebimentos",
+    "title": "Como conferir o que o banco e os provedores pagaram",
+    "description": "Encontre pagamento sem parcela, valor diferente e pagamento em duplicidade.",
+    "category": "financeiro",
+    "audience": "admin",
+    "permission": "finance",
+    "feature": "mod:reconciliation",
+    "keywords": [
+      "conciliacao",
+      "extrato",
+      "divergencia",
+      "ofx",
+      "taxa"
+    ],
+    "aliases": [
+      "conferir extrato do banco",
+      "pix sem identificação"
+    ],
+    "routes": [
+      "/admin/conciliacao"
+    ],
+    "sources": [
+      "src/app/admin/conciliacao/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Importe o extrato",
+        "text": "Clique em Importar extrato e escolha o arquivo OFX ou CSV. Pagamentos dos provedores entram sozinhos."
+      },
+      {
+        "title": "Passo 2 — Veja o que não bateu",
+        "text": "O que tem par certo é conciliado. O resto fica como sem parcela, divergente ou pagamento a mais."
+      },
+      {
+        "title": "Passo 3 — Resolva um por um",
+        "text": "Use Dar baixa para ligar a uma parcela, Está certo para aceitar a diferença, Registrar estorno ou Ignorar com motivo."
+      }
+    ],
+    "tips": [
+      "Importar o mesmo extrato de novo não repete lançamentos."
+    ],
+    "warnings": [
+      "Taxa do provedor não reduz o que o cliente pagou: ela aparece separada do valor bruto."
+    ],
+    "problems": [
+      {
+        "question": "O mesmo pagamento aparece duas vezes",
+        "answer": "Um veio do provedor e outro do extrato, em datas diferentes. Confira e ignore um deles com o motivo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "aprovar-comprovante-pix"
+    ],
+    "result": "Cada real que entrou tem uma explicação."
+  },
+  {
+    "slug": "pix-automatico",
+    "title": "Como preparar o Pix Automático",
+    "description": "Registre a autorização do locatário, o limite e o cancelamento.",
+    "category": "pagamentos",
+    "audience": "admin",
+    "permission": "finance",
+    "feature": "mod:auto_pix",
+    "keywords": [
+      "pix automatico",
+      "debito",
+      "autorizacao",
+      "recorrente"
+    ],
+    "aliases": [
+      "cobrar todo mês no pix",
+      "debito automatico"
+    ],
+    "routes": [
+      "/admin/pixautomatico"
+    ],
+    "sources": [
+      "src/app/admin/pixautomatico/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Registre o pedido",
+        "text": "Clique em Nova autorização, escolha a locação e o valor máximo por cobrança."
+      },
+      {
+        "title": "Passo 2 — Espere o aceite",
+        "text": "A autorização só vale depois que o locatário aprova no aplicativo do banco dele."
+      },
+      {
+        "title": "Passo 3 — Agende a cobrança",
+        "text": "Com a autorização ativa, clique em Agendar na parcela. O valor não pode passar do limite."
+      },
+      {
+        "title": "Passo 4 — Cancele quando precisar",
+        "text": "Clique em Cancelar. Cobranças agendadas deixam de ser enviadas."
+      }
+    ],
+    "tips": [
+      "Combine o limite com folga para multa e juros."
+    ],
+    "warnings": [
+      "O envio ao banco está desligado até a conta de recebimento ser aprovada para Pix Automático. Até lá a tela serve para preparar e simular."
+    ],
+    "problems": [
+      {
+        "question": "O botão Agendar está bloqueado",
+        "answer": "A autorização não está ativa, venceu ou a parcela foi contestada."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "integracao-asaas-cobrancas"
+    ],
+    "result": "Você sabe quem autorizou, até quanto e desde quando."
+  },
+  {
+    "slug": "margem-por-veiculo",
+    "title": "Como saber se o carro dá lucro e até onde dar desconto",
+    "description": "Veja ocupação, custo e margem por veículo e simule o preço mínimo.",
+    "category": "financeiro",
+    "audience": "admin",
+    "permission": "finance",
+    "feature": "mod:margins",
+    "keywords": [
+      "margem",
+      "lucro",
+      "preco minimo",
+      "desconto",
+      "ocupacao"
+    ],
+    "aliases": [
+      "quanto posso dar de desconto",
+      "carro dá lucro"
+    ],
+    "routes": [
+      "/admin/margem"
+    ],
+    "sources": [
+      "src/app/admin/margem/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Complete os custos",
+        "text": "No cadastro do veículo informe valor de compra, valor esperado de venda e custos fixos."
+      },
+      {
+        "title": "Passo 2 — Leia a tabela",
+        "text": "Cada carro mostra dias alugados, parados, em oficina e a margem do período."
+      },
+      {
+        "title": "Passo 3 — Simule o preço",
+        "text": "Em Simular preço mude a diária e a ocupação para ver a margem antes de prometer o desconto."
+      }
+    ],
+    "tips": [
+      "Carro na oficina não conta como disponível na ocupação comercial."
+    ],
+    "warnings": [
+      "Sem todos os custos informados, a margem aparece como parcial."
+    ],
+    "problems": [
+      {
+        "question": "A margem está parcial",
+        "answer": "A tela diz qual custo falta. Complete no cadastro do veículo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "relatorios-exportacao-csv"
+    ],
+    "result": "Desconto dado com base em número, não em palpite."
+  },
+  {
+    "slug": "fechamento-contabil",
+    "title": "Como fechar o mês e mandar para o contador",
+    "description": "Confira os lançamentos por natureza e gere um arquivo que não muda depois.",
+    "category": "financeiro",
+    "audience": "admin",
+    "permission": "finance",
+    "feature": "mod:closing",
+    "keywords": [
+      "fechamento",
+      "contador",
+      "contabil",
+      "exportar",
+      "mes"
+    ],
+    "aliases": [
+      "arquivo para o contador",
+      "fechar o mês"
+    ],
+    "routes": [
+      "/admin/fechamento"
+    ],
+    "sources": [
+      "src/app/admin/fechamento/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Confira o mês",
+        "text": "Escolha o mês e veja os totais por natureza, unidade e centro de custo. Clique em Conta para informar a conta contábil de cada natureza."
+      },
+      {
+        "title": "Passo 2 — Feche",
+        "text": "Clique em Fechar mês. Os números ficam congelados com data e responsável."
+      },
+      {
+        "title": "Passo 3 — Envie o arquivo",
+        "text": "Clique em Arquivo do contador e mande o CSV. Depois registre a conferência dele."
+      }
+    ],
+    "tips": [
+      "Resolva a conciliação antes de fechar."
+    ],
+    "warnings": [
+      "Se algo mudar depois, o mês seguinte recebe um ajuste. O arquivo antigo continua igual.",
+      "Este arquivo não é nota fiscal nem declaração."
+    ],
+    "problems": [
+      {
+        "question": "Um lançamento antigo mudou",
+        "answer": "Ele aparece como ajuste no mês aberto, com a referência ao original."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "relatorios-exportacao-csv"
+    ],
+    "result": "O contador recebe um mês fechado que confere com o painel."
+  },
+  {
+    "slug": "proprietarios-e-repasses",
+    "title": "Como calcular o repasse de donos de veículos",
+    "description": "Defina a participação por carro, apure o mês e libere o extrato.",
+    "category": "financeiro",
+    "audience": "admin",
+    "permission": "finance",
+    "feature": "mod:owners",
+    "keywords": [
+      "proprietario",
+      "repasse",
+      "investidor",
+      "participacao",
+      "comissao"
+    ],
+    "aliases": [
+      "carro de terceiros",
+      "pagar o dono do carro"
+    ],
+    "routes": [
+      "/admin/proprietarios"
+    ],
+    "sources": [
+      "src/app/admin/proprietarios/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Cadastre a pessoa e a participação",
+        "text": "Clique em Proprietário e depois em Participação. Informe carro, percentual, base e desde quando vale."
+      },
+      {
+        "title": "Passo 2 — Confira a apuração",
+        "text": "A Apuração do mês mostra o que foi recebido, os custos e o valor de cada um."
+      },
+      {
+        "title": "Passo 3 — Aprove e registre o pagamento",
+        "text": "Aprovar congela o mês. Depois da transferência, clique em Registrar pagamento."
+      },
+      {
+        "title": "Passo 4 — Libere o extrato",
+        "text": "Clique em Extrato, defina o prazo e depois em Copiar convite. Envie só para essa pessoa."
+      }
+    ],
+    "tips": [
+      "Mudou o percentual? Encerre a participação e crie outra. O passado não é recalculado."
+    ],
+    "warnings": [
+      "O sistema não faz transferência bancária.",
+      "O extrato nunca mostra o nome ou contato do locatário."
+    ],
+    "problems": [
+      {
+        "question": "A pessoa entra e não vê nada",
+        "answer": "Ela precisa abrir o convite com o mesmo e-mail cadastrado. O convite vale uma vez: gere outro se preciso."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "relatorios-exportacao-csv"
+    ],
+    "result": "Cada dono sabe quanto recebeu e por quê."
+  },
+  {
+    "slug": "casos-juridicos",
+    "title": "Como montar um caso com provas em ordem",
+    "description": "Reúna contrato, vistoria, cobrança e multa em uma linha do tempo e libere só este caso ao advogado.",
+    "category": "juridico",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:legal_cases",
+    "keywords": [
+      "caso",
+      "processo",
+      "advogado",
+      "prova",
+      "dossie"
+    ],
+    "aliases": [
+      "juntar provas para o advogado",
+      "cliente vai processar"
+    ],
+    "routes": [
+      "/admin/juridico"
+    ],
+    "sources": [
+      "src/app/admin/juridico/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Abra o caso",
+        "text": "Clique em Abrir caso, dê um título e escolha a locação. Vincule contrato, multa ou vistoria."
+      },
+      {
+        "title": "Passo 2 — Complete",
+        "text": "Anexe documentos, crie tarefas com prazo e anote. Nota restrita só aparece para o responsável, o dono e o administrador."
+      },
+      {
+        "title": "Passo 3 — Leia a linha do tempo",
+        "text": "Os fatos aparecem em ordem com a origem. O que falta aparece em destaque."
+      },
+      {
+        "title": "Passo 4 — Exporte ou convide",
+        "text": "Baixe o PDF de leitura ou o pacote com os arquivos originais. Para o advogado, clique em Liberar e depois em Copiar convite."
+      }
+    ],
+    "tips": [
+      "Vincule tudo no começo: documento anexado tarde é mais difícil de explicar."
+    ],
+    "warnings": [
+      "O sistema organiza provas. Quem orienta é o advogado.",
+      "O pacote traz os arquivos originais com o resumo digital de cada um."
+    ],
+    "problems": [
+      {
+        "question": "O pacote avisa que um arquivo mudou",
+        "answer": "O arquivo guardado não é igual ao registrado. O aviso fica escrito no índice. Fale com o advogado antes de usar."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "contestacoes-e-acordos",
+      "privacidade-e-preservacao"
+    ],
+    "result": "O advogado entende o caso sem pedir documento por documento."
+  },
+  {
+    "slug": "contestacoes-e-acordos",
+    "title": "Como tratar contestação, acordo e notificação",
+    "description": "Pause só a cobrança contestada, registre a decisão e formalize o acordo.",
+    "category": "juridico",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:disputes",
+    "keywords": [
+      "contestacao",
+      "acordo",
+      "notificacao",
+      "divida",
+      "parcelar"
+    ],
+    "aliases": [
+      "cliente não concorda com a cobrança",
+      "fazer acordo"
+    ],
+    "routes": [
+      "/admin/contestacoes"
+    ],
+    "sources": [
+      "src/app/admin/contestacoes/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Registre a contestação",
+        "text": "Clique em Contestação, escolha a parcela e escreva o motivo. A cobrança daquela parcela para em todos os canais."
+      },
+      {
+        "title": "Passo 2 — Decida",
+        "text": "Aceite ou não aceite, com a explicação. Não aceitando, a cobrança volta sem criar parcela repetida."
+      },
+      {
+        "title": "Passo 3 — Faça o acordo",
+        "text": "Clique em Acordo, escolha as parcelas e monte as novas. O sistema mostra a memória de cálculo. Só depois de aprovado e colocado em vigor as antigas são substituídas."
+      },
+      {
+        "title": "Passo 4 — Notifique",
+        "text": "Clique em Notificação, revise o texto e registre como e quando foi enviada."
+      }
+    ],
+    "tips": [
+      "O locatário também pode contestar pelo aplicativo."
+    ],
+    "warnings": [
+      "O texto é uma minuta: revise com o jurídico. O sistema não envia notificação sozinho."
+    ],
+    "problems": [
+      {
+        "question": "A parcela contestada continua no relatório",
+        "answer": "Ela continua em aberto, mas marcada como contestada e sem cobrança."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "casos-juridicos"
+    ],
+    "result": "Cada discussão tem motivo, decisão e data."
+  },
+  {
+    "slug": "multas-com-protocolo",
+    "title": "Como descobrir quem estava com o carro na hora da multa",
+    "description": "Compare o horário da infração com contratos e trocas e registre cada protocolo.",
+    "category": "multas",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:fine_protocol",
+    "keywords": [
+      "autuacao",
+      "multa",
+      "condutor",
+      "protocolo",
+      "recurso"
+    ],
+    "aliases": [
+      "quem levou a multa",
+      "indicar condutor da multa"
+    ],
+    "routes": [
+      "/admin/autuacoes"
+    ],
+    "sources": [
+      "src/app/admin/autuacoes/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Registre a multa",
+        "text": "Clique em Registrar multa ou em Ler PDF da notificação. A leitura acontece no seu aparelho: confira cada campo."
+      },
+      {
+        "title": "Passo 2 — Veja quem estava com o carro",
+        "text": "O sistema mostra as pessoas possíveis e a origem da informação. Sem hora, ou perto de uma troca, ele não escolhe por você."
+      },
+      {
+        "title": "Passo 3 — Confirme com evidência",
+        "text": "Clique em É este e descreva o que comprova."
+      },
+      {
+        "title": "Passo 4 — Acompanhe os prazos",
+        "text": "Registre indicação, defesa, recurso e pagamento. Para marcar como enviada é preciso informar o protocolo real."
+      }
+    ],
+    "tips": [
+      "Copie o prazo da notificação e marque que conferiu."
+    ],
+    "warnings": [
+      "O sistema não envia nada ao órgão de trânsito."
+    ],
+    "problems": [
+      {
+        "question": "Aparecem duas pessoas",
+        "answer": "A infração aconteceu perto da troca do carro. Confira as vistorias dos dois lados."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "gerenciar-multas-transito",
+      "principal-condutor"
+    ],
+    "result": "A indicação sai no prazo, com a pessoa certa e prova."
+  },
+  {
+    "slug": "revisar-clausulas-e-aditivos",
+    "title": "Como revisar cláusulas e fazer aditivos",
+    "description": "Guarde versões aprovadas, compare mudanças e confira o contrato antes de assinar.",
+    "category": "contratos",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:clause_review",
+    "keywords": [
+      "clausula",
+      "aditivo",
+      "revisao",
+      "versao",
+      "contrato"
+    ],
+    "aliases": [
+      "mudar cláusula do contrato",
+      "alterar contrato assinado"
+    ],
+    "routes": [
+      "/admin/clausulas"
+    ],
+    "sources": [
+      "src/app/admin/clausulas/page.tsx"
+    ],
+    "minutes": 5,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Cadastre a cláusula",
+        "text": "Clique em Nova cláusula. Ela começa como rascunho e vai para revisão."
+      },
+      {
+        "title": "Passo 2 — Compare",
+        "text": "Clique em Comparar para ver o que entrou e o que saiu entre versões."
+      },
+      {
+        "title": "Passo 3 — Aprove e coloque em vigor",
+        "text": "O dono ou administrador aprova com o parecer de quem revisou. Leve o texto aprovado para o seu modelo de contrato."
+      },
+      {
+        "title": "Passo 4 — Confira o contrato",
+        "text": "Escolha um contrato pendente. Campo vazio ou valor diferente da locação impede o envio."
+      },
+      {
+        "title": "Passo 5 — Faça o aditivo",
+        "text": "Para contrato já assinado, clique em Aditivo. O original continua intacto."
+      }
+    ],
+    "tips": [
+      "Registre no parecer o nome do advogado e a data."
+    ],
+    "warnings": [
+      "Com este recurso ligado, contrato com campo vazio ou parcela diferente não é emitido."
+    ],
+    "problems": [
+      {
+        "question": "O contrato não é emitido",
+        "answer": "Leia a mensagem: ela diz o campo ou o valor que não bate. Corrija na locação ou no cadastro e gere de novo."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "modelos-contrato-ia"
+    ],
+    "result": "Você sabe qual texto cada cliente assinou e quem aprovou."
+  },
+  {
+    "slug": "assinatura-govbr",
+    "title": "Como assinar um contrato pelo GOV.BR",
+    "description": "Gere o PDF, envie aos signatários e confira a assinatura no VALIDAR antes de concluir.",
+    "category": "contratos",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:external_signature",
+    "keywords": [
+      "govbr",
+      "assinatura",
+      "validar",
+      "iti",
+      "digital"
+    ],
+    "aliases": [
+      "assinar pelo gov.br",
+      "assinatura avançada"
+    ],
+    "routes": [
+      "/admin/assinaturas"
+    ],
+    "sources": [
+      "src/app/admin/assinaturas/page.tsx"
+    ],
+    "minutes": 4,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Gere o documento",
+        "text": "Clique em Novo documento e escolha o contrato. O PDF sai com código e versão no rodapé."
+      },
+      {
+        "title": "Passo 2 — Peça a assinatura",
+        "text": "Cada pessoa assina no Portal de assinatura com a própria conta GOV.BR, nível prata ou ouro, e devolve o arquivo."
+      },
+      {
+        "title": "Passo 3 — Envie o PDF assinado",
+        "text": "Clique em Enviar assinado. O contrato ainda não está concluído."
+      },
+      {
+        "title": "Passo 4 — Confira no VALIDAR",
+        "text": "Abra o VALIDAR, envie o arquivo e copie o resultado em Registrar conferência. Só conclui com resultado aprovado, código certo e todos os signatários."
+      }
+    ],
+    "tips": [
+      "Peça o arquivo baixado do portal. Foto ou PDF impresso perde a assinatura."
+    ],
+    "warnings": [
+      "Nunca peça login, senha ou código do GOV.BR de ninguém.",
+      "Enquanto este fluxo está aberto, os outros meios de assinatura ficam bloqueados."
+    ],
+    "problems": [
+      {
+        "question": "O VALIDAR está fora do ar",
+        "answer": "Registre como indeterminada e tente mais tarde. O contrato continua pendente."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "configurar-autentique-assinatura"
+    ],
+    "result": "O contrato só fica assinado depois de conferido."
+  },
+  {
+    "slug": "privacidade-e-preservacao",
+    "title": "Como responder pedidos de dados pessoais e preservar provas",
+    "description": "Registre o pedido, confirme a identidade, responda e proteja documentos de um processo.",
+    "category": "seguranca",
+    "audience": "admin",
+    "permission": "settings",
+    "feature": "mod:privacy",
+    "keywords": [
+      "lgpd",
+      "privacidade",
+      "dados pessoais",
+      "excluir",
+      "preservar"
+    ],
+    "aliases": [
+      "cliente pediu para apagar os dados",
+      "não deixar apagar documento"
+    ],
+    "routes": [
+      "/admin/privacidade"
+    ],
+    "sources": [
+      "src/app/admin/privacidade/page.tsx"
+    ],
+    "minutes": 5,
+    "difficulty": "Intermediário",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Registre o pedido",
+        "text": "O pedido pode vir do aplicativo ou da equipe, em Pedido. Cada um tem protocolo."
+      },
+      {
+        "title": "Passo 2 — Confirme e revise",
+        "text": "Confirme a identidade, baixe os Dados do titular e revise antes de entregar."
+      },
+      {
+        "title": "Passo 3 — Responda",
+        "text": "Responda ou negue com o motivo. A resposta aparece no aplicativo."
+      },
+      {
+        "title": "Passo 4 — Preserve o que está em disputa",
+        "text": "Clique em Preservar e escolha cliente, locação ou contrato. Enquanto valer, ninguém consegue excluir."
+      },
+      {
+        "title": "Passo 5 — Defina prazos",
+        "text": "No mapa de dados informe por quanto tempo guardar cada categoria. Sem aprovação, nada é descartado."
+      }
+    ],
+    "tips": [
+      "Defina uma data para rever cada preservação."
+    ],
+    "warnings": [
+      "Finalidade e base do mapa são sugestões: confirme com o encarregado ou o jurídico.",
+      "A simulação de descarte só conta. Ela não apaga nada."
+    ],
+    "problems": [
+      {
+        "question": "Não consigo excluir um cliente",
+        "answer": "Há uma preservação ativa ou contrato vinculado. Veja a lista de preservações."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "casos-juridicos"
+    ],
+    "result": "O pedido é respondido e a prova não se perde."
+  },
+  {
+    "slug": "unidades-e-patios",
+    "title": "Como trabalhar com mais de uma loja",
+    "description": "Cadastre unidades com horário e fuso próprios e transfira veículos.",
+    "category": "empresa",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:branches",
+    "keywords": [
+      "filial",
+      "patio",
+      "loja",
+      "transferencia",
+      "unidade"
+    ],
+    "aliases": [
+      "tenho duas lojas",
+      "mandar carro para outra loja"
+    ],
+    "routes": [
+      "/admin/unidades"
+    ],
+    "sources": [
+      "src/app/admin/unidades/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-29",
+    "version": 2,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Cadastre a unidade",
+        "text": "Clique em Nova unidade e informe endereço, horário de cada dia, fuso e tempo de preparo."
+      },
+      {
+        "title": "Passo 2 — Transfira um carro",
+        "text": "Clique em Transferir veículo e informe saída e chegada. O carro fica ocupado na agenda durante o caminho."
+      },
+      {
+        "title": "Passo 3 — Confirme saída e chegada",
+        "text": "Clique em Saiu e depois em Chegou. O carro muda de unidade só na chegada."
+      }
+    ],
+    "tips": [
+      "Uma unidade é a principal: ela recebe o que não tem unidade definida."
+    ],
+    "warnings": [
+      "O horário de retirada e devolução usa o fuso da unidade.",
+      "Na devolução, o carro passa a ser da unidade informada em 'Devolvido em', mesmo sem transferência."
+    ],
+    "problems": [
+      {
+        "question": "O cliente vai devolver em outra loja",
+        "answer": "Escolha a unidade de devolução na reserva. O carro passa a ficar disponível lá."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "agenda-por-horario"
+    ],
+    "result": "Cada loja vê a sua operação e os carros estão onde o sistema diz."
+  },
+  {
+    "slug": "alertas-do-rastreador",
+    "title": "Como usar os alertas do rastreador",
+    "description": "Veja leitura atrasada, quilometragem diferente e uso fora da locação.",
+    "category": "rastreamento",
+    "audience": "admin",
+    "permission": "operate",
+    "feature": "mod:telemetry_exceptions",
+    "keywords": [
+      "rastreador",
+      "gps",
+      "alerta",
+      "hodometro",
+      "telemetria"
+    ],
+    "aliases": [
+      "carro andou sem contrato",
+      "rastreador parado"
+    ],
+    "routes": [
+      "/admin/telemetria"
+    ],
+    "sources": [
+      "src/app/admin/telemetria/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Comece pelo que precisa de atenção",
+        "text": "A lista mostra o motivo, a hora da leitura e o que conferir."
+      },
+      {
+        "title": "Passo 2 — Confira a idade da leitura",
+        "text": "Leitura antiga aparece como antiga. Não use para dizer onde o carro está agora."
+      },
+      {
+        "title": "Passo 3 — Registre a quilometragem",
+        "text": "Se o painel do carro mostra outro número, clique em Registrar km."
+      }
+    ],
+    "tips": [
+      "Ligue o alerta a uma tarefa quando alguém precisar agir."
+    ],
+    "warnings": [
+      "Somente leitura: por aqui nenhum comando é enviado ao veículo."
+    ],
+    "problems": [
+      {
+        "question": "O carro aparece fora da locação",
+        "answer": "Pode ser transferência ou teste da oficina. Confira a agenda antes de ligar para o cliente."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "monitoramento-frota-selsyn"
+    ],
+    "result": "Problema de rastreador vira tarefa, não surpresa."
+  },
+  {
+    "slug": "fontes-publicas",
+    "title": "Como consultar feriados, municípios e preço de combustível",
+    "description": "Veja dados públicos com data e origem, e importe a série da ANP.",
+    "category": "integracoes",
+    "audience": "admin",
+    "permission": "read",
+    "feature": "mod:public_sources",
+    "keywords": [
+      "feriado",
+      "municipio",
+      "combustivel",
+      "anp",
+      "fonte"
+    ],
+    "aliases": [
+      "preço médio da gasolina",
+      "é feriado"
+    ],
+    "routes": [
+      "/admin/fontes"
+    ],
+    "sources": [
+      "src/app/admin/fontes/page.tsx"
+    ],
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "prerequisites": [
+      "Recurso liberado para a sua locadora."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Consulte",
+        "text": "Escolha feriado ou município. Cada resposta mostra a fonte e quando foi buscada."
+      },
+      {
+        "title": "Passo 2 — Importe o combustível",
+        "text": "Baixe a planilha de preços no site da ANP e clique em Importar planilha."
+      },
+      {
+        "title": "Passo 3 — Ligue só o que usa",
+        "text": "Em Fontes ligadas o dono ou administrador escolhe quais ficam ativas."
+      }
+    ],
+    "tips": [
+      "Se a fonte cair, o sistema mostra a última resposta guardada, com a data."
+    ],
+    "warnings": [
+      "São referências. Feriado municipal e preço do seu posto precisam ser conferidos."
+    ],
+    "problems": [
+      {
+        "question": "A consulta não responde",
+        "answer": "A fonte pode estar fora do ar. Tente mais tarde: isso não trava o resto do painel."
+      }
+    ],
+    "faq": [
+      {
+        "question": "O que acontece se este recurso for desligado?",
+        "answer": "A tela some e nada novo é gravado. Os dados ficam guardados e voltam quando o recurso é ligado de novo."
+      }
+    ],
+    "related": [
+      "configurar-tabela-fipe"
+    ],
+    "result": "Você sabe de onde veio cada número e de quando ele é."
+  }
+]

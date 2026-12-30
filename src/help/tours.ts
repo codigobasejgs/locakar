@@ -1,19 +1,19 @@
 import { can } from "@/lib/permissions";
-import { routeMatches } from "./access";
+import { routeMatches, featureOn } from "./access";
 import { searchArticles, tokens } from "./search";
 import type { HelpAccess, HelpArticle, TourDef, TourStep } from "./types";
 
 /** Tour visível para o perfil: permissão real do papel + módulo do plano (plano sem o módulo = tour oculto). */
 export function canTakeTour(tour: TourDef, access: HelpAccess) {
   if (access.audience !== "admin" || !access.role) return false;
-  return can(access.role, tour.permission) && (!tour.feature || access.modules?.[tour.feature] !== false);
+  return can(access.role, tour.permission) && featureOn(tour.feature, access);
 }
 export const visibleTours = (tours: TourDef[], access: HelpAccess) => tours.filter((t) => canTakeTour(t, access));
 
 /** Passos que a pessoa pode ver: tira os de telas sem permissão ou fora do plano; no modo rápido, só os marcados. */
 export function tourSteps(tour: TourDef, access: HelpAccess, mode: "quick" | "full"): TourStep[] {
   const allowed = tour.steps.filter(
-    (s) => (!s.permission || (access.role && can(access.role, s.permission))) && (!s.feature || access.modules?.[s.feature] !== false),
+    (s) => (!s.permission || (access.role && can(access.role, s.permission))) && featureOn(s.feature, access),
   );
   const quick = allowed.filter((s) => s.quick);
   return mode === "quick" && quick.length ? quick : allowed;

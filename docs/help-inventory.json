@@ -1,8 +1,54 @@
 {
   "appVersion": "0.1.0",
-  "generatedAt": "2026-10-05T13:58:45.070Z",
+  "generatedAt": "2026-12-29T00:55:29.322Z",
   "note": "Inventário estrutural. Campos calculados, permissões e efeitos precisam de auditoria humana. Cobertura por rota não comprova cobertura de cada ação.",
   "pages": [
+    {
+      "file": "src/app/admin/agenda/page.tsx",
+      "route": "/admin/agenda",
+      "articles": [
+        "agenda-por-horario"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/assinatura/page.tsx",
+      "route": "/admin/assinatura",
+      "articles": [],
+      "tour": false
+    },
+    {
+      "file": "src/app/admin/assinaturas/page.tsx",
+      "route": "/admin/assinaturas",
+      "articles": [
+        "assinatura-govbr"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/autuacoes/page.tsx",
+      "route": "/admin/autuacoes",
+      "articles": [
+        "multas-com-protocolo"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/caucoes/page.tsx",
+      "route": "/admin/caucoes",
+      "articles": [
+        "extrato-de-caucao"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/clausulas/page.tsx",
+      "route": "/admin/clausulas",
+      "articles": [
+        "revisar-clausulas-e-aditivos"
+      ],
+      "tour": true
+    },
     {
       "file": "src/app/admin/clients/page.tsx",
       "route": "/admin/clients",
@@ -12,10 +58,64 @@
       "tour": true
     },
     {
+      "file": "src/app/admin/conciliacao/page.tsx",
+      "route": "/admin/conciliacao",
+      "articles": [
+        "conciliar-recebimentos"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/condutores/page.tsx",
+      "route": "/admin/condutores",
+      "articles": [
+        "principal-condutor"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/contestacoes/page.tsx",
+      "route": "/admin/contestacoes",
+      "articles": [
+        "contestacoes-e-acordos"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/conversas/page.tsx",
+      "route": "/admin/conversas",
+      "articles": [],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/cotacoes/page.tsx",
+      "route": "/admin/cotacoes",
+      "articles": [
+        "cotacoes-e-reserva-pelo-site"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/empresas/page.tsx",
+      "route": "/admin/empresas",
+      "articles": [
+        "empresas-e-condutores"
+      ],
+      "tour": true
+    },
+    {
       "file": "src/app/admin/expenses/page.tsx",
       "route": "/admin/expenses",
       "articles": [
         "cadastrar-despesa"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/fechamento/page.tsx",
+      "route": "/admin/fechamento",
+      "articles": [
+        "fechamento-contabil"
       ],
       "tour": true
     },
@@ -37,10 +137,34 @@
       "tour": true
     },
     {
+      "file": "src/app/admin/fontes/page.tsx",
+      "route": "/admin/fontes",
+      "articles": [
+        "fontes-publicas"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/importar/page.tsx",
+      "route": "/admin/importar",
+      "articles": [
+        "importar-planilhas"
+      ],
+      "tour": true
+    },
+    {
       "file": "src/app/admin/incidents/page.tsx",
       "route": "/admin/incidents",
       "articles": [
         "conferir-ocorrencias-documentos"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/juridico/page.tsx",
+      "route": "/admin/juridico",
+      "articles": [
+        "casos-juridicos"
       ],
       "tour": true
     },
@@ -61,6 +185,14 @@
       "tour": true
     },
     {
+      "file": "src/app/admin/margem/page.tsx",
+      "route": "/admin/margem",
+      "articles": [
+        "margem-por-veiculo"
+      ],
+      "tour": true
+    },
+    {
       "file": "src/app/admin/monitoring/page.tsx",
       "route": "/admin/monitoring",
       "articles": [
@@ -73,6 +205,14 @@
       "route": "/admin/notes",
       "articles": [
         "registro-anotacoes-ocorrencias"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/oficina/page.tsx",
+      "route": "/admin/oficina",
+      "articles": [
+        "oficina-programada"
       ],
       "tour": true
     },
@@ -103,9 +243,34 @@
       "route": "/admin",
       "articles": [
         "visao-360-veiculo",
+        "proximas-acoes-painel",
         "primeiros-passos-visao-geral",
         "onboarding-checklist-locadora",
         "por-que-nao-consigo"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/pixautomatico/page.tsx",
+      "route": "/admin/pixautomatico",
+      "articles": [
+        "pix-automatico"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/privacidade/page.tsx",
+      "route": "/admin/privacidade",
+      "articles": [
+        "privacidade-e-preservacao"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/proprietarios/page.tsx",
+      "route": "/admin/proprietarios",
+      "articles": [
+        "proprietarios-e-repasses"
       ],
       "tour": true
     },
@@ -172,6 +337,38 @@
       "tour": true
     },
     {
+      "file": "src/app/admin/tarefas/page.tsx",
+      "route": "/admin/tarefas",
+      "articles": [
+        "tarefas-da-equipe"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/telemetria/page.tsx",
+      "route": "/admin/telemetria",
+      "articles": [
+        "alertas-do-rastreador"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/trocas/page.tsx",
+      "route": "/admin/trocas",
+      "articles": [
+        "troca-extensao-e-atraso"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/unidades/page.tsx",
+      "route": "/admin/unidades",
+      "articles": [
+        "unidades-e-patios"
+      ],
+      "tour": true
+    },
+    {
       "file": "src/app/admin/vehicles/page.tsx",
       "route": "/admin/vehicles",
       "articles": [
@@ -179,6 +376,14 @@
         "cadastrar-veiculo",
         "editar-excluir-veiculo",
         "visao-360-veiculo"
+      ],
+      "tour": true
+    },
+    {
+      "file": "src/app/admin/vistorias/page.tsx",
+      "route": "/admin/vistorias",
+      "articles": [
+        "comparar-vistorias"
       ],
       "tour": true
     },
@@ -199,11 +404,35 @@
       "tour": false
     },
     {
+      "file": "src/app/cotacao/[token]/page.tsx",
+      "route": "/cotacao/[token]",
+      "articles": [],
+      "tour": false
+    },
+    {
+      "file": "src/app/demo/page.tsx",
+      "route": "/demo",
+      "articles": [],
+      "tour": false
+    },
+    {
+      "file": "src/app/l/[slug]/cotar/page.tsx",
+      "route": "/l/[slug]/cotar",
+      "articles": [],
+      "tour": false
+    },
+    {
       "file": "src/app/l/[slug]/page.tsx",
       "route": "/l/[slug]",
       "articles": [
         "entrar-no-painel-e-criar-locadora"
       ],
+      "tour": false
+    },
+    {
+      "file": "src/app/mudanca/[token]/page.tsx",
+      "route": "/mudanca/[token]",
+      "articles": [],
       "tour": false
     },
     {
@@ -221,8 +450,20 @@
       "tour": false
     },
     {
+      "file": "src/app/pagamento/retorno/page.tsx",
+      "route": "/pagamento/retorno",
+      "articles": [],
+      "tour": false
+    },
+    {
       "file": "src/app/page.tsx",
       "route": "/",
+      "articles": [],
+      "tour": false
+    },
+    {
+      "file": "src/app/parceiro/page.tsx",
+      "route": "/parceiro",
       "articles": [],
       "tour": false
     },
@@ -296,7 +537,8 @@
       "file": "apps/locatario/app/(tabs)/locacao.tsx",
       "route": "/locatario/locacao",
       "articles": [
-        "app-locatario-inicio-minha-locacao"
+        "app-locatario-inicio-minha-locacao",
+        "app-locatario-assinar-contrato"
       ],
       "tour": false
     },
@@ -313,6 +555,14 @@
       "route": "/locatario/perfil",
       "articles": [
         "app-locatario-multas-perfil"
+      ],
+      "tour": false
+    },
+    {
+      "file": "apps/locatario/app/direitos.tsx",
+      "route": "/locatario/direitos",
+      "articles": [
+        "app-locatario-caucao-contestacao"
       ],
       "tour": false
     },
@@ -403,6 +653,14 @@
       "route": "/api/asaas/config"
     },
     {
+      "file": "src/app/api/billing/route.ts",
+      "route": "/api/billing"
+    },
+    {
+      "file": "src/app/api/casos/[id]/[kind]/route.ts",
+      "route": "/api/casos/[id]/[kind]"
+    },
+    {
       "file": "src/app/api/contracts/resolve/route.ts",
       "route": "/api/contracts/resolve"
     },
@@ -411,8 +669,24 @@
       "route": "/api/contracts/templates"
     },
     {
+      "file": "src/app/api/contracts/[id]/external/route.ts",
+      "route": "/api/contracts/[id]/external"
+    },
+    {
+      "file": "src/app/api/contracts/[id]/signature/route.ts",
+      "route": "/api/contracts/[id]/signature"
+    },
+    {
+      "file": "src/app/api/copilot/route.ts",
+      "route": "/api/copilot"
+    },
+    {
       "file": "src/app/api/cron/alerts/route.ts",
       "route": "/api/cron/alerts"
+    },
+    {
+      "file": "src/app/api/cron/fipe/route.ts",
+      "route": "/api/cron/fipe"
     },
     {
       "file": "src/app/api/email/route.ts",
@@ -443,6 +717,10 @@
       "route": "/api/org"
     },
     {
+      "file": "src/app/api/payments/gateways/route.ts",
+      "route": "/api/payments/gateways"
+    },
+    {
       "file": "src/app/api/payments/infinitepay/route.ts",
       "route": "/api/payments/infinitepay"
     },
@@ -467,8 +745,20 @@
       "route": "/api/platform/register"
     },
     {
+      "file": "src/app/api/public/change/route.ts",
+      "route": "/api/public/change"
+    },
+    {
       "file": "src/app/api/public/org/[slug]/route.ts",
       "route": "/api/public/org/[slug]"
+    },
+    {
+      "file": "src/app/api/public/quote/route.ts",
+      "route": "/api/public/quote"
+    },
+    {
+      "file": "src/app/api/public-sources/route.ts",
+      "route": "/api/public-sources"
     },
     {
       "file": "src/app/api/push/client/route.ts",
@@ -477,6 +767,18 @@
     {
       "file": "src/app/api/push/route.ts",
       "route": "/api/push"
+    },
+    {
+      "file": "src/app/api/rentals/delete/route.ts",
+      "route": "/api/rentals/delete"
+    },
+    {
+      "file": "src/app/api/selsyn/command/route.ts",
+      "route": "/api/selsyn/command"
+    },
+    {
+      "file": "src/app/api/selsyn/config/route.ts",
+      "route": "/api/selsyn/config"
     },
     {
       "file": "src/app/api/selsyn/diagnostic/route.ts",
@@ -503,8 +805,16 @@
       "route": "/api/sign"
     },
     {
+      "file": "src/app/api/signature/config/route.ts",
+      "route": "/api/signature/config"
+    },
+    {
       "file": "src/app/api/tenant/asaas/route.ts",
       "route": "/api/tenant/asaas"
+    },
+    {
+      "file": "src/app/api/tenant/contracts/route.ts",
+      "route": "/api/tenant/contracts"
     },
     {
       "file": "src/app/api/tenant/device/route.ts",
@@ -513,6 +823,10 @@
     {
       "file": "src/app/api/tenant/documents/route.ts",
       "route": "/api/tenant/documents"
+    },
+    {
+      "file": "src/app/api/tenant/gateways/route.ts",
+      "route": "/api/tenant/gateways"
     },
     {
       "file": "src/app/api/tenant/incidents/route.ts",
@@ -539,6 +853,10 @@
       "route": "/api/tenant/reservations"
     },
     {
+      "file": "src/app/api/tenant/rights/route.ts",
+      "route": "/api/tenant/rights"
+    },
+    {
       "file": "src/app/api/tenant/summary/route.ts",
       "route": "/api/tenant/summary"
     },
@@ -555,8 +873,40 @@
       "route": "/api/webhooks/asaas"
     },
     {
+      "file": "src/app/api/webhooks/autentique/route.ts",
+      "route": "/api/webhooks/autentique"
+    },
+    {
+      "file": "src/app/api/webhooks/evolution/route.ts",
+      "route": "/api/webhooks/evolution"
+    },
+    {
+      "file": "src/app/api/webhooks/gateways/[provider]/route.ts",
+      "route": "/api/webhooks/gateways/[provider]"
+    },
+    {
       "file": "src/app/api/webhooks/infinitepay/route.ts",
       "route": "/api/webhooks/infinitepay"
+    },
+    {
+      "file": "src/app/api/webhooks/platform-asaas/route.ts",
+      "route": "/api/webhooks/platform-asaas"
+    },
+    {
+      "file": "src/app/api/webhooks/platform-billing/route.ts",
+      "route": "/api/webhooks/platform-billing"
+    },
+    {
+      "file": "src/app/api/webhooks/whaileys/route.ts",
+      "route": "/api/webhooks/whaileys"
+    },
+    {
+      "file": "src/app/api/whatsapp/evolution-test/route.ts",
+      "route": "/api/whatsapp/evolution-test"
+    },
+    {
+      "file": "src/app/api/whatsapp/inbox/route.ts",
+      "route": "/api/whatsapp/inbox"
     },
     {
       "file": "src/app/api/whatsapp/route.ts",
@@ -569,14 +919,34 @@
     {
       "file": "src/app/manifest.webmanifest/route.ts",
       "route": "/manifest.webmanifest"
+    },
+    {
+      "file": "src/app/pwa/[slug]/[file]/route.ts",
+      "route": "/pwa/[slug]/[file]"
     }
   ],
   "sources": [
     {
+      "file": "src/app/admin/agenda/page.tsx",
+      "kind": "page",
+      "route": "/admin/agenda",
+      "hash": "5243e56f282a52fcbb22929276b1eccc76771efe7921fad486065540b3735aab",
+      "labels": [
+        "Período anterior",
+        "Próximo período",
+        "Período mostrado",
+        "Unidade",
+        "Todas as unidades",
+        "Legenda",
+        "Nenhum veículo nesta unidade"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/admin/ajuda/artigo/[slug]/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda/artigo/[slug]",
-      "hash": "41bce574f29eeef4e68318fcf9906b37228a368986f30b530f8bfa187fa13163",
+      "hash": "98510c967a8f6e81f106c8471c21442667855ddda39c9c8b565cc3f975b71841",
       "labels": [],
       "messages": []
     },
@@ -584,7 +954,7 @@
       "file": "src/app/admin/ajuda/categoria/[slug]/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda/categoria/[slug]",
-      "hash": "a0771a87535ae44d9bf15310abb9bfc55f7e3e32b56edccf73d753aac14d5cd6",
+      "hash": "b905ce2dfeb19412078e0dabb87605343d39cf35fa3cdaa07c6e4de51e66f4ca",
       "labels": [],
       "messages": []
     },
@@ -592,7 +962,7 @@
       "file": "src/app/admin/ajuda/faq/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda/faq",
-      "hash": "4448f5b31496352aa51d75cfbc89987d5dd0ae76fb55358370a5dbee17ccc978",
+      "hash": "26406b8503d80418cdc449b49ff8738fe9cb098e81d472c6e163a8c2daf405e1",
       "labels": [
         "Filtrar perguntas (ex.: placa, comprovante, pix, contrato)...",
         "Filtrar perguntas frequentes"
@@ -611,7 +981,7 @@
       "file": "src/app/admin/ajuda/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "e2f56981eb1e3a66ba68b6d66a158c08d1b1c8715cb3cb7e7bbf7eee776159da",
+      "hash": "986170f7cfa07c25367c1f50ff4dbe9790bdf6dc2b59444a2b2c4b0cfcd4876f",
       "labels": [],
       "messages": []
     },
@@ -627,7 +997,7 @@
       "file": "src/app/admin/ajuda/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda",
-      "hash": "23e210c2258923f8d1b6ec15c35217b659cc3b1dde0df59dcf1a6300fb138b4e",
+      "hash": "f9cde839716a7749c44e4814c295f1f10d3af4693281902a932048d9f2d721c9",
       "labels": [],
       "messages": []
     },
@@ -635,7 +1005,7 @@
       "file": "src/app/admin/ajuda/treinamentos/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda/treinamentos",
-      "hash": "66261edaee06d3ee43e3092dcebeb942eed72ce417462eb8727d0f63f415113e",
+      "hash": "63237fc34346c9d7fa3ce43037818404fbb8949d2a0b714e37f2397dea6aab34",
       "labels": [],
       "messages": []
     },
@@ -643,32 +1013,91 @@
       "file": "src/app/admin/ajuda/treinamentos/[slug]/page.tsx",
       "kind": "page",
       "route": "/admin/ajuda/treinamentos/[slug]",
-      "hash": "7ff05817ae3becbbee9487f6835daa818374a651b397574e388a15e4973b4e77",
+      "hash": "dfeb59bff7e4729329b69cebf0a4f8360e673c06eaa93971e18e058f96532fb9",
       "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/assinatura/page.tsx",
+      "kind": "page",
+      "route": "/admin/assinatura",
+      "hash": "e345ee5966ffc2d020591a667405c2e242c8e1e692af53da32987c515cd47815",
+      "labels": [
+        "Assinatura"
+      ],
+      "messages": [
+        "Pagamento confirmado! Sua assinatura foi renovada."
+      ]
+    },
+    {
+      "file": "src/app/admin/assinaturas/page.tsx",
+      "kind": "page",
+      "route": "/admin/assinaturas",
+      "hash": "bf8c3369ed5ebe751986ecdab399e16e9537f0771384ba5b58ebc23d2ab46c14",
+      "labels": [
+        "Documentos"
+      ],
+      "messages": [
+        "Arquivo não encontrado."
+      ]
+    },
+    {
+      "file": "src/app/admin/autuacoes/page.tsx",
+      "kind": "page",
+      "route": "/admin/autuacoes",
+      "hash": "8e1d5399adf778878d640d2d36034917847fe5d93ebbff26669fa81fc3ff224a",
+      "labels": [
+        "Prazos mais próximos",
+        "Multas"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/caucoes/page.tsx",
+      "kind": "page",
+      "route": "/admin/caucoes",
+      "hash": "5786dd538f8f9db8df929622a80869fc6d3d9fad9d5ca78b2057c14bf1b90595",
+      "labels": [
+        "Aguardando decisão",
+        "Extrato da caução",
+        "Locação",
+        "Escolha a locação"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/clausulas/page.tsx",
+      "kind": "page",
+      "route": "/admin/clausulas",
+      "hash": "df591cc2b8c6027d05f72f36b3ff955818b6ca79cbe4973ace72ef88168425b0",
+      "labels": [
+        "Biblioteca",
+        "Conferir contrato antes de assinar",
+        "Compara o texto com a locação, o cadastro e a proposta aceita.",
+        "Contrato",
+        "Escolha um contrato pendente",
+        "Aditivos",
+        "O contrato assinado não é alterado: o aditivo é outro documento ligado a ele."
+      ],
       "messages": []
     },
     {
       "file": "src/app/admin/clients/page.tsx",
       "kind": "page",
       "route": "/admin/clients",
-      "hash": "69849e6749f267be7c9a3d4e06a088aa0ae2fc38dc3a70176435ca4c4097acad",
+      "hash": "598117aa685696e3d915fbee158e346b19660385fc8d818c25ff6f5542adb48e",
       "labels": [
         "Clientes",
         "Cadastro completo de locatários e histórico de contratos.",
-        "Nome completo / Razão social",
         "Nome do titular",
         "RG / Órgão emissor",
         "00.000.000-0 SSP/SP",
-        "Data de cadastro",
         "Nº Registro CNH",
         "00000000000",
-        "Categoria CNH",
-        "Vencimento CNH",
         "1ª habilitação",
-        "KM Médio por dia",
-        "Ex.: 80",
-        "KM Médio por mês",
-        "Ex.: 2500",
+        "Vencimento CNH",
+        "Período da estimativa",
+        "KM Estimada",
         "Telefone principal (WhatsApp)",
         "(19) 90000-0000",
         "Telefone reserva / recado",
@@ -694,51 +1123,172 @@
       "messages": [
         "Endereço preenchido pelo CEP!",
         "CNH Digital anexada com sucesso!",
-        "Não foi possível enviar a CNH. Tente novamente."
+        "Não foi possível enviar a CNH. Tente novamente.",
+        "Informe uma estimativa de KM inteira e não negativa."
       ]
+    },
+    {
+      "file": "src/app/admin/conciliacao/page.tsx",
+      "kind": "page",
+      "route": "/admin/conciliacao",
+      "hash": "4b189b811a1fa60630f11249df0fe3204077162fd777a83fa203a400695aeef3",
+      "labels": [
+        "Lançamentos",
+        "Só recebimentos de locação. A mensalidade da Frota Easy não aparece aqui.",
+        "Situação",
+        "Todos"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/condutores/page.tsx",
+      "kind": "page",
+      "route": "/admin/condutores",
+      "hash": "b748d84e4b8b5dba14180f7abaf0b032c8fe19e7897686f13d156a3218643b22",
+      "labels": [
+        "Principal condutor",
+        "Indicação do motorista responsável por veículo (Detran/Senatran), situação e pendências.",
+        "Veículos",
+        "Regulares",
+        "Com pendência",
+        "Sem indicação",
+        "Nenhum veículo cadastrado",
+        "Cadastre veículos para controlar o principal condutor.",
+        "Veículo",
+        "Selecione",
+        "Motorista responsável",
+        "Situação da indicação",
+        "Data da indicação",
+        "Protocolo (opcional)",
+        "Pendências de regularização"
+      ],
+      "messages": [
+        "Selecione o veículo."
+      ]
+    },
+    {
+      "file": "src/app/admin/contestacoes/page.tsx",
+      "kind": "page",
+      "route": "/admin/contestacoes",
+      "hash": "b1bd2a2042189dfba09850208c9c2b9a9a3193dfac6478ceda4385e7a8df231d",
+      "labels": [
+        "Contestações",
+        "Acordos",
+        "Notificações"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/conversas/page.tsx",
+      "kind": "page",
+      "route": "/admin/conversas",
+      "hash": "1323e63a999110ab10c86a97b0f83a8a5a4cbe17449c1211372fcbb72d18cb83",
+      "labels": [
+        "Conversas",
+        "WhatsApp dos clientes em um só lugar: responda como equipe, deixe o menu de botões ou a IA atender e classifique leads com etiquetas."
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/cotacoes/page.tsx",
+      "kind": "page",
+      "route": "/admin/cotacoes",
+      "hash": "5d52b713e7612debb0e73f063addcbfc6823916577717bb97716828324513da7",
+      "labels": [
+        "Cotações",
+        "Grupos de veículos",
+        "Tarifas",
+        "Vale a regra da unidade e, entre elas, a de maior prazo mínimo que couber no período.",
+        "Proteções e adicionais",
+        "Regras do site",
+        "Valem para as próximas cotações."
+      ],
+      "messages": [
+        "Link da proposta copiado.",
+        "Não foi possível copiar.",
+        "Link copiado."
+      ]
+    },
+    {
+      "file": "src/app/admin/empresas/page.tsx",
+      "kind": "page",
+      "route": "/admin/empresas",
+      "hash": "a1c89ba013112283cf51e5030a31a6c72ebd942acca09785a22767b0e0aab0e1",
+      "labels": [
+        "Nenhum cliente com CNPJ",
+        "Cadastre a empresa em Clientes como Pessoa Jurídica. Ela passa a poder ter vários carros ao mesmo tempo.",
+        "Empresa",
+        "Carros e condutores",
+        "Quem está com cada carro agora. A troca de condutor guarda o horário, usado em multas.",
+        "Condutores autorizados",
+        "Responsáveis na empresa",
+        "Centros de custo"
+      ],
+      "messages": []
     },
     {
       "file": "src/app/admin/expenses/page.tsx",
       "kind": "page",
       "route": "/admin/expenses",
-      "hash": "c49fea6efc03b34c5098358f6863906eb89dce10a0ddbe7e3885920bc5c784e9",
+      "hash": "9c16aec4d511a1edcecf09f429dc28d6e9edb40e8aba030b59f0c3e512ce5d8a",
       "labels": [
+        "Ver comprovante",
         "Despesas",
-        "Despesas recorrentes e diversas da operação.",
-        "Total recorrente",
-        "Total diversas",
+        "Gastos por veículo e da frota, com comprovante e fechamento mensal.",
+        "Despesas do mês",
         "Total geral",
         "A pagar",
+        "Veículos com gasto",
+        "Período",
         "Descrição",
         "Data",
         "Valor (R$)",
         "Categoria",
         "Placa",
         "Frota (geral)",
+        "Manutenção desta nota",
+        "Não está na Oficina",
         "Fornecedor",
         "Meio de pagamento",
         "Selecione",
         "Pago",
+        "Comprovante ou nota fiscal",
         "Observação"
       ],
       "messages": []
     },
     {
+      "file": "src/app/admin/fechamento/page.tsx",
+      "kind": "page",
+      "route": "/admin/fechamento",
+      "hash": "12181c554cd46f4530f52dac24bd71ee80f054c896d9450f14097f1d4cb06ae0",
+      "labels": [
+        "Mês",
+        "Por natureza",
+        "Por unidade",
+        "Lançamentos"
+      ],
+      "messages": [
+        "Arquivo gerado."
+      ]
+    },
+    {
       "file": "src/app/admin/finance/page.tsx",
       "kind": "page",
       "route": "/admin/finance",
-      "hash": "6e7e45315d9aaaf6c1aadd8f28a3a9746458792c2aa8bbd695dbb3eac628c1aa",
+      "hash": "f4b30f5ec82a234b880c51cb668d8ccd9bdbf1bcb62d659c39fdd6a32d0ca44e",
       "labels": [
         "Financeiro",
         "Receitas de locações, despesas operacionais e saldo.",
         "Período",
+        "Previsto",
         "Receitas",
         "Despesas",
         "Saldo",
         "Receb. pendentes",
         "Despesas pendentes",
-        "Receitas x despesas",
-        "Comparativo mensal",
+        "Previsto, receitas e despesas",
+        "Previsto pelo vencimento; receitas e despesas pela data do pagamento",
         "Fluxo mensal",
         "Saldo do mês e acumulado no período",
         "Recebimentos pendentes"
@@ -749,7 +1299,7 @@
       "file": "src/app/admin/fines/page.tsx",
       "kind": "page",
       "route": "/admin/fines",
-      "hash": "0a625e2a8fd3b746cbae0e193ead8be7adffd4d90aab99611b673949505e33ac",
+      "hash": "5caa8770d28489fa5f84834141f64748f0708e031fbbc592f801d5fb56301319",
       "labels": [
         "Multas",
         "Autuações, prazos de identificação do condutor e pagamentos.",
@@ -766,21 +1316,62 @@
         "Data da autuação",
         "Limite ident. condutor",
         "Limite pagto. com desconto",
+        "Data da notificação",
+        "Prazo do motorista (contrato)",
         "Data de vencimento",
         "Valor (R$)",
         "Status",
         "Data de pagamento",
         "Valor pago (R$)",
+        "Quem pagou",
         "Observação",
         "Notificações enviadas"
       ],
       "messages": []
     },
     {
+      "file": "src/app/admin/fontes/page.tsx",
+      "kind": "page",
+      "route": "/admin/fontes",
+      "hash": "619c2299f2f86f115d14ef8095cd42657b764324fc05fda612e08a8060871bd3",
+      "labels": [
+        "Filtrar",
+        "Municípios",
+        "UF",
+        "Escolha",
+        "Feriados nacionais",
+        "Ano",
+        "Combustível",
+        "Média de revenda da ANP. É referência: nenhuma cobrança usa este valor sozinha.",
+        "Produto",
+        "Todos"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/importar/page.tsx",
+      "kind": "page",
+      "route": "/admin/importar",
+      "hash": "397039768b0b9d1fbf4b000e2bc90cf769195624f28f6e6a63f7a524d6676786",
+      "labels": [
+        "1. Escolha o que importar",
+        "Comece por veículos e clientes; depois contratos e saldos.",
+        "Tipo de dado",
+        "Planilha CSV ou XLSX",
+        "2. Confira as colunas",
+        "Não importar",
+        "3. Revise antes de gravar",
+        "Importações feitas"
+      ],
+      "messages": [
+        "Importação concluída. Confira o resultado abaixo."
+      ]
+    },
+    {
       "file": "src/app/admin/incidents/page.tsx",
       "kind": "page",
       "route": "/admin/incidents",
-      "hash": "6742f5b46b1cabd6f302ee1ce85c95899a41300d3519ec9597a7381374d65d63",
+      "hash": "fa67e9f31a0b0be9f54a144cfd5a4e8a339c732bdeac3f0c8c3cdf8d5281be49",
       "labels": [
         "App do locatário",
         "Ocorrências e documentos enviados pelos clientes no aplicativo. Cada resposta avisa o cliente no celular.",
@@ -800,10 +1391,36 @@
       "messages": []
     },
     {
+      "file": "src/app/admin/juridico/page.tsx",
+      "kind": "page",
+      "route": "/admin/juridico",
+      "hash": "68dd33514047695617bf774240e63623d8f214f55889d3ee37a338499782b128",
+      "labels": [
+        "Linha do tempo",
+        "Documentos",
+        "Tarefas",
+        "Notas",
+        "Nota restrita não vai para o pacote nem para o advogado sem esse escopo.",
+        "Advogado externo",
+        "Depois de liberar, copie o convite de uso único e envie ao advogado. Ele entra em /parceiro e vê só este caso."
+      ],
+      "messages": [
+        "Documento não encontrado no armazenamento."
+      ]
+    },
+    {
       "file": "src/app/admin/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "64901523ea204fccd9b0eac90f97e0fa6346943f154af5311c20500dfa0c4868",
+      "hash": "9bfa92c8927a2b8619cb214c80c5ca1b76f66da1a6c0319ac816090779b0fe7c",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/login/layout.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "99ebdf389749fda44a0c4e15b626a4ccce80942a899922f931e0ab6c6080b3f0",
       "labels": [],
       "messages": []
     },
@@ -811,7 +1428,7 @@
       "file": "src/app/admin/login/page.tsx",
       "kind": "page",
       "route": "/admin/login",
-      "hash": "c96e54dc174fe2851ac8644a1a70aa0979665fa1c8fcadc5284efdf46509bd5b",
+      "hash": "6d3750f974bde52c6a99e2e6a01366724b330d453e2b87e971a2e856acf3fddf",
       "labels": [
         "E-mail",
         "voce@exemplo.com",
@@ -823,7 +1440,7 @@
       "file": "src/app/admin/maintenance/page.tsx",
       "kind": "page",
       "route": "/admin/maintenance",
-      "hash": "13e215139da88340ffd8f97bfa6cbf4cddf48e27c285e84f9e90cd65f5be0418",
+      "hash": "dc617e0d033692dd30825af5faf43a7fe34975bda432f4e9a92d2177ca5e7748",
       "labels": [
         "Avisar cliente com o veículo",
         "Manutenção",
@@ -835,9 +1452,11 @@
         "Manutenções",
         "Placa",
         "Selecione",
+        "Tipo",
         "Data",
         "Descrição",
         "KM atual",
+        "Próxima em (dias)",
         "Próxima KM",
         "Fornecedor",
         "Valor (R$)",
@@ -850,27 +1469,44 @@
       "file": "src/app/admin/manifest.webmanifest/route.ts",
       "kind": "api",
       "route": "/admin/manifest.webmanifest",
-      "hash": "ef7ae6ef3a1233e5cef3d6fd762252cb3cd2536defb9ef20a40efb874551d7f4",
+      "hash": "61b9d11c8042d7e1369058e1e639f7aee9b1ce8224e66435fca1d713b02a1dd6",
       "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/margem/page.tsx",
+      "kind": "page",
+      "route": "/admin/margem",
+      "hash": "e4603917125dfcd0eba08c8c078128d334fb554d0efe49a7dc8b15086a088fb4",
+      "labels": [
+        "Por veículo",
+        "Uso medido pelo tempo real com o cliente. Dois registros do mesmo período contam uma vez.",
+        "Tempo na frota (meses)",
+        "Valor na venda (% da compra)",
+        "Simular preço",
+        "Nada é publicado: a tarifa só muda se você alterar no cadastro ou em Cotações.",
+        "Veículo"
+      ],
       "messages": []
     },
     {
       "file": "src/app/admin/monitoring/page.tsx",
       "kind": "page",
       "route": "/admin/monitoring",
-      "hash": "0ab8dc85f6ea36c6ecf9a9ba1db4feb545cab77656e8dbd1f8c9f0abab31f209",
+      "hash": "c62b5bb4b092c139f2a5f69b82529a2d88ec50fb8aeda8b9b5445a6655362e0b",
       "labels": [
         "Monitoramento da frota",
         "Rastreamento Selsyn: consultas administrativas, sem comandos sobre os veículos.",
         "Rastreamento",
         "Consultando Selsyn",
         "Nenhuma consulta realizada",
-        "Sincronize a frota para descobrir os rastreáveis disponíveis. A consulta utiliza a API real e pode consumir limites da sua conta.",
-        "Rastreáveis retornados",
+        "Sincronize para carregar a frota da locadora e a última posição dos veículos vinculados. A consulta utiliza a API real e pode consumir limites da sua conta.",
+        "Com posição",
         "Em movimento",
         "Parados",
         "Offline (fornecedor)",
         "Sem velocidade",
+        "ID rastreável",
         "Rastreável selecionado",
         "Consulta oficial"
       ],
@@ -899,10 +1535,23 @@
       "messages": []
     },
     {
+      "file": "src/app/admin/oficina/page.tsx",
+      "kind": "page",
+      "route": "/admin/oficina",
+      "hash": "7736032bf1db455e9152a15816bd1e6eb7b58f54a8076953d990a99a169fe56c",
+      "labels": [
+        "Leituras para conferir",
+        "Não mudam o cadastro nem a previsão até alguém decidir.",
+        "Próximas revisões",
+        "Vale o que vencer primeiro: a data marcada ou a quilometragem, pelo uso dos últimos 90 dias."
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/admin/pagamentos/infinitepay/page.tsx",
       "kind": "page",
       "route": "/admin/pagamentos/infinitepay",
-      "hash": "6658802abfa91a111b7eceeefe81d47d6c166ec8670a4eacecb3dc0a3990d9a2",
+      "hash": "48e18adb7eb604e3c5e5dca170434325bad1bdaae8d85aa063b03324294b5874",
       "labels": [
         "Retorno do InfinitePay",
         "Resultado do pagamento por aproximação (InfiniteTap)."
@@ -915,7 +1564,7 @@
       "file": "src/app/admin/pagamentos/page.tsx",
       "kind": "page",
       "route": "/admin/pagamentos",
-      "hash": "d45a41a0a48ce2fc590b6b03f50b7e54b24fe684ab62eaa66069b9b84e25a707",
+      "hash": "2bff90d9866b15490dbcfa154437ca68959954b7c1b1b8b1a2771da556d184e8",
       "labels": [
         "Pagamentos",
         "Controle de cobranças e recebimentos das locações.",
@@ -923,28 +1572,27 @@
         "Recebido",
         "Vencido",
         "Total",
+        "Buscar pagamento",
         "Buscar por cliente, CPF, placa, contrato ou descrição...",
+        "Data inicial",
+        "Data final",
         "Nenhum pagamento encontrado",
         "Não encontramos cobranças para os filtros selecionados.",
         "Cancelar pagamento?",
-        "Esta ação registrará o cancelamento lógico da parcela no histórico sem apagar a locação.",
-        "Excluir pagamento da locação?",
-        "A parcela será removida definitivamente da grade da locação. Esta ação não pode ser desfeita."
+        "Esta ação registrará o cancelamento lógico da parcela no histórico sem apagar a locação."
       ],
       "messages": [
-        "Pagamento baixado com sucesso!",
         "Cobrança Asaas atualizada com o novo valor/vencimento.",
         "Link da fatura copiado.",
         "Status Asaas atualizado.",
-        "Pagamento cancelado.",
-        "Pagamento excluído da locação."
+        "Pagamento cancelado."
       ]
     },
     {
       "file": "src/app/admin/page.tsx",
       "kind": "page",
       "route": "/admin",
-      "hash": "9094e3a85c83ffefec7e119d44e01a27b85884785fba0acb2f75236e0d9d8f3a",
+      "hash": "d063edff2cb07bd7b0716a06fed94f06fc308167a17fc53d740732957c22bdd7",
       "labels": [
         "Dashboard",
         "Total investido",
@@ -972,10 +1620,52 @@
       "messages": []
     },
     {
+      "file": "src/app/admin/pixautomatico/page.tsx",
+      "kind": "page",
+      "route": "/admin/pixautomatico",
+      "hash": "367f7e564621a671eac3368a7bf4257e9c88ad3bf8509ffc6550ae9c4461939b",
+      "labels": [
+        "Autorizações"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/privacidade/page.tsx",
+      "kind": "page",
+      "route": "/admin/privacidade",
+      "hash": "514ed620c87ce5712f773128bea2e18aa240608f2b14d75e53bb736c46f6f85e",
+      "labels": [
+        "Pedidos do titular",
+        "Confirme a identidade, reúna os dados, revise e responda. O prazo legal e a base devem ser confirmados com o encarregado.",
+        "Preservações",
+        "Mapa de dados e prazos",
+        "Finalidade e base abaixo são sugestões para validação. Sem prazo aprovado, a categoria fica em revisão e nada é descartado."
+      ],
+      "messages": [
+        "Revise o arquivo antes de entregar ao titular."
+      ]
+    },
+    {
+      "file": "src/app/admin/proprietarios/page.tsx",
+      "kind": "page",
+      "route": "/admin/proprietarios",
+      "hash": "c85cefa33dfa8af865fa34d6bda9157ae5bde5aadd5d76d32dc9b357744d38d6",
+      "labels": [
+        "Apuração do mês",
+        "Apurar, aprovar e pagar são passos separados. Depois de aprovado, o mês não é recalculado.",
+        "Mês",
+        "Participações",
+        "O percentual vale pela data do lançamento. Mudar daqui para frente não altera o passado.",
+        "Proprietários",
+        "O extrato mostra placa, data, base e valor. Nunca mostra locatário, contato ou trajeto."
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/admin/rentals/page.tsx",
       "kind": "page",
       "route": "/admin/rentals",
-      "hash": "e13b8af38363e0a4ba8be84a19e7f140c7e17147e31bf0f91772319c63e7fa93",
+      "hash": "862419f9c59d68e09d8712c0ca6816a03069f3bd335328195d34e627b83b4a42",
       "labels": [
         "Locações",
         "Contratos, recebimentos semanais e quilometragem.",
@@ -990,7 +1680,7 @@
       "file": "src/app/admin/rentals/[id]/page.tsx",
       "kind": "page",
       "route": "/admin/rentals/[id]",
-      "hash": "7e333a95a6bd53634de9154ab348554ef20cc774d4778d7c9e4a6987f56cd52b",
+      "hash": "3643e5be48894897fd409e0ec3eb03cd447786c8b3566ae4bc76f90f8efbbba5",
       "labels": [
         "Locação não encontrada",
         "Ela pode ter sido excluída.",
@@ -999,7 +1689,8 @@
         "Em atraso",
         "KM rodado",
         "Enviar comprovante",
-        "Enviar cobrança com PIX"
+        "Enviar cobrança com PIX",
+        "Excluir parcela"
       ],
       "messages": [
         "Parcela atualizada."
@@ -1009,7 +1700,7 @@
       "file": "src/app/admin/reports/page.tsx",
       "kind": "page",
       "route": "/admin/reports",
-      "hash": "625b20886ce8ed01b788561dc8c022a125575792b504b0f3042b6363433542f4",
+      "hash": "9477579ca459ac7cc8ba6f309290b88527391417421a6e298e916360c8469147",
       "labels": [
         "Relatórios",
         "Relatórios visuais com filtros por mês, período, veículo e status.",
@@ -1020,6 +1711,7 @@
         "Até",
         "Veículo",
         "Todos",
+        "Receitas por",
         "Status"
       ],
       "messages": []
@@ -1028,8 +1720,11 @@
       "file": "src/app/admin/requests/page.tsx",
       "kind": "page",
       "route": "/admin/requests",
-      "hash": "f86d8325d7652b469353d89d557e683a8ffabedfc774e0665c290aacb6342f6f",
+      "hash": "81348033fbd0270203d7d7a083b38a552715ddd39f98be6774853d15db1847e8",
       "labels": [
+        "Carregando interessados...",
+        "Nenhum interessado ainda",
+        "Quem tocar em “Quero alugar” no WhatsApp do Copiloto aparece aqui.",
         "Solicitações de Locação",
         "Novos cadastros e pedidos de aluguel feitos pelo aplicativo. Analise os documentos e aprove em 1 clique.",
         "Aguardando análise",
@@ -1047,6 +1742,7 @@
         "Ex.: A foto da CNH verso ficou desfocada. Por favor, envie uma foto legível."
       ],
       "messages": [
+        "Interessado atualizado.",
         "Locação aprovada com sucesso! Contrato gerado e enviado por WhatsApp e e-mail.",
         "Informe o motivo da recusa.",
         "Solicitação recusada. O cliente foi avisado por push e WhatsApp.",
@@ -1082,7 +1778,7 @@
       "file": "src/app/admin/security/page.tsx",
       "kind": "page",
       "route": "/admin/security",
-      "hash": "06074eb89acc82f86d45b98f785d7818b3cb65d74ed0f111ab3670a1c5804d5a",
+      "hash": "a60f3cfd8fd08a97a41d430ac1fc477fec703a252ee6fcfa20cada71f60d0f63",
       "labels": [
         "Segurança",
         "Sinais do app do locatário nos últimos 30 dias. O score orienta a conferência: nenhum cliente é bloqueado automaticamente.",
@@ -1106,7 +1802,7 @@
       "file": "src/app/admin/settings/page.tsx",
       "kind": "page",
       "route": "/admin/settings",
-      "hash": "eca776ea790a2ebf078324ff5b01ade261ef10c88dc297da661d073e499be891",
+      "hash": "a37bc2e643f8b40a7b0ec81c93f2639700da756b94bd1ad3b93aebead9ce0413",
       "labels": [
         "Enviar e-mail de teste para",
         "nome@exemplo.com",
@@ -1136,12 +1832,18 @@
         "Receber parcelas por aproximação no celular (InfiniteTap) ou link de pagamento Pix / cartão (Checkout Integrado).",
         "Asaas (Cobranças automáticas)",
         "Cobranças Pix, boleto, cartão e fatura com baixa automática por webhook. Opcional: desligado, o PIX e a baixa manual continuam iguais.",
+        "Mercado Pago, PagBank e Pagar.me (Stone)",
+        "Links de pagamento Pix, cartão e boleto com baixa automática. Conecte a conta aqui e ative em “Meios de pagamento ativos”.",
         "Tabela FIPE",
         "Valores mensais e histórico da frota comercial.",
         "Selsyn — Rastreamento",
         "Posições, sensores e relatórios da frota. Credencial somente no backend.",
-        "WhatsApp das notificações",
-        "Número que envia contratos, termos, comprovantes, multas e alertas automáticos aos clientes.",
+        "Autentique — Assinatura eletrônica",
+        "Envia o contrato da locação para assinatura do locatário e da locadora. Token e segredo ficam cifrados no servidor.",
+        "WhatsApp da locadora — Evolution API v2",
+        "Conexão única para notificações, atendimento de clientes e Copiloto dos gestores.",
+        "Copiloto Frota Easy (WhatsApp com botões)",
+        "Administre a locadora pelo WhatsApp da própria locadora: cobranças, baixas, despesas, manutenções e relatórios por botões. IA só quando você escolher.",
         "E-mails",
         "Envio pelo Resend: contratos, termos de entrega/devolução, comprovantes e multas.",
         "Alertas para a locadora",
@@ -1157,6 +1859,9 @@
         "Vencimentos de multas",
         "Manutenções programadas",
         "Recebimentos de aluguel",
+        "Prazo para pagar a multa (dias)",
+        "Lembrete da multa no dia",
+        "Aviso de manutenção (dias antes)",
         "Restaurar dados de demonstração?",
         "Todos os registros criados ou alterados neste navegador serão apagados. Esta ação não pode ser desfeita."
       ],
@@ -1165,64 +1870,129 @@
       ]
     },
     {
+      "file": "src/app/admin/tarefas/page.tsx",
+      "kind": "page",
+      "route": "/admin/tarefas",
+      "hash": "5c2bd999ca0eb0142ee00399dcebcb327710512fe9bd152bbfcf23b3c2dfa432",
+      "labels": [
+        "Área",
+        "Todas as áreas",
+        "Responsável",
+        "Todos",
+        "A fazer",
+        "Concluídas"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/admin/telemetria/page.tsx",
+      "kind": "page",
+      "route": "/admin/telemetria",
+      "hash": "6ec811cd47856586c2510dc130bb92a96a848ce5482c6e8e365529f8084f22db",
+      "labels": [
+        "Precisa de atenção",
+        "Última leitura",
+        "Sem mapa nem trajeto: a posição fica só em Rastreamento, para quem tem permissão."
+      ],
+      "messages": [
+        "Leituras atualizadas."
+      ]
+    },
+    {
+      "file": "src/app/admin/trocas/page.tsx",
+      "kind": "page",
+      "route": "/admin/trocas",
+      "hash": "f9b1088954727567b624638c0d9036b372c76a065093da83a191d750d98c9965",
+      "labels": [
+        "Próxima ação",
+        "Devoluções das próximas 72 horas que afetam outra reserva, e atrasos.",
+        "Atrasada",
+        "Trocas e extensões"
+      ],
+      "messages": [
+        "Link copiado.",
+        "Não foi possível copiar."
+      ]
+    },
+    {
+      "file": "src/app/admin/unidades/page.tsx",
+      "kind": "page",
+      "route": "/admin/unidades",
+      "hash": "17f936abb16ca4ef9c4ca1901a289cb053e1e93f84a96fedbd4958dcc58c290e",
+      "labels": [
+        "Unidades",
+        "Quem tem uma loja só não precisa cadastrar nada: a operação continua igual.",
+        "Transferências"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/admin/vehicles/page.tsx",
       "kind": "page",
       "route": "/admin/vehicles",
-      "hash": "ddf495b4b0db3b86a48b4fd705a18c60ed48322f9a51da73a0153521cd229e5d",
+      "hash": "21bd96384a02fae78a6db185fff9cf43afc7f51b74b8f4218505d7be7d336763",
       "labels": [
         "Veículos",
         "Gestão completa da frota: cadastro, documentos, fotos e manutenção.",
         "Preencha os dados do veículo da frota.",
-        "1. Placa",
+        "Placa",
         "ABC1D23",
-        "2. Tipo de Veículo",
-        "3. Marca",
-        "Ex.: Fiat, Honda, Toyota...",
-        "4. Modelo",
-        "Ex.: Mobi, Kwid, CG 160...",
-        "5. Ano de Fabricação",
-        "Ano modelo (opcional)",
+        "Tipo de veículo",
+        "Fabricante",
+        "Modelo",
+        "Ano de fabricação",
+        "Ano modelo",
         "Combustível",
-        "6. Renavam",
+        "Renavam",
         "00000000000",
-        "7. Chassi",
+        "Chassi",
         "9BWZZZ377VT000000",
-        "8. Hodômetro (KM atual)",
+        "Hodômetro (KM atual)",
         "Ex.: 45.230",
-        "9. Cor",
+        "Cor",
         "Ex.: Branco, Preto, Prata...",
-        "10. Vencimento do Licenciamento",
-        "11. Data da Compra",
-        "12. Valor Pago / Investido (R$)",
+        "Vencimento do licenciamento",
+        "Data da compra",
+        "Valor da compra (R$)",
         "Ex.: 45900.00",
         "Remover foto",
         "Remover documento"
       ],
       "messages": [
-        "CRLV importado com sucesso! Dados preenchidos automaticamente.",
-        "Não foi possível ler o arquivo. Você pode preencher os dados manualmente.",
         "Documento do veículo anexado com sucesso!",
         "Não foi possível enviar o documento. Tente novamente.",
-        "Falha no envio de fotos. Tente novamente.",
         "Documento removido.",
         "Informe a placa do veículo.",
         "Placa inválida. Utilize o formato ABC1234 ou ABC1D23.",
         "Informe a marca do veículo.",
         "Informe o modelo do veículo.",
         "O hodômetro não pode ser negativo.",
-        "Os dados mudaram após a seleção FIPE. Selecione a versão novamente ou preencha manualmente.",
         "FIPE vinculada ao veículo.",
         "Não foi possível gerar link do documento.",
-        "Erro ao abrir documento.",
-        "Consulta por placa não configurada. Localize o veículo pela Tabela FIPE ou preencha manualmente.",
-        "Versão selecionada. Fabricação, Renavam, chassi e compra continuam manuais."
+        "Erro ao abrir documento."
+      ]
+    },
+    {
+      "file": "src/app/admin/vistorias/page.tsx",
+      "kind": "page",
+      "route": "/admin/vistorias",
+      "hash": "7d97811562fe0194924e4236dd619a387386ce72e45259302a7660b6e6e7648a",
+      "labels": [
+        "Locação",
+        "Escolha a locação",
+        "Ângulos",
+        "Apontamentos"
+      ],
+      "messages": [
+        "Envie JPG, PNG ou WebP.",
+        "A foto passa de 12 MB."
       ]
     },
     {
       "file": "src/app/ajuda/artigo/[slug]/page.tsx",
       "kind": "page",
       "route": "/ajuda/artigo/[slug]",
-      "hash": "41bce574f29eeef4e68318fcf9906b37228a368986f30b530f8bfa187fa13163",
+      "hash": "98510c967a8f6e81f106c8471c21442667855ddda39c9c8b565cc3f975b71841",
       "labels": [],
       "messages": []
     },
@@ -1230,7 +2000,7 @@
       "file": "src/app/ajuda/categoria/[slug]/page.tsx",
       "kind": "page",
       "route": "/ajuda/categoria/[slug]",
-      "hash": "44fd57db366822d86de3667cb53b8785d6ebbf2c63a8419179b286c2d4084f2f",
+      "hash": "ea5c2fa245253121e88509b1419f624617dd0c135ca10e756ae6cb9eb779cf4e",
       "labels": [],
       "messages": []
     },
@@ -1238,7 +2008,7 @@
       "file": "src/app/ajuda/faq/page.tsx",
       "kind": "page",
       "route": "/ajuda/faq",
-      "hash": "71c657ce191b33cbd079495d6f3e7d341dbd716e5039e24bc047d6f9dce3674c",
+      "hash": "792a26f007e6ad9f3fb56b3fc3d2b01212948b2167beede76990a6e3af866f99",
       "labels": [],
       "messages": []
     },
@@ -1254,7 +2024,7 @@
       "file": "src/app/ajuda/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "0af5ec8462187754ef58f9447a5a52507d6b8cfc69c4bd82dcd81972c404f29e",
+      "hash": "8a138b7474d977b1fa0992a030185a349ba6831c4eeadc91638655ff9295e457",
       "labels": [],
       "messages": []
     },
@@ -1270,7 +2040,7 @@
       "file": "src/app/ajuda/page.tsx",
       "kind": "page",
       "route": "/ajuda",
-      "hash": "23e210c2258923f8d1b6ec15c35217b659cc3b1dde0df59dcf1a6300fb138b4e",
+      "hash": "f9cde839716a7749c44e4814c295f1f10d3af4693281902a932048d9f2d721c9",
       "labels": [],
       "messages": []
     },
@@ -1278,7 +2048,7 @@
       "file": "src/app/ajuda/tenant-help.tsx",
       "kind": "component",
       "route": null,
-      "hash": "c044e857aff2fb1a1a3d2ed78438db68ac5d790c03c9eb98e40c94c35b708561",
+      "hash": "d5b7d37dbff456fb1849a270f47e982bfe5b75e0ed3353ea18aa09401d0334c7",
       "labels": [],
       "messages": []
     },
@@ -1286,7 +2056,7 @@
       "file": "src/app/ajuda/treinamentos/page.tsx",
       "kind": "page",
       "route": "/ajuda/treinamentos",
-      "hash": "baa6b1311bed0aee1104efaf12903b7027e5aeb43106a1c903b4307336b3ec65",
+      "hash": "dd10178cdd27ef53436d0c899a362a912f55b8f515a6f2a42fe2a3e6fae50e35",
       "labels": [],
       "messages": []
     },
@@ -1294,7 +2064,7 @@
       "file": "src/app/ajuda/treinamentos/[slug]/page.tsx",
       "kind": "page",
       "route": "/ajuda/treinamentos/[slug]",
-      "hash": "329a486114ba838dd58cb40bc9cb8b671a6247a5e0e0b92a1a1075e2f3cc0207",
+      "hash": "b2fec4559e5c909548d80947c21a5c6a7e1a31bdd5add8f0e97b609fdb9c2551",
       "labels": [],
       "messages": []
     },
@@ -1302,7 +2072,7 @@
       "file": "src/app/api/asaas/charges/route.ts",
       "kind": "api",
       "route": "/api/asaas/charges",
-      "hash": "209a7f451a38e572ef23866f5f8f8a7d3574affbbcc73f7b23c6c3f103067918",
+      "hash": "bb24c4150e9014880e7501a70a056e2ab0a39321897a6dd3e45f9906de805566",
       "labels": [],
       "messages": []
     },
@@ -1315,10 +2085,26 @@
       "messages": []
     },
     {
+      "file": "src/app/api/billing/route.ts",
+      "kind": "api",
+      "route": "/api/billing",
+      "hash": "6696eb9d5cfbaaa7a6b4d162b50be544ce1963ea23d83358e50f87e0eef71ccc",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/casos/[id]/[kind]/route.ts",
+      "kind": "api",
+      "route": "/api/casos/[id]/[kind]",
+      "hash": "91134b5fec8074987a0f757a8ead7dfcbc485c79881e29a5182cd4a2b5147497",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/app/api/contracts/resolve/route.ts",
       "kind": "api",
       "route": "/api/contracts/resolve",
-      "hash": "1f6e94655d697fc81973e1f9c34221861e8dfd6a8ac9b2d90849f92cc352ee09",
+      "hash": "42a2691086076dc72d0e7d9f244c877cea87131bc5d49cb460d8f0f31c56a1b0",
       "labels": [],
       "messages": []
     },
@@ -1326,7 +2112,31 @@
       "file": "src/app/api/contracts/templates/route.ts",
       "kind": "api",
       "route": "/api/contracts/templates",
-      "hash": "400503590aab440d12db74e51e010f9b3e889cebbf47ae06a2ce230bcd0885b5",
+      "hash": "90d138147a177b0282a7fe0144402c49a6e2b4a4c01c0cbd672d2dd410d68bc9",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/contracts/[id]/external/route.ts",
+      "kind": "api",
+      "route": "/api/contracts/[id]/external",
+      "hash": "4e82933fc8448fcaecb28d8c9d55d985cd93e23d4efa6ab7aa235eeafad46050",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/contracts/[id]/signature/route.ts",
+      "kind": "api",
+      "route": "/api/contracts/[id]/signature",
+      "hash": "0619b9f05eb62452a332f656af502d7aaae4b1068282257d3787816ba246d4c9",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/copilot/route.ts",
+      "kind": "api",
+      "route": "/api/copilot",
+      "hash": "53dffdd024a7fe25a97b22f076b5ce05615ebf20a135d8f141609d728deea47a",
       "labels": [],
       "messages": []
     },
@@ -1334,7 +2144,15 @@
       "file": "src/app/api/cron/alerts/route.ts",
       "kind": "api",
       "route": "/api/cron/alerts",
-      "hash": "92ca73ac821b0efc29a42bf3df0ef35a2787bc422e1a96c50d704c66393f1257",
+      "hash": "0be4a884bcc9b4f7995fa258638fc005c02343e4dc3186e91518cd7c7c156434",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/cron/fipe/route.ts",
+      "kind": "api",
+      "route": "/api/cron/fipe",
+      "hash": "4a1ed210209a55c9b69e9f2a843e32142d3107bf6e8e563dd2a5cb01af2b45f5",
       "labels": [],
       "messages": []
     },
@@ -1342,7 +2160,7 @@
       "file": "src/app/api/email/route.ts",
       "kind": "api",
       "route": "/api/email",
-      "hash": "ff28054cf231443a1cc44304426093e49bc6466053423eef93eaf23a117a8fb1",
+      "hash": "c85b9418895986f72d160a24272d71d5b72275f8134c13653f53ffa9350bc632",
       "labels": [],
       "messages": []
     },
@@ -1350,7 +2168,7 @@
       "file": "src/app/api/fipe/config/route.ts",
       "kind": "api",
       "route": "/api/fipe/config",
-      "hash": "e17525091f4676bd89abdac0e8c96f35698192b1ac552842f3058113e3737f73",
+      "hash": "5f775b0b83d0bd7c285c98bb2710b26985b5397f18e6994b328799b7e91bd27b",
       "labels": [],
       "messages": []
     },
@@ -1358,7 +2176,7 @@
       "file": "src/app/api/fipe/query/route.ts",
       "kind": "api",
       "route": "/api/fipe/query",
-      "hash": "0279c53ffc765ef493dd3050194a0af8d76a1a285027babbe772cc0111f78548",
+      "hash": "93a629941515f2ed14720b49e392aa8bfc9fce38ae5a7f7195efe0571530992f",
       "labels": [],
       "messages": []
     },
@@ -1366,7 +2184,7 @@
       "file": "src/app/api/fipe/vehicles/route.ts",
       "kind": "api",
       "route": "/api/fipe/vehicles",
-      "hash": "299365ba76993e3a7a2562312bb3e94649cbe73a2e32bceca2dd03cf181a5c25",
+      "hash": "ba9bd430e91c4cab8283a4946317efe52ec9491d639efcf9583d36803f629065",
       "labels": [],
       "messages": []
     },
@@ -1374,7 +2192,7 @@
       "file": "src/app/api/help/ask/route.ts",
       "kind": "api",
       "route": "/api/help/ask",
-      "hash": "25dd0eb4d3adcc777bad64b14a9615f985b7ed82c56079baf2c5cca32055f620",
+      "hash": "1a4cb4cc79492d15d00e0a57e91e25b551a1816eba5e8e6ecd94c9215f717dbf",
       "labels": [],
       "messages": []
     },
@@ -1390,7 +2208,15 @@
       "file": "src/app/api/org/route.ts",
       "kind": "api",
       "route": "/api/org",
-      "hash": "3775b8c06cb49326151572826a87bdb63624413dfa281369af63ca0f9930e616",
+      "hash": "064111562ef06c337665af46e2b0a61dd6b0f9a52c3170e8e6b23b2dcd8eec62",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/payments/gateways/route.ts",
+      "kind": "api",
+      "route": "/api/payments/gateways",
+      "hash": "0e9a260c5eda5e33ddbf3b819cf48ee4754ef3dff5a41101b0037b02498693de",
       "labels": [],
       "messages": []
     },
@@ -1398,7 +2224,7 @@
       "file": "src/app/api/payments/infinitepay/route.ts",
       "kind": "api",
       "route": "/api/payments/infinitepay",
-      "hash": "ce416911658edcde68b92fd43ba93ff57d9316e0e0b11991487d8ca0e7e2f5ac",
+      "hash": "f1c001a3386e72e866ffa2265d7bed4c812b782fd05ec14af98848a407be60dc",
       "labels": [],
       "messages": []
     },
@@ -1406,7 +2232,7 @@
       "file": "src/app/api/payments/methods/route.ts",
       "kind": "api",
       "route": "/api/payments/methods",
-      "hash": "f6f6428923297b66f13e0a7112e1b56a99863fbf11322b9edb04b2b609daa4cb",
+      "hash": "fd683fc6ed7f3de6e3e7bb98043f21196997efe949103699b031952feab650c6",
       "labels": [],
       "messages": []
     },
@@ -1414,7 +2240,7 @@
       "file": "src/app/api/payments/receipt/route.ts",
       "kind": "api",
       "route": "/api/payments/receipt",
-      "hash": "d58ae9d1c9ad48609397f95a7c3480847829768538cb5fed73b1e8bd7e6c4b63",
+      "hash": "720715ae9d35f07dadcc8924473c5f139c4a7966ae0ef04df8a0728e55752f86",
       "labels": [],
       "messages": []
     },
@@ -1422,7 +2248,7 @@
       "file": "src/app/api/platform/admin/route.ts",
       "kind": "api",
       "route": "/api/platform/admin",
-      "hash": "15443bd46b0754c67e1b034a9cfaa526db35139d28eac0fc04fdbd7d9b04b988",
+      "hash": "64a77620aec3f4fed63f9f1c1b107b9912ef1946ed3801cbca11db90eac2a09d",
       "labels": [],
       "messages": []
     },
@@ -1430,7 +2256,7 @@
       "file": "src/app/api/platform/invite/route.ts",
       "kind": "api",
       "route": "/api/platform/invite",
-      "hash": "9af7bf16043edee570578c20942b41ea0f488c56772ae47e7bfbc681edb9665d",
+      "hash": "d96fdf94b33a9d75c66ee36c6b29269f3623ff14e0113b5766115e17bb89bcda",
       "labels": [],
       "messages": []
     },
@@ -1438,7 +2264,15 @@
       "file": "src/app/api/platform/register/route.ts",
       "kind": "api",
       "route": "/api/platform/register",
-      "hash": "4debc41141f94dfebac99cbe779d04a02186c8e1e12dd5b9b1da9f6242c24e43",
+      "hash": "f400a29471bfe5d8252b13d5362740100455ea15a3df060392a8d0a4108b21d1",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/public/change/route.ts",
+      "kind": "api",
+      "route": "/api/public/change",
+      "hash": "c1f01ec64722fdc160ed835bd363db82ff861b28383acfbee2cbdda5108328f7",
       "labels": [],
       "messages": []
     },
@@ -1446,7 +2280,23 @@
       "file": "src/app/api/public/org/[slug]/route.ts",
       "kind": "api",
       "route": "/api/public/org/[slug]",
-      "hash": "acc2d62687d6348b5f6a91a834f1936ad190178cda944b60ddfc66b83d0b6b5b",
+      "hash": "a5eee419b6f01a9484fa308588ecf5632eb907e5fbb4087d45cf6c0c10e0c6f4",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/public/quote/route.ts",
+      "kind": "api",
+      "route": "/api/public/quote",
+      "hash": "3528012186cdb93a67434fa7671b4808d57b93fd5a5c890edec050fdc0211329",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/public-sources/route.ts",
+      "kind": "api",
+      "route": "/api/public-sources",
+      "hash": "d98e26d30d23b09c7af05826b24368e6918b7c9883e48493bffec4784e6c2264",
       "labels": [],
       "messages": []
     },
@@ -1462,7 +2312,31 @@
       "file": "src/app/api/push/route.ts",
       "kind": "api",
       "route": "/api/push",
-      "hash": "eb520c9691ba41f6a0fa9903fae5145f65a92d12acfb14cefbae86ed3a2ae1e6",
+      "hash": "1c5c63a9a1af2c70ff8f5ddfd04858b60c24d3cf6d9417cdd51ef1bf5bb9330d",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/rentals/delete/route.ts",
+      "kind": "api",
+      "route": "/api/rentals/delete",
+      "hash": "92d30f4ceff84173e1b9c1e80e9a81de2afd45ee3665890ef9e1af89eeb7f33a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/selsyn/command/route.ts",
+      "kind": "api",
+      "route": "/api/selsyn/command",
+      "hash": "55beede64e93fab4e904e0ddfb254ccb2ab98ca395c34c395136016f894c1e42",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/selsyn/config/route.ts",
+      "kind": "api",
+      "route": "/api/selsyn/config",
+      "hash": "6eb60d3737d844311b6811cc804f0398479243378c76c9138fcf058ea0eec6a7",
       "labels": [],
       "messages": []
     },
@@ -1470,7 +2344,7 @@
       "file": "src/app/api/selsyn/diagnostic/route.ts",
       "kind": "api",
       "route": "/api/selsyn/diagnostic",
-      "hash": "910cb7fc4f73ef546cbb93e0c255dbe24137c12bd831e8f60d4b87ac722bd517",
+      "hash": "4b499f20f357b4335df34c481cd72853c9c867dd7c4486dab9f4aea35f4fff81",
       "labels": [],
       "messages": []
     },
@@ -1478,7 +2352,7 @@
       "file": "src/app/api/selsyn/fleet/route.ts",
       "kind": "api",
       "route": "/api/selsyn/fleet",
-      "hash": "49b336f9794eec6be445ba8f8ee22b3142096f43b26d503ca44fdc6ac04c8223",
+      "hash": "8f69491e1731e699abcc531d2e607d53822bf4fe02104307b52ea888fe3198d5",
       "labels": [],
       "messages": []
     },
@@ -1486,7 +2360,7 @@
       "file": "src/app/api/selsyn/link/route.ts",
       "kind": "api",
       "route": "/api/selsyn/link",
-      "hash": "8573be2bda58d44d37a117aef16c65c2233145961033044403952dc3571fbf8e",
+      "hash": "a5962f870c9a1258a1548f96db8b7cf88b0f426ac91e786d8649b6b4f6500fb1",
       "labels": [],
       "messages": []
     },
@@ -1494,7 +2368,7 @@
       "file": "src/app/api/selsyn/query/[operationId]/route.ts",
       "kind": "api",
       "route": "/api/selsyn/query/[operationId]",
-      "hash": "8ec45baf13a5dea95390b7c35475f80f9a4fdd59794b1fbdcdcde475b3e82037",
+      "hash": "f808bdcac56cf025f486343645b343ec99a87b414eb7b6bc2278baa730119518",
       "labels": [],
       "messages": []
     },
@@ -1502,7 +2376,7 @@
       "file": "src/app/api/selsyn/status/route.ts",
       "kind": "api",
       "route": "/api/selsyn/status",
-      "hash": "62031f060ba07a6875b068bc1009fe0281a809a275a4eee9321c5b7425ff0f04",
+      "hash": "7715ea035bb4fcfc49a72728c4f43f8bb7f20b6bb95ccbb4cb27730745a1ee4c",
       "labels": [],
       "messages": []
     },
@@ -1510,7 +2384,15 @@
       "file": "src/app/api/sign/route.ts",
       "kind": "api",
       "route": "/api/sign",
-      "hash": "eefe38deb553d6f3b3236733ad23df3690417150af56324a944df2e585d853ee",
+      "hash": "62a853834f0071cb1df738908ed5317a9638dc60acae23b26d1f92f9da438d8d",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/signature/config/route.ts",
+      "kind": "api",
+      "route": "/api/signature/config",
+      "hash": "ffb78d24622ec7990e54723256386359f6f1917fa553bad648b83e772f51cc82",
       "labels": [],
       "messages": []
     },
@@ -1518,7 +2400,15 @@
       "file": "src/app/api/tenant/asaas/route.ts",
       "kind": "api",
       "route": "/api/tenant/asaas",
-      "hash": "83780efa8761be8beebd1d35450c9495909c4bd988ccccc23dccabb5d6656fdf",
+      "hash": "a4e1bcee41bef2f5858033dd467343ac019d931578c44f41a058860fbc2b3fc1",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/tenant/contracts/route.ts",
+      "kind": "api",
+      "route": "/api/tenant/contracts",
+      "hash": "5012e00e9c464a5e8f1850be2d17514f7aa252c57773dee29eac5eaea07923b8",
       "labels": [],
       "messages": []
     },
@@ -1526,7 +2416,7 @@
       "file": "src/app/api/tenant/device/route.ts",
       "kind": "api",
       "route": "/api/tenant/device",
-      "hash": "367a16da380a8180bd940116db7978d129afe46fc6dc5f063879934fa12c28a8",
+      "hash": "b5c3bddaf95f956eb5bee86c88aac8e09969b8f6f2cc2bd789264f27e84aaf70",
       "labels": [],
       "messages": []
     },
@@ -1534,7 +2424,15 @@
       "file": "src/app/api/tenant/documents/route.ts",
       "kind": "api",
       "route": "/api/tenant/documents",
-      "hash": "dd397ead5c561b1fea94a0916aee3f08cba1560487663adcb0500343ef2de0c3",
+      "hash": "4de0ee8934f2a08926a1a47752f466420cbfa53b50633a61ae50bca7769d1713",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/tenant/gateways/route.ts",
+      "kind": "api",
+      "route": "/api/tenant/gateways",
+      "hash": "e02d7ad51c257aa7727ffd3e3a0e76383cd6d1c15cee51c06e05e69ef91d5434",
       "labels": [],
       "messages": []
     },
@@ -1542,7 +2440,7 @@
       "file": "src/app/api/tenant/incidents/route.ts",
       "kind": "api",
       "route": "/api/tenant/incidents",
-      "hash": "ed1a74cb4d8bd389dd6fd8bcb379a923991dc24dea225ff4f1dd4e93b6f49a95",
+      "hash": "127400cedd837e40a547433ac6dc72482cd266b021079a21194947a13c04d4a0",
       "labels": [],
       "messages": []
     },
@@ -1558,7 +2456,7 @@
       "file": "src/app/api/tenant/inspections/route.ts",
       "kind": "api",
       "route": "/api/tenant/inspections",
-      "hash": "a089f9cf3f7ba42bae946c4fbbf95ca3b59e091ece4961171442631411d4988e",
+      "hash": "2c0b291441c8152e2ff16d6a2d4d2b53711771bf0f85d10dd6db161a53f7cafe",
       "labels": [],
       "messages": []
     },
@@ -1566,7 +2464,7 @@
       "file": "src/app/api/tenant/receipts/route.ts",
       "kind": "api",
       "route": "/api/tenant/receipts",
-      "hash": "2db594aec9a9ed4e77b64b1dd89dd27fc0f6562d94e2c62a0c843424a4fbdf4d",
+      "hash": "047af551666800d05bbc2aca9521cb43f6c79764771c6c22b30babab38cbfe92",
       "labels": [],
       "messages": []
     },
@@ -1574,7 +2472,7 @@
       "file": "src/app/api/tenant/requests/route.ts",
       "kind": "api",
       "route": "/api/tenant/requests",
-      "hash": "a63e9f78ac459946f25b5398236e3725b211f4921a53c7ecf2403e21efb7c5de",
+      "hash": "3a498fe51372c80a13b9b4caa415f094767d1e5acf62019b4a1a94b1671cdb76",
       "labels": [],
       "messages": []
     },
@@ -1582,7 +2480,15 @@
       "file": "src/app/api/tenant/reservations/route.ts",
       "kind": "api",
       "route": "/api/tenant/reservations",
-      "hash": "8599266c3ca64bddb51559771f991aa4230dc9d824f84ed53d6f916e101162ba",
+      "hash": "3cabfab1571717a563f93198bf5001d521cb752df6ade9c9df7b6054a62f29e9",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/tenant/rights/route.ts",
+      "kind": "api",
+      "route": "/api/tenant/rights",
+      "hash": "5c8983112481ebdb7248f626c1f2c86c9b6d4d1e636b788cad9971f2014bd913",
       "labels": [],
       "messages": []
     },
@@ -1590,7 +2496,7 @@
       "file": "src/app/api/tenant/summary/route.ts",
       "kind": "api",
       "route": "/api/tenant/summary",
-      "hash": "144f07d03ecaa3e192ec49aafb1208c20865c0e81d4e954592a44e6596a4653e",
+      "hash": "4966cc7a2e25c66806fb97c4ff065647e61951354b8f9e825ef9bc294310ecd2",
       "labels": [],
       "messages": []
     },
@@ -1598,7 +2504,7 @@
       "file": "src/app/api/tenant/vehicle/route.ts",
       "kind": "api",
       "route": "/api/tenant/vehicle",
-      "hash": "33ad18ca0140a2615365e0a968d381f76e51598b461da941bb38dcbe50c63409",
+      "hash": "3f85fce9f2d247bd23c5b9b539e0fe3a21019c626681e0456b03c01d261b1500",
       "labels": [],
       "messages": []
     },
@@ -1606,7 +2512,7 @@
       "file": "src/app/api/tenant-admin/route.ts",
       "kind": "api",
       "route": "/api/tenant-admin",
-      "hash": "f9dce3bc64b3347f217acb0bcb60f15caee741c0ec0ab1f209734c0c2ddf5ff4",
+      "hash": "4553111cfc26e0682c0cad89072e7167b55ce2a4d1dd986dff82f2bfffeb7ba4",
       "labels": [],
       "messages": []
     },
@@ -1619,6 +2525,30 @@
       "messages": []
     },
     {
+      "file": "src/app/api/webhooks/autentique/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/autentique",
+      "hash": "8aab3935d24f61869b8db77e3c5c01dc255352526394d1aa1681e49b70d68caf",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/webhooks/evolution/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/evolution",
+      "hash": "492ae7b9dbc10f42bad514eab41b0bbc89965e3d1320206b69342b389e8d3b2c",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/webhooks/gateways/[provider]/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/gateways/[provider]",
+      "hash": "18cf2e74dc738ad664836d22931574e0760080f5dec9d5ecd46cbb2d64c48fd1",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/app/api/webhooks/infinitepay/route.ts",
       "kind": "api",
       "route": "/api/webhooks/infinitepay",
@@ -1627,10 +2557,50 @@
       "messages": []
     },
     {
+      "file": "src/app/api/webhooks/platform-asaas/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/platform-asaas",
+      "hash": "2fd4425f0b26f73e1143caedec4480e5c84f305ff6702aee8bad633758e37a42",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/webhooks/platform-billing/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/platform-billing",
+      "hash": "9347c9b70545ee30c87037acf25f952a53394a104cdf65eafdf0f21776c5f923",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/webhooks/whaileys/route.ts",
+      "kind": "api",
+      "route": "/api/webhooks/whaileys",
+      "hash": "7a89d04e92e15f8c4813007ef87f609677723014849772719ba1097b8815449d",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/whatsapp/evolution-test/route.ts",
+      "kind": "api",
+      "route": "/api/whatsapp/evolution-test",
+      "hash": "e6956b2a540f87472684b1ecabf45d65b3f2b9406ee6d33270a6bc08e9c80ea7",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/api/whatsapp/inbox/route.ts",
+      "kind": "api",
+      "route": "/api/whatsapp/inbox",
+      "hash": "f81259f79172daf49152ba23d2fd68adca9bcb24b872f7da1f441860088cc713",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/app/api/whatsapp/route.ts",
       "kind": "api",
       "route": "/api/whatsapp",
-      "hash": "bcdbbd0de1c0a2554cc35ff96850d508e3c44a9d53cd0e369ded94dbea49680d",
+      "hash": "06d0da0a8b12f1d1f055e18eb1b27cf70c2d9caffc8cfa776a0d3c01c86db3fd",
       "labels": [],
       "messages": []
     },
@@ -1638,7 +2608,7 @@
       "file": "src/app/assinar/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "8cc317ac87f60e36525f125358bb1f4d76006c64cea4a6c3191182281aa2fa3f",
+      "hash": "62efabe9603ccf30fdb830988215af7c7d3f7f30a61c2cfb52593fabd8debe01",
       "labels": [],
       "messages": []
     },
@@ -1646,7 +2616,7 @@
       "file": "src/app/assinar/[token]/page.tsx",
       "kind": "page",
       "route": "/assinar/[token]",
-      "hash": "9bb52729ee9f607bda3e2094f358037d165165f0ffcb23ae7b507c7175eaabb4",
+      "hash": "10fad1c002e47254d8088c84bfae24807657fff846739376968c2bf3a54f8162",
       "labels": [
         "Carregando contrato",
         "Contrato não encontrado",
@@ -1654,7 +2624,7 @@
         "Link expirado",
         "Texto do contrato",
         "Nome completo",
-        "CPF",
+        "CPF ou CNPJ",
         "000.000.000-00",
         "Sua assinatura",
         "Li e concordo com todas as cláusulas deste contrato e reconheço a validade desta assinatura eletrônica."
@@ -1665,7 +2635,7 @@
       "file": "src/app/contato/route.ts",
       "kind": "api",
       "route": "/contato",
-      "hash": "d18e90ac79b2ca77050f180955552ff40c59de0eac7949d8d928867eed95a99a",
+      "hash": "2a2e20f0f9bc4613c12b2734c73420e06db48c4be5c54a31ba4fd9a724af2b2f",
       "labels": [],
       "messages": []
     },
@@ -1673,17 +2643,99 @@
       "file": "src/app/convite/[token]/page.tsx",
       "kind": "page",
       "route": "/convite/[token]",
-      "hash": "8cfc07d041dbb3f38b3da1e03e9159e581c457a814cf6f8594e3320f3fb5c713",
+      "hash": "2fd33113be2f598b84b27609b4b3b31237a81c1b1a9f1d83258d4a751945057f",
       "labels": [],
       "messages": [
         "Acesso concedido com sucesso!"
       ]
     },
     {
+      "file": "src/app/cotacao/layout.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "b3807949790aeaea3df066f1038512815581e0e42bab760a23318686d99ab7c8",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/cotacao/[token]/page.tsx",
+      "kind": "page",
+      "route": "/cotacao/[token]",
+      "hash": "966571191ac8aea71b0f93498eb6c5e237f3960c7630bd8408ede0c1af51b645",
+      "labels": [
+        "Sem conexão com a proposta",
+        "Carregando a proposta",
+        "Proposta não encontrada",
+        "Proposta aceita",
+        "Reserva confirmada",
+        "A locadora precisa conferir a disponibilidade",
+        "Proposta",
+        "Nome completo",
+        "CPF ou CNPJ",
+        "Conferi datas, valores e condições e quero reservar"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/demo/demo-actions.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "fd0ace04b6a88bf9448dc2193693c27f12776863575e0dd357ccf9be1a101a4a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/demo/layout.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "d333a9bb66f07e7db216c33ecd3105cb3f62f8b7a6a26bbcbd23a15e26ee8e38",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/demo/page.tsx",
+      "kind": "page",
+      "route": "/demo",
+      "hash": "6251af31859560424530c172c26ef7446b8a22f0a833beb24dd16bdfbf78d9fd",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/l/[slug]/cotar/page.tsx",
+      "kind": "page",
+      "route": "/l/[slug]/cotar",
+      "hash": "56fb6030ddf61b791a99e33297aa2da61206a236aed16da34c649a11e8bb4905",
+      "labels": [
+        "Cotação de aluguel",
+        "Cotação pelo site indisponível"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/app/l/[slug]/cotar/quote-form.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "12eddf9ad180b2fb41c5e55605c9e1111ed613d9aa99b79c292188f61e1ca14a",
+      "labels": [
+        "Período",
+        "Retirar em",
+        "Devolver em",
+        "No mesmo lugar",
+        "Retirada",
+        "Hora",
+        "Devolução",
+        "Nome completo",
+        "Telefone com DDD",
+        "E-mail",
+        "Observação"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/l/[slug]/page.tsx",
       "kind": "page",
       "route": "/l/[slug]",
-      "hash": "629a8b73e3d6d0ad69457bc3c5c094a509f52eb5378ee0e18f7a3c6d06ed9e70",
+      "hash": "fa7a0fe64860cf3e4b688ff7d8d7e4254a4a0a546268ac80e0150190e6b872d4",
       "labels": [],
       "messages": []
     },
@@ -1691,7 +2743,7 @@
       "file": "src/app/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "1e26e948b501f1d02a68157ebb88b1fabb657c7de15a088a29d60f459ed8aa7a",
+      "hash": "adade4e5abc4d1e7735b1949ee4813e9265e578e890de6a6083eb821c9cda985",
       "labels": [],
       "messages": []
     },
@@ -1701,6 +2753,29 @@
       "route": "/manifest.webmanifest",
       "hash": "27209966cabc3fe336d369358d634b0221fa4b69baea032d19df053be5756e50",
       "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/mudanca/layout.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "ab2df08ebd9bba3bd36162b7935ea5c83530b6ab4720fb67cfe23e92a8ed6ec6",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/mudanca/[token]/page.tsx",
+      "kind": "page",
+      "route": "/mudanca/[token]",
+      "hash": "543eaecc09202cf3b43c05e2e95627ca1b8e401e2d02f968b3ee8b8165bab062",
+      "labels": [
+        "Mudança na locação",
+        "Sem conexão",
+        "Carregando a proposta",
+        "Proposta não encontrada",
+        "Nome completo",
+        "Li e concordo com esta mudança"
+      ],
       "messages": []
     },
     {
@@ -1715,7 +2790,7 @@
       "file": "src/app/offline/page.tsx",
       "kind": "page",
       "route": "/offline",
-      "hash": "afe1db1f389f48078c699339fbe553002f207746615e382dfdf5df14b7ba69c6",
+      "hash": "8c73051dc9010eae505648b7b2e4a1985e15833bb2fbd2fcc8b9ccdf082bbab3",
       "labels": [],
       "messages": []
     },
@@ -1728,6 +2803,14 @@
       "messages": []
     },
     {
+      "file": "src/app/pagamento/retorno/page.tsx",
+      "kind": "page",
+      "route": "/pagamento/retorno",
+      "hash": "67f12b168b024f506f068ff2c2064a28c3741c3171a2052ff945bb604944068e",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/app/page.tsx",
       "kind": "page",
       "route": "/",
@@ -1736,10 +2819,33 @@
       "messages": []
     },
     {
+      "file": "src/app/parceiro/layout.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "7196069a3884144d927489d3c92188a64e6f08c4a11f700b61d40ae84da49d21",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/app/parceiro/page.tsx",
+      "kind": "page",
+      "route": "/parceiro",
+      "hash": "76fbad78bbed29ccce080824d2e4e32550b324c114e62af18dee82d510155b4e",
+      "labels": [
+        "Área do parceiro",
+        "Verificando acesso",
+        "E-mail",
+        "Senha",
+        "Carregando",
+        "Nenhum acesso ativo"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/app/plataforma/admin/page.tsx",
       "kind": "page",
       "route": "/plataforma/admin",
-      "hash": "f2b38cfe270cc786e371f7206348b2520d0437d4f2251f8b65ef34f2cc22e2ec",
+      "hash": "77fc184c5f6a3e2a5affb677aa3b184830a18d9988c390d43b6ca0a3e7e02827",
       "labels": [
         "Buscar por nome, endereço, e-mail ou CNPJ",
         "Buscar locadora",
@@ -1750,6 +2856,7 @@
         "Plano",
         "Sem plano",
         "Prorrogar teste (dias)",
+        "Recursos liberados",
         "Dados da locadora",
         "Nome",
         "Endereço (link /l/...)",
@@ -1763,6 +2870,15 @@
         "Função",
         "Suporte",
         "Excluir locadora",
+        "Tabela (R$)",
+        "109,90",
+        "Promocional (R$)",
+        "79,90",
+        "Promoção ativa",
+        "Fim da promoção",
+        "Quem já aderiu à promoção",
+        "Selo da promoção",
+        "Por tempo limitado",
         "Dias de teste grátis",
         "Dias de carência",
         "e-mail de uma conta cadastrada",
@@ -1774,7 +2890,7 @@
       "file": "src/app/plataforma/cadastro/page.tsx",
       "kind": "page",
       "route": "/plataforma/cadastro",
-      "hash": "a2aeec7e91f05336bab3e7af909529cc9019f4f5f3e3fa74e1de23c2114609c6",
+      "hash": "66587ffeb3b498eeadb37abe40eed20c2a403c8a4d968c77db4e2b12365ad24a",
       "labels": [
         "Nome da sua locadora",
         "Ex.: Rota Sul Locadora",
@@ -1788,6 +2904,7 @@
         "••••••••"
       ],
       "messages": [
+        "Informe um endereço da locadora com pelo menos 3 letras ou números.",
         "Enviamos um link de confirmação para o seu e-mail.",
         "Locadora criada com 30 dias de teste grátis! O painel agora abre nela; use o seletor no topo para trocar de locadora.",
         "Conta desconectada. Cadastre a nova locadora com o e-mail do dono dela."
@@ -1797,7 +2914,7 @@
       "file": "src/app/plataforma/layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7e6088b1bee7f3f7aad0ab616f1f96c529943dcfc0f85141532a6e86928a0159",
+      "hash": "781021f4da0077075bfa3095f75e05997ec14ee424138c3fa77fc112bf38f81f",
       "labels": [],
       "messages": []
     },
@@ -1805,7 +2922,7 @@
       "file": "src/app/plataforma/page.tsx",
       "kind": "page",
       "route": "/plataforma",
-      "hash": "a94c0a4eb79a973749dfa99853095d05dde4f58cf686a36c2f9fca13ebba79f4",
+      "hash": "f15976dfabd0e129a45524aab9ee8a72d36a728bfd8bdd8247f792ad4afab36e",
       "labels": [],
       "messages": []
     },
@@ -1813,7 +2930,7 @@
       "file": "src/app/plataforma/privacidade/page.tsx",
       "kind": "page",
       "route": "/plataforma/privacidade",
-      "hash": "4ab616d89ad898535c3cf11d756eac8660e109eaf6f26f4634cab283f49f9283",
+      "hash": "3e2e8dd670fcf68eb247ffb87d8d530566e1fc73e935db64d999c774c0e891e0",
       "labels": [
         "Política de Privacidade"
       ],
@@ -1823,17 +2940,25 @@
       "file": "src/app/plataforma/termos/page.tsx",
       "kind": "page",
       "route": "/plataforma/termos",
-      "hash": "2a5646ecd7f0dc22c885fad86745009f5d40d110cca66b8cab87bd5bf94feb14",
+      "hash": "df35d832ee6b9248e4576b68af4f4c63eab20bb1c7c6114a75131abb29446e2c",
       "labels": [
         "Termos de uso"
       ],
       "messages": []
     },
     {
+      "file": "src/app/pwa/[slug]/[file]/route.ts",
+      "kind": "api",
+      "route": "/pwa/[slug]/[file]",
+      "hash": "ca3b6349ffc6c04f3eeb95fab9cfb0e8f14f40ce023bc2777dbc10671dc57083",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/app/robots.ts",
       "kind": "component",
       "route": null,
-      "hash": "96858dd1267cb5202ac8bd94818e7e2c1ff7e8ef5002907e6186894cd10c3bb7",
+      "hash": "8eb3872251ceed57c04be6bffad2dcaab433d890f87a91e709b632bcd0219f56",
       "labels": [],
       "messages": []
     },
@@ -1841,7 +2966,7 @@
       "file": "src/app/sitemap.ts",
       "kind": "component",
       "route": null,
-      "hash": "0718d03ab383fa4148a868ba1d6c00bcc7a40d090988a1db77534e4e8181382a",
+      "hash": "b9311cc3f531fbc801998830c480368c068cb11b8535c9dc9c0809afca09eb82",
       "labels": [],
       "messages": []
     },
@@ -1849,7 +2974,7 @@
       "file": "src/components/admin/admin-shell.tsx",
       "kind": "component",
       "route": null,
-      "hash": "0f53224c9489a9a62c7b5c95c9abe6cd9fd961de1d9d22d13d30d034a788a043",
+      "hash": "167de1cd89399191ec7eb8598cf759762517d64d5d26ad0667ccc547d5569f50",
       "labels": [
         "Administração",
         "Instalar app de gestão",
@@ -1858,6 +2983,7 @@
         "Abrir menu",
         "Trilha",
         "Instalar",
+        "Sair da demonstração",
         "Carregando",
         "Dashboard",
         "Menu administrativo",
@@ -1869,7 +2995,7 @@
       "file": "src/components/admin/asaas-charge-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "3db155abf8e0fa9524865f1529868b5b7964a6e690e9033ed3977b0b2b402cc4",
+      "hash": "1501c44edeff9b918651262d55ef7256ebb402b2ed1b40d1a213b2c0d6757489",
       "labels": [
         "Cobrança pelo Asaas (Pix, boleto, cartão ou fatura).",
         "Forma de pagamento",
@@ -1915,10 +3041,28 @@
       ]
     },
     {
+      "file": "src/components/admin/autentique-settings.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "d6d9db269871750169f7b9ad1e36bfefd79df7c395b5981f15220e4b6f36896b",
+      "labels": [
+        "Ambiente Autentique",
+        "Copiar URL do webhook",
+        "Segredo do webhook",
+        "Copiar segredo",
+        "E-mail do representante da locadora",
+        "Lembrete de assinatura",
+        "Assinar em ordem: locatário primeiro, depois locadora"
+      ],
+      "messages": [
+        "Não foi possível copiar."
+      ]
+    },
+    {
       "file": "src/components/admin/charge-method-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "cda342841dc024ba42c497435bebbb344329e2ac1be37aff262dc0c0f9f19371",
+      "hash": "cdc234b4d85ddb51684410e24cfc1d55f8c32c3704d4570928121e86b594be46",
       "labels": [
         "Cobrar cliente"
       ],
@@ -1928,7 +3072,7 @@
       "file": "src/components/admin/charts.tsx",
       "kind": "component",
       "route": null,
-      "hash": "08fb6a8f7792197c5668ea689fd82705beb09a514b57932749cb2177134b646f",
+      "hash": "e44a3f3b3e631f10a7576d2b8ed0f9daa5e9c88bbe406f11a4b8cb2f4043c25e",
       "labels": [],
       "messages": []
     },
@@ -1936,7 +3080,7 @@
       "file": "src/components/admin/contract-panel.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7ee9bc23f948af2a93cbc47d0ad7b801cb67ff1cef9fb7b77c2034a3c772fcb0",
+      "hash": "127552bde889f13af9c8f42b49e0bb0abb8dd3cca525d1d624ae01d2763afda1",
       "labels": [
         "Contrato e assinatura",
         "Contrato",
@@ -1945,21 +3089,39 @@
       ],
       "messages": [
         "Permita pop-ups para abrir o documento.",
+        "Pedido de assinatura enviado pela Autentique.",
         "Link de assinatura copiado.",
         "Não foi possível copiar. Abra o contrato e copie o link manualmente.",
         "Contrato cancelado."
       ]
     },
     {
+      "file": "src/components/admin/contract-signature.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "5ea80178c323b56c97d4a0d192e2b18ac0b18b03d146bb65aa5f5faf1cd3e12d",
+      "labels": [
+        "Enviar contrato para assinatura?",
+        "O contrato será enviado ao locatário pelo ambiente seguro da Autentique.",
+        "Cancelar envio na Autentique?",
+        "O documento é bloqueado na Autentique e ninguém mais consegue assinar. O contrato continua aguardando; para mudar o texto, cancele-o e gere um novo."
+      ],
+      "messages": [
+        "Contrato enviado para assinatura.",
+        "Link exclusivo do locatário copiado.",
+        "Copie o link"
+      ]
+    },
+    {
       "file": "src/components/admin/contract-templates-manager.tsx",
       "kind": "component",
       "route": null,
-      "hash": "9990c6bc4d6a8bc96c230ba0aa9a1308b96decc9b4fef884b3d97d3c064bbb4a",
+      "hash": "2652c2d3729bf7fa849e83d1a19b182217fb9d959d0477676d477c4b26f35f62",
       "labels": [
         "Reanalisar com IA",
         "Excluir",
         "Anexar modelo de contrato",
-        "Envie o documento original da sua locadora (PDF ou DOCX).",
+        "Envie o documento original da sua locadora em Word (.docx): ele é preenchido com os dados do cliente e da locadora e enviado para assinatura na Autentique. PDF serve só para leitura pela IA.",
         "Nome do modelo",
         "Ex: Contrato Semanal Padrão",
         "Aplicável ao tipo de locação",
@@ -1977,6 +3139,32 @@
       ]
     },
     {
+      "file": "src/components/admin/copilot-settings.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "1e117545400ce460416f110b2775cf3a5f2c46f1b6bd230719967a62b4c14b29",
+      "labels": [
+        "Carregando",
+        "Copiloto ativo (responde no WhatsApp)",
+        "Nível de permissão",
+        "Modo de operação",
+        "Gestores autorizados (um por linha)",
+        "(11) 99999-9999",
+        "Autoatendimento de clientes no WhatsApp da locadora (pagar, locação, ocorrência, documentos, vistoria, reserva, contrato e app oficial)",
+        "Cobrança com botões ([Pagar Pix] [Cartão] [Abrir App])",
+        "Máximo de respostas por hora para cada cliente",
+        "Simular como",
+        "Telefone do cliente para simular",
+        "Telefone de um cliente cadastrado",
+        "Mensagem para o simulador",
+        "menu, 180 Pneu, recebi 360 do João…"
+      ],
+      "messages": [
+        "Arquivo acima de 8 MB.",
+        "Use áudio, foto (JPG/PNG) ou PDF."
+      ]
+    },
+    {
       "file": "src/components/admin/crud-dialogs.tsx",
       "kind": "component",
       "route": null,
@@ -1990,7 +3178,7 @@
       "file": "src/components/admin/data-table.tsx",
       "kind": "component",
       "route": null,
-      "hash": "be9f61cb28cc2fcf392882ab304ddd25896bc6978b7a5926137aed7cda62b9a8",
+      "hash": "b4f97645a3a0bbdb2697f53e6f3211e539b2672b65a867868784a6a0f210fb45",
       "labels": [
         "Visualizar",
         "Editar",
@@ -2005,7 +3193,7 @@
       "file": "src/components/admin/date-range-filter.tsx",
       "kind": "component",
       "route": null,
-      "hash": "5ac9fdd20644e41f05a81bcdca5c3d9467af75e2b92e3205169c60be9da75dce",
+      "hash": "4f7c6f2d25f056954c048a99ccf954d69207341bce156a12034497bb7a2ffd44",
       "labels": [
         "Restaurar padrão (6 meses)"
       ],
@@ -2022,10 +3210,33 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/evolution-test-settings.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "4e3e4dca93ff4b5dee2ff94078c94869f0c37b16f50b10e3c9b60d9287e2c66b",
+      "labels": [
+        "Celular de teste",
+        "(11) 99999-9999"
+      ],
+      "messages": [
+        "Informe o celular com DDD."
+      ]
+    },
+    {
+      "file": "src/components/admin/finance-notes.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "2a6d530b09fbae175c15672ccb86ecf9d32e8e5dc13f662d4a4c1a7dc6490e4d",
+      "labels": [
+        "Pendências de conferência"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/components/admin/fipe-picker.tsx",
       "kind": "component",
       "route": null,
-      "hash": "f23afa79f03f290676e8a0dc82c072072f76d29be25f5513d2bdccbfb592ebe1",
+      "hash": "18b7621d094abaceee43852b7d7523d3d948dc9b4e4aa42fbc8001313383168b",
       "labels": [
         "Tipo FIPE",
         "Marca",
@@ -2038,7 +3249,7 @@
       "file": "src/components/admin/fipe-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "5f3ef897d6c61820891e0740ba9998974722af07fa05d099b3d61b0d0137017d",
+      "hash": "62c34652a093056290e87a71db9647bec82c0b30eea51828e707162bf6c4fd31",
       "labels": [
         "Novo token FIPE (opcional)",
         "Ativar integração FIPE",
@@ -2047,10 +3258,44 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/gateway-charge-dialog.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "414ca82f4f985102334a2de6e30c207466670b3c7365f73a2cd83172121c6a89",
+      "labels": [
+        "Link de pagamento: Pix, cartão ou boleto. A parcela baixa sozinha quando o pagamento é confirmado.",
+        "Verificar pagamento",
+        "Cancelar cobrança"
+      ],
+      "messages": [
+        "Valor pago diferente do cobrado. Confira no painel do gateway.",
+        "Pagamento ainda não confirmado.",
+        "Link copiado.",
+        "Não foi possível copiar."
+      ]
+    },
+    {
+      "file": "src/components/admin/gateways-settings.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "7aed115f1a160562b64c527b0e51e182dc9c9da882756f1636f8fbf268c7047a",
+      "labels": [
+        "Ambiente",
+        "Assinatura secreta do webhook",
+        "Gerar nova URL do webhook",
+        "Gerar nova URL (invalida a anterior)",
+        "Copiar URL do webhook"
+      ],
+      "messages": [
+        "Copiado.",
+        "Não foi possível copiar."
+      ]
+    },
+    {
       "file": "src/components/admin/infinitepay-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "b3663591991ae7b89f44d1866ab8442c7572cabc6215fd04c3cd28abc791f1af",
+      "hash": "eb64e37a8cd2f6d37cc664684ae3d189f76d093ef85b1bdc79c4fbb4c5f2904b",
       "labels": [
         "Pagamento InfinitePay",
         "Aproximação no celular ou link de pagamento (Pix e cartão).",
@@ -2073,7 +3318,7 @@
       "file": "src/components/admin/infinitepay-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "b56ec591d7ebd2d21943876ea673e9c704e648631bd59377101cebb75a59a7fb",
+      "hash": "8df6cb6882f6a2ef803fcf60288fd17c34d35d593a3402a84e99b0e122bd4141",
       "labels": [
         "InfiniteTag (handle)",
         "locakar",
@@ -2114,15 +3359,27 @@
       "file": "src/components/admin/nav.ts",
       "kind": "component",
       "route": null,
-      "hash": "f8d3db16930709a56fb4adcca35f1f3a22dfa2a15b489ae96927d64e99b36a13",
+      "hash": "266c3baac1aad6ca5a78349d0ea13e1d030d3f5afa10c98f73b7e81af9b33bd9",
       "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/admin/next-actions.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "e395a05aac95c915b9696cc6f9acb191a63b8b26f4d0f72cc957224036659379",
+      "labels": [
+        "Próximas ações",
+        "Filtrar ações",
+        "Avisos automáticos"
+      ],
       "messages": []
     },
     {
       "file": "src/components/admin/notify-button.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7591463c259a1b0b36c09260f9722e5cc51a4d478e5df791c80d813fa0ee6b6f",
+      "hash": "1cf8292116d7ae5fcc99e358eb1e00d41da2fd392f5f428b640f04efa2cf32d1",
       "labels": [],
       "messages": []
     },
@@ -2130,7 +3387,7 @@
       "file": "src/components/admin/onboarding-card.tsx",
       "kind": "component",
       "route": null,
-      "hash": "ddb9b0f7140dcda02ebb2dfb0d66b98848cd2db3af9516836ab153de2601c3d1",
+      "hash": "f20dfdc607365e3f74209a8c734e60542b0884a10669719fed365e92f0750e86",
       "labels": [
         "Aprender com o tour"
       ],
@@ -2140,14 +3397,14 @@
       "file": "src/components/admin/org-branding-form.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7a7100462afd0c1e077a36772dc3d99a6ae8396a60045c8051711da29ca834f8",
+      "hash": "c66ea0b00eb4940a3591ffa9e8034010a3ce1b12eca33d2eb9e88d317207e4a0",
       "labels": [
         "Nome da locadora no painel e app",
         "Ex.: Rota Sul Locadora",
         "Tema padrão preferido"
       ],
       "messages": [
-        "Imagem muito grande (máximo 1 MB).",
+        "Imagem muito grande (máximo 4 MB).",
         "SVG não permitido por segurança. Use PNG, JPG ou WebP.",
         "Logo atualizado.",
         "Cor principal inválida (use formato #rrggbb).",
@@ -2158,7 +3415,7 @@
       "file": "src/components/admin/org-company-form.tsx",
       "kind": "component",
       "route": null,
-      "hash": "023a440bc72d9440478ffb3eaa6dc23252b382e9ea12cdfb856b3263a2b95211",
+      "hash": "68cfa3d83002db5fae5adca9941bd9dac4072291395f225ad25148c106287095",
       "labels": [
         "Nome fantasia (exibido na plataforma)",
         "Razão social",
@@ -2188,8 +3445,9 @@
       "file": "src/components/admin/org-share-link.tsx",
       "kind": "component",
       "route": null,
-      "hash": "1abde80696e8be77773af758832627a7c079016516aa97873c3909749dcd0f7d",
+      "hash": "258739abcf18bd61c42d278a52fd61ef7adad3a5154d998d11f5f338033f28cf",
       "labels": [
+        "Endereço para divulgar",
         "Página da locadora",
         "Link direto do app"
       ],
@@ -2202,14 +3460,15 @@
       "file": "src/components/admin/org-team-manager.tsx",
       "kind": "component",
       "route": null,
-      "hash": "6d9036f795170cea3a1ab9e62276a12e8005e3b5010ebd276bc03102be4727f7",
+      "hash": "9a8955431fdd5b886a0bfa24c44c742b42b509bf72ccc7f9eca995c28701739a",
       "labels": [
         "Remover",
         "Convidar membro para a equipe",
         "Informe o e-mail e a função da pessoa na sua locadora.",
         "E-mail do convidado",
         "colaborador@sualocadora.com",
-        "Função"
+        "Função",
+        "Link do convite"
       ],
       "messages": [
         "Convite gerado!",
@@ -2222,7 +3481,7 @@
       "file": "src/components/admin/org-texts-form.tsx",
       "kind": "component",
       "route": null,
-      "hash": "ca1dc297ed47bb392a29d0dd32bb902101fc93f28bcf6b0fe0be627f9004c0d0",
+      "hash": "16125f7c89212c859d30f98e83f3353af8cd867671219b57285f03cb10e07f24",
       "labels": [
         "Mensagem de boas-vindas do aplicativo",
         "Ex.: Bem-vindo à nossa locadora! Conte com a gente para sua mobilidade.",
@@ -2242,7 +3501,7 @@
       "file": "src/components/admin/org-ui.tsx",
       "kind": "component",
       "route": null,
-      "hash": "53ebbb1b0377aa3b3418a9991671f8136ddf6d69740ef0c7d7d6e56212dc4b7c",
+      "hash": "7d0c747833a8ea3f2b924c8912d3ed0ffbeba8e0287194b5e1bfc0fc942febf2",
       "labels": [
         "Locadora atual"
       ],
@@ -2260,7 +3519,7 @@
       "file": "src/components/admin/payment-actions-sheet.tsx",
       "kind": "component",
       "route": null,
-      "hash": "cfa4946f53a46a917d49078fe989502dff2a90a3f6ff612bdd5bba3e597b961a",
+      "hash": "ebc13591010e1c94de462b00c0d914e87d882bc009b5dd243bad74cbf70a3ac4",
       "labels": [
         "Fechar"
       ],
@@ -2270,7 +3529,7 @@
       "file": "src/components/admin/payment-card.tsx",
       "kind": "component",
       "route": null,
-      "hash": "02d46ee43caa63025c842a83ae014359c255540a4c40abce0dfb5cbccdda8dea",
+      "hash": "3bfbe0f80cd7ddb22db9b728da1ca44c37385c3f8c5861758cff799dd2ff6bd0",
       "labels": [],
       "messages": []
     },
@@ -2278,7 +3537,7 @@
       "file": "src/components/admin/payment-details-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "62213d82cab84c5ea42dc9c7f75acfde5bbfb5e8be43d2be1ea05371d8281d50",
+      "hash": "b094fb67f26932a6fc332ede6e35825c9edfe8fc092b43cf1164b603cfd37881",
       "labels": [
         "Detalhes do pagamento"
       ],
@@ -2288,7 +3547,7 @@
       "file": "src/components/admin/payment-edit-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "e789f5a51128135bc6168ea01d4ed51a5f978aebdd0fd77b09af7ac9f5ab1979",
+      "hash": "bd5c477e226fe238ee89b70c82421da3d8e07781d181545b5247145f9eb8423c",
       "labels": [
         "Editar pagamento",
         "Valor da cobrança (R$)",
@@ -2309,7 +3568,7 @@
       "file": "src/components/admin/payment-methods-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "86cfaf3b58ffb1107d86719e8fd94ac78a4e343cf5705c25e5d7ef49e83b7b71",
+      "hash": "5d72bde008f04f40f32a0aa06fa9a90b58cabf447e8cff4f9ff2844b38bc972a",
       "labels": [],
       "messages": [
         "Configure este meio de pagamento antes de ativá-lo."
@@ -2319,12 +3578,13 @@
       "file": "src/components/admin/payment-settle-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "4005f0af9ef5a54d8ef5b5553d6d7c3d5bda0b1e3562f512cd7e682e3a9c1c7b",
+      "hash": "d8c697bb63df83443001d8bc8c2ccf60d3a8b8ff24aa36aac27c42a36b889a62",
       "labels": [
         "Dar baixa no pagamento",
         "Confirme o recebimento para atualizar o financeiro e o histórico da locação.",
         "Valor pago (R$)",
         "Data do pagamento",
+        "Valor menor que o previsto",
         "Forma de pagamento",
         "Observações do recebimento",
         "Ex.: comprovante enviado pelo locatário, pago em dinheiro na loja, etc."
@@ -2340,7 +3600,7 @@
       "file": "src/components/admin/pix-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "847ab64e836538b0dad09e6cef1a071d459890c0c6c65faa36e1b62274072027",
+      "hash": "8ebfdb43289e90df69bfc48d5577a8c4a629ff09a5e074a3a530acebf837fe94",
       "labels": [
         "Tipo da chave",
         "Chave PIX",
@@ -2352,10 +3612,18 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/plan-gate.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "3d6e3cba2083a73a25bd8f211ed4699d802b6bb12607374ea671ec6975767dd7",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/components/admin/push-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "e8772010f2a1753456a77fe7e347313d4eed0e525f4cfadf73c0b3032c97e066",
+      "hash": "62835059533fe5ed65d55a26d2c7f1fb9b5d15e45cb5edb91c8b540f9dc158de",
       "labels": [
         "Carregando"
       ],
@@ -2379,23 +3647,50 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/receipt-attachment.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "239e7f3708356c337528ee8bbaa7f5fd81a21c72fe8c0a8d36e38b1ebf66dac9",
+      "labels": [
+        "Remover anexo"
+      ],
+      "messages": [
+        "Não foi possível abrir o anexo.",
+        "Envie foto (JPG, PNG, WEBP) ou PDF.",
+        "Arquivo acima de 10 MB.",
+        "Anexo enviado.",
+        "Não foi possível enviar o anexo. Tente novamente."
+      ]
+    },
+    {
+      "file": "src/components/admin/rental-actions.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "fad94a8634dd76f39981496898ec8616feaf7a4db44205e324c34804a7d84211",
+      "labels": [
+        "Excluir mesmo assim. Vou resolver esses itens direto no provedor."
+      ],
+      "messages": [
+        "Parcela excluída. A situação da locação não mudou.",
+        "Locação excluída com os vínculos dela. Cliente e veículo foram mantidos."
+      ]
+    },
+    {
       "file": "src/components/admin/rental-form.tsx",
       "kind": "component",
       "route": null,
-      "hash": "0caa11ef91e6994c1129f76f2d799406e0348580606db17d5638442648cf32dc",
+      "hash": "910764481d9b2fea758f8a666332636f1ba2cea16711d0e5843248ef47afceb3",
       "labels": [
         "Locatário",
-        "Selecione",
         "Veículo (placa)",
-        "Tipo de contrato",
         "Status",
         "Período inicial",
         "Hora inicial",
-        "Período final",
-        "Hora final",
+        "Período final (opcional)",
+        "Hora final (opcional)",
         "Periodicidade",
+        "Criar as parcelas uma por vez (ao salvar, tira as futuras em aberto e deixa só a próxima)",
         "Primeira cobrança",
-        "Última cobrança até",
         "Multa por atraso (%)",
         "Ex.: 2",
         "Juros por atraso (%)",
@@ -2403,6 +3698,7 @@
         "Período",
         "Carência (dias)",
         "Dia de pagamento",
+        "Selecione",
         "Enviar a cobrança com PIX automaticamente (e-mail, WhatsApp e celular do cliente)",
         "Enviar quantos dias antes do vencimento",
         "Caução (R$)",
@@ -2413,8 +3709,19 @@
       "messages": [
         "A data final deve ser posterior à inicial.",
         "KM final menor que o KM inicial.",
-        "A última cobrança deve ser igual ou posterior à primeira."
+        "A primeira cobrança deve ser até o Período final.",
+        "Este cliente já tem uma locação em andamento."
       ]
+    },
+    {
+      "file": "src/components/admin/rental-links.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "0c1129b29732ac262216581688e13c88f9ec69bc7f6419d4d84ce57f81b46ace",
+      "labels": [
+        "Vínculos que impedem a exclusão"
+      ],
+      "messages": []
     },
     {
       "file": "src/components/admin/selsyn-result.tsx",
@@ -2425,10 +3732,24 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/selsyn-session-settings.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "3f9220628a590dd62daa2e98d55647517938fae81c604dd9b88c48832d31a25e",
+      "labels": [
+        "Somente proprietário/administrador. Nenhum comando ao veículo é enviado por esta configuração.",
+        "Login do Rastreame",
+        "Nova senha do Rastreame",
+        "Base / namespace (opcional)",
+        "Confirme sua senha do LocaKar"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/components/admin/selsyn-settings.tsx",
       "kind": "component",
       "route": null,
-      "hash": "433dab908f4669946f017b8e26fcba45dc54d99369567a2026cf733fe38b9e3f",
+      "hash": "3861cc6ddadf10c26ff92b536db85e18eab693639d40f3e45643072ab002f103",
       "labels": [],
       "messages": []
     },
@@ -2436,7 +3757,7 @@
       "file": "src/components/admin/tenant-api.ts",
       "kind": "component",
       "route": null,
-      "hash": "c3a7edb98d2605ade69bdf37b9290df9449fda48ace182a1fa088450966a4725",
+      "hash": "bd4e712d659950c4666e655ef1edda0801c8accca7b9c47fa6ac338e6310f021",
       "labels": [],
       "messages": []
     },
@@ -2444,7 +3765,7 @@
       "file": "src/components/admin/tenant-inspections-panel.tsx",
       "kind": "component",
       "route": null,
-      "hash": "53ff769c85b2eb584771188f941e145010293b38a83be559056795799c40543f",
+      "hash": "1d35f6a17684fa91f99335cdd622b448fa43129d1d69817b217ffe92ee60fa03",
       "labels": [
         "Vistorias feitas pelo cliente no app",
         "Fotos e checklist enviados pelo locatário. Confira e compare retirada com devolução.",
@@ -2457,7 +3778,7 @@
       "file": "src/components/admin/tracking-map.tsx",
       "kind": "component",
       "route": null,
-      "hash": "14ebb9e9f092b20940501d7a7bc1f7b758473c352f18cfcd6c4525061673a2a1",
+      "hash": "edb52cb1d7b6ab02283623343c23ceb8027694664568286b13932a0be3a30b39",
       "labels": [],
       "messages": []
     },
@@ -2465,13 +3786,35 @@
       "file": "src/components/admin/vehicle-360-dialog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "f5a222cba957388d97ce677896fe74234d73b4a38947fab77a3aa75a09e4d72a",
+      "hash": "3802fb40a97db7eb5bb0fb28c37c28fd18d85e5a159c4c96330a23c327a311af",
       "labels": [
         "Raio-X completo: lucratividade, custos, manutenções, vistorias e multas.",
         "Faturamento",
         "Custos do carro",
         "Lucro líquido",
         "Retorno (ROI)"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/components/admin/vehicle-catalog-field.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "da7d4c8ac0b03ccc8fff3bf75daee62a7c72d9d3070ec528feca826283962c30",
+      "labels": [
+        "Pesquisar no catálogo",
+        "Pesquisar…"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/components/admin/vehicle-fipe-auto.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "2f7491c843c4f1ee7e7dd3b53692a658a127a97eb079433ea43f479042e8c5af",
+      "labels": [
+        "Encontramos mais de uma versão FIPE",
+        "Encontramos mais de uma versão — selecione"
       ],
       "messages": []
     },
@@ -2487,10 +3830,23 @@
       "messages": []
     },
     {
+      "file": "src/components/admin/vehicle-lock-control.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "dd09014d275047a0ea8a2a40a08e94dd8f638febb8538d043701decd665c95d0",
+      "labels": [
+        "Somente proprietário/administrador. Sua identidade é confirmada novamente e a ação fica registrada.",
+        "IMEI confirmado no cadastro Selsyn deste veículo",
+        "Motivo",
+        "Confirme sua senha de acesso"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/components/admin/vehicle-tracking-panel.tsx",
       "kind": "component",
       "route": null,
-      "hash": "42df5d16c6725e73382321a7bd71852701c5b4a2e153893bb1bb0096dd68460d",
+      "hash": "574a5901ddfc924a5842d958e6278b1388c60b657bdead07641d90decf66f2e9",
       "labels": [],
       "messages": []
     },
@@ -2498,16 +3854,42 @@
       "file": "src/components/admin/whatsapp-connection.tsx",
       "kind": "component",
       "route": null,
-      "hash": "85b4d3c7660dacc77bc5b80dc759d79afa8c2c7986942651730794b0115d8336",
+      "hash": "55ac690f6d1442a5db48a6a97b8a85ed81282ca5ad6d0f4f54c4442f78630e76",
       "labels": [
         "Carregando",
         "Enviar mensagem de teste para",
-        "Desconectar o WhatsApp?",
-        "As notificações por WhatsApp param até você escanear o QR Code novamente. Os e-mails continuam funcionando.",
-        "Gerando QR Code"
+        "Desconectar para gerar novo QR Code / código?",
+        "A sessão atual será encerrada e aparecerão imediatamente o QR Code e o gerador de código de pareamento por número de telefone.",
+        "Gerando QR Code",
+        "Celular do WhatsApp que será conectado",
+        "(11) 99999-9999"
       ],
       "messages": [
-        "WhatsApp desconectado."
+        "Código de pareamento gerado. Digite no WhatsApp em até 1 minuto.",
+        "WhatsApp desconectado. Conecte pelo QR Code ou pelo código de pareamento."
+      ]
+    },
+    {
+      "file": "src/components/admin/whatsapp-inbox.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "d6a682726f6f0282cf2d7669ee3ac7b7e41d15677746339ebddad5c562c1e3c4",
+      "labels": [
+        "Conversas do WhatsApp",
+        "Contatos",
+        "Buscar por nome ou número",
+        "Buscar nome ou número",
+        "Filtrar por etiqueta",
+        "Atualizar conversas",
+        "Voltar aos contatos",
+        "Nova etiqueta",
+        "+ etiqueta",
+        "Histórico de mensagens",
+        "Mensagem",
+        "Escreva uma resposta…"
+      ],
+      "messages": [
+        "Até 10 etiquetas de até 30 caracteres."
       ]
     },
     {
@@ -2535,7 +3917,7 @@
       "file": "src/components/landing/footer.tsx",
       "kind": "component",
       "route": null,
-      "hash": "5f4a37412f45d3ddcdb76eb6f23eda800e392b2c06a1c283dff5ab9172975847",
+      "hash": "120f1d3347fa811cfcee6fbf49e33b7e5ad421457302cdbe9deb573f1bd93cc5",
       "labels": [
         "Instalar o app",
         "Rodapé"
@@ -2546,7 +3928,7 @@
       "file": "src/components/landing/header.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7e66a575a870f0e7966f11afe98b295e3b0bb86c9904def1e959d5541a82836d",
+      "hash": "ba897c4831e3e78e1692bcc50bf1bf9f4de8787636800524c7e2aa8537c15dc7",
       "labels": [
         "LOCAKAR — voltar ao início",
         "Principal",
@@ -2562,7 +3944,7 @@
       "file": "src/components/landing/hero.tsx",
       "kind": "component",
       "route": null,
-      "hash": "5114fdb190d89535fcdb690d4c02afa2c9ab3f65c8a64c71fb33866977a177fd",
+      "hash": "1152df57d6ccb9dcea26fcd5ca30fc6d2238951e05b386bfe265135e8ab10802",
       "labels": [],
       "messages": []
     },
@@ -2578,7 +3960,7 @@
       "file": "src/components/landing/sections.tsx",
       "kind": "component",
       "route": null,
-      "hash": "27940d187b601f936e2150dc8fa7ef244c840af6b40bd9a6670923880f1a0bb5",
+      "hash": "a7ae3b419e6169b41e03a8ab4afb552b198a4f0893480dbbe6bc9b5956ab37c2",
       "labels": [
         "Alugar é simples.",
         "Um processo direto, sem burocracia desnecessária.",
@@ -2603,10 +3985,100 @@
       "messages": []
     },
     {
+      "file": "src/components/modules/case-view.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "d11e0cc56013b69c6a5bb43680c50761a6c3bcd63b65292454acab567c6edc7e",
+      "labels": [
+        "Nenhum fato ainda",
+        "Vincule a locação, o contrato ou a multa para montar a linha do tempo."
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/components/modules/kit.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "6e0a6bedfa6ca8a7491342084b08aeb099c802ac8b9a377f45f0f53e4c871de4",
+      "labels": [
+        "Seu perfil não tem acesso a esta tela",
+        "Fale com o proprietário ou administrador da locadora."
+      ],
+      "messages": [
+        "Convite copiado. Envie só para esta pessoa: vale uma vez."
+      ]
+    },
+    {
+      "file": "src/components/modules/photo-compare.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "b184abd2ed83f214bcff4572f0d51b20f6b46bfad29079c0ed238e8a079afd93",
+      "labels": [
+        "Entrega",
+        "Devolução",
+        "Diminuir zoom",
+        "Aumentar zoom"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/components/modules/tasks.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "c5822884ab441017b3d741fbb57258e5f817182d52fb67c98368b204b3c68120",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/modules/use-units.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "c336905c0a3fa221ce627ba02b322e585b7aa094ac1e3f106f55a006eef2e54b",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/platform/economics.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "ab02c5f59138994bef6709ebc3c5e5a59be8a42516f86d42cbe416c3cddaafd6",
+      "labels": [
+        "Mês",
+        "Tipo",
+        "Locadora",
+        "Geral",
+        "Valor (R$)",
+        "Origem do número",
+        "Fatura de novembro",
+        "Limite por locadora"
+      ],
+      "messages": []
+    },
+    {
+      "file": "src/components/platform/org-modules.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "51a428abc1f786b4a5d5dedd3522ec95219a8b6b25e2d43823cc302881837b11",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/platform/price-review.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "606ae7dbe28e2187db3dc4087f0aa3a25d0cbf5498d513f4ebfeabef7d3782a9",
+      "labels": [
+        "Preço do ciclo de 30 dias (R$)",
+        "Continuidade",
+        "Motivo e evidência"
+      ],
+      "messages": []
+    },
+    {
       "file": "src/components/platform-landing/content.ts",
       "kind": "component",
       "route": null,
-      "hash": "03da9c3a333793d425cc0bba9201f15eec3e7d78e07e94723b48404d0f430e99",
+      "hash": "b539a0c8dedb7a7b7fc5d318da0503c3d75d406b3f42132a76c4738e0fe0e1ca",
       "labels": [],
       "messages": []
     },
@@ -2614,7 +4086,7 @@
       "file": "src/components/platform-landing/devices.tsx",
       "kind": "component",
       "route": null,
-      "hash": "f79217359bf00381125682a2131a3eeedea6e6f6ebfa81ed239c0bb96190721b",
+      "hash": "596cfd4d267067a78dec5f7ccd253de0d68b1ab7cee258d69b9f8e367baf7075",
       "labels": [],
       "messages": []
     },
@@ -2622,7 +4094,7 @@
       "file": "src/components/platform-landing/footer.tsx",
       "kind": "component",
       "route": null,
-      "hash": "38f6d6639477751d6db71747b604d3bef7999bd035994141f19a5a1a333a2c77",
+      "hash": "9c821430670ff04043890a3baf341ffb77bffad219a0fcb7fdbb062125f71cb9",
       "labels": [],
       "messages": []
     },
@@ -2630,11 +4102,12 @@
       "file": "src/components/platform-landing/interactive.tsx",
       "kind": "component",
       "route": null,
-      "hash": "873c10a9907c4ab69dd6f1194f8ef2b006150c30ce9fff23a29c06f0f3f63ef6",
+      "hash": "3cc93bdf04da25d140bd76cde3ea49e696619edb7dc1a492d6e16354e1f9fbe1",
       "labels": [
         "Seções",
+        "Telas do sistema",
         "Exemplos de marca",
-        "Comparar tema claro e escuro"
+        "Fechar aviso da oferta"
       ],
       "messages": []
     },
@@ -2642,7 +4115,7 @@
       "file": "src/components/platform-landing/legal-page.tsx",
       "kind": "component",
       "route": null,
-      "hash": "fac3b500f761fd2d275d6684744a07bc2116cc0d0d22a605c0877417cd5c89ec",
+      "hash": "e4c801125a018e5732bbac2d9baf5687765e002240e421011caa124416760ad2",
       "labels": [],
       "messages": []
     },
@@ -2650,33 +4123,36 @@
       "file": "src/components/platform-landing/sections.tsx",
       "kind": "component",
       "route": null,
-      "hash": "f0e988394b66135aed0df6385687ab41882e34563ed54ba5feafb99e8bed4c7a",
+      "hash": "2d72944349b4ada6d29ce01cc0376945f75265f5f316d39d1c35f614e8cc6e59",
       "labels": [
-        "Tudo o que sua locadora precisa.",
-        "Painel · Financeiro",
-        "Seu sistema. Sua marca.",
-        "O dia a dia da locadora, organizado.",
-        "Seu contrato preenchido automaticamente.",
-        "Você escolhe quais meios oferecer.",
-        "Dinheiro, oficina e infrações sob controle.",
-        "Seu cliente também tem um aplicativo.",
-        "Painel · Relatórios",
-        "Do jeito que sua equipe prefere trabalhar.",
-        "Trabalhe de onde estiver.",
-        "Cada locadora, seus próprios dados.",
-        "Conecte só o que fizer sentido.",
-        "Comece em poucos passos.",
-        "Tudo em um só lugar.",
-        "Planos para cada momento da sua locadora.",
+        "Vídeo de apresentação do Frota Easy: app do locatário, Copiloto no WhatsApp e cadastro de veículos com CRLV-e e FIPE",
+        "Integrações",
+        "Exemplo de conversa com o Copiloto no WhatsApp",
+        "Do contrato ao recebimento, no piloto automático.",
+        "Da locadora no improviso à locadora no piloto automático.",
+        "O painel também veste a sua marca.",
+        "Os dados da sua locadora são só seus.",
+        "Um plano para cada fase da sua locadora.",
+        "Incluso",
+        "Não incluso",
+        "Garantias",
         "Perguntas frequentes"
       ],
+      "messages": []
+    },
+    {
+      "file": "src/components/public/shell.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "5f6200b5cd2f8e088f7e845f6b3413a4b398b7db5280fdf484769fc8f3f640cb",
+      "labels": [],
       "messages": []
     },
     {
       "file": "src/components/pwa/install-button.tsx",
       "kind": "component",
       "route": null,
-      "hash": "b4e141af1bbb45f703b0b03f9e4094f3681189174f00c4e5c486aab23403127c",
+      "hash": "5b21bdb778e5924bef876f63dda0162a46ccb05fade325571dacc56f32e1b2e4",
       "labels": [
         "Adicione à Tela de Início do iPhone ou iPad.",
         "ícone compartilhar"
@@ -2687,7 +4163,15 @@
       "file": "src/components/pwa/offline-actions.tsx",
       "kind": "component",
       "route": null,
-      "hash": "2787045e93c1ef55bbd2a70c4f4903274a6990c3c1c7a87383d1a878bd454ee9",
+      "hash": "7c10c9df6438a0b7d0e575e62164e4ca07b833a3f4a3a11a0f9ffe996f5dce9a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/pwa/org-app-head.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "c88e5d7e20104465a6026ecc12ab2f7da41bdea5cfeea9e9cfb33e3cdfc8a13f",
       "labels": [],
       "messages": []
     },
@@ -2695,7 +4179,7 @@
       "file": "src/components/pwa/pwa-provider.tsx",
       "kind": "component",
       "route": null,
-      "hash": "271bc61266f46c9244a850bc18e5fde5e7a0caeb139c25e21ec9f48cf9c48715",
+      "hash": "3a8ce0f7d624943d9a67622152c54ca56c445e1d09031def69a3d6e264909de7",
       "labels": [],
       "messages": []
     },
@@ -2711,7 +4195,7 @@
       "file": "src/components/ui/button.tsx",
       "kind": "component",
       "route": null,
-      "hash": "3d8b2f0cac3393504d279a6a91176021df0f37bf881c325851e5e1bb621770a2",
+      "hash": "0ec4fdebc2c0f89582ad39dab26999d79771149aae089b7e9ed93a3034448fcc",
       "labels": [],
       "messages": []
     },
@@ -2719,7 +4203,7 @@
       "file": "src/components/ui/card.tsx",
       "kind": "component",
       "route": null,
-      "hash": "dd2365ecee21e57c4813d7d704f47e80ed9f67a391a961c47fe4f8bb627be37d",
+      "hash": "96b5738e693ac7d13b4002347b742057593b9fde0f0862eea07f4fdbc7ff7283",
       "labels": [],
       "messages": []
     },
@@ -2727,7 +4211,7 @@
       "file": "src/components/ui/client-push-button.tsx",
       "kind": "component",
       "route": null,
-      "hash": "d83a95d8f4d6addb3699f05893d60d28f5450a697b72426e7d50b8103549dc48",
+      "hash": "801506865e50e40926719104f45480d8a98237452ce9cb7483bf3ed1cb5ba1b2",
       "labels": [],
       "messages": []
     },
@@ -2753,7 +4237,7 @@
       "file": "src/components/ui/instagram-icon.tsx",
       "kind": "component",
       "route": null,
-      "hash": "d2c872230e818a9cf82d2d3f9786ba1126e19f09a800c5d82592ca0b490227ce",
+      "hash": "0de4677d0e65c4cbef4681a9b5a0c9de7a5a6faf88349cbb56d2343714a0d790",
       "labels": [],
       "messages": []
     },
@@ -2769,7 +4253,7 @@
       "file": "src/components/ui/search-choice.tsx",
       "kind": "component",
       "route": null,
-      "hash": "ffb03f578554eeb1ede37da76df5295f736b8acfe0ac573373c8309f58a3f006",
+      "hash": "8e0e5198a00ad21a815222cec213f6a67f11c4d0f8b53272e6527a6e2b9a0a2a",
       "labels": [],
       "messages": []
     },
@@ -2777,7 +4261,7 @@
       "file": "src/components/ui/selfie-capture.tsx",
       "kind": "component",
       "route": null,
-      "hash": "01da2c1b0b4687791cedb8b636c2787e43de685fe6babeaf353f1b8810092d96",
+      "hash": "846b797d3310bbefd1fb8dc347ffd354d4d54546614c93d7f1d1af49a462b1a6",
       "labels": [],
       "messages": []
     },
@@ -2785,7 +4269,15 @@
       "file": "src/components/ui/signature-pad.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7f156df333297d0eb195de209a22d8c47299a0058d82195346e1248e2727b2a2",
+      "hash": "4598c7943e53133b13ee4a762ca21f721365fc32bae8306f977175d6a3a3793b",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/components/ui/vehicle-photo.tsx",
+      "kind": "component",
+      "route": null,
+      "hash": "ed920b5007284b3c10a32ed5971f74ed5fefa0800a6f5876d4d1ed530233a21f",
       "labels": [],
       "messages": []
     },
@@ -2793,7 +4285,7 @@
       "file": "src/components/ui/whatsapp-icon.tsx",
       "kind": "component",
       "route": null,
-      "hash": "9ae3fa2cf48ba5e8088da1f4a4e263fd687e23a528f0a70ac443dd28f0ca952d",
+      "hash": "207b40e5f4026d42712cf5affd3d39b6a9e29da145255367610e824142b713d9",
       "labels": [],
       "messages": []
     },
@@ -2809,7 +4301,7 @@
       "file": "src/data/mock/index.ts",
       "kind": "component",
       "route": null,
-      "hash": "df4fdda82c84a266a37f9d15b546c17dfcdb8ced13bca48a77ca6e7f253cda28",
+      "hash": "ef30cec53a74c0ff8238ea2075a70d5a2db399a34ee47accae615d17c9e1aeb3",
       "labels": [],
       "messages": []
     },
@@ -2817,7 +4309,7 @@
       "file": "src/help/access.ts",
       "kind": "component",
       "route": null,
-      "hash": "23c78a9e69b9a4657c2d4ee6cd912b038a7486ad2033d6c13574847653797528",
+      "hash": "f2a9c1ee2caeb0f6e40ad80916d3e6dca4b0fc19beda299434b5e86bd0888f01",
       "labels": [],
       "messages": []
     },
@@ -2860,7 +4352,7 @@
       "file": "src/help/components/context.tsx",
       "kind": "component",
       "route": null,
-      "hash": "34bdcc6ca2d15ac036891f85758361e2fe2d30cfe0e15b7c0384d12db1d2ff59",
+      "hash": "bfed6b9362b5e9f29a8f6a0c04e087fc9b9b755286f09e9468c4b5428ada1048",
       "labels": [],
       "messages": []
     },
@@ -2882,7 +4374,7 @@
       "file": "src/help/components/glossary.tsx",
       "kind": "component",
       "route": null,
-      "hash": "5b449741caac36ccbf45696e8aeda97d966a349a27a1f1dbfb20514d7fc28dba",
+      "hash": "8469736b308f2ce18fb18e0c47c4b07aa951a6f598949f99bdc0382f8c9c9a7b",
       "labels": [
         "Filtrar termos (ex.: caução, baixa, FIPE)...",
         "Filtrar glossário"
@@ -2905,7 +4397,7 @@
       "file": "src/help/components/manual.tsx",
       "kind": "component",
       "route": null,
-      "hash": "7b1f5d84ff41cb71afff4821e8121da41a734069ae27d671517803b426c98674",
+      "hash": "037e03bf3ed6e9456993694baf619e258500d7538ba24707da3edb27fbbd25b9",
       "labels": [
         "Índice"
       ],
@@ -2927,7 +4419,7 @@
       "file": "src/help/components/tour-catalog.tsx",
       "kind": "component",
       "route": null,
-      "hash": "b9c957dfcf3bc92fb0fd150766a092f583a6ed7523bf4351ea9b86e4b0d1d1c6",
+      "hash": "b7049911229083348aaff3088db8778a022efeb7247a26c0ebbb38a441efcbed",
       "labels": [
         "Tours guiados"
       ],
@@ -2937,7 +4429,7 @@
       "file": "src/help/components/tour-dialogs.tsx",
       "kind": "component",
       "route": null,
-      "hash": "9d791c21c792d0844b70cb202866caf8921e3d7064e201cf4b1d98203a8c8eee",
+      "hash": "cc401d1af6f9110da447728125114839b98d9af3cfc5dbf291de90b06e96fc52",
       "labels": [
         "Quer continuar depois?"
       ],
@@ -2947,7 +4439,7 @@
       "file": "src/help/components/tour-invites.tsx",
       "kind": "component",
       "route": null,
-      "hash": "adfc8be48368739a195d3b6112e1d64661f347f64fca96803c8f2698fd73ed44",
+      "hash": "997535253b9ca9b5b430e035b3995de9afee7f377e5ce37d0f0c92ff5c1d8081",
       "labels": [
         "Agora não"
       ],
@@ -2957,7 +4449,7 @@
       "file": "src/help/components/tour-overlay.tsx",
       "kind": "component",
       "route": null,
-      "hash": "afe1ba88b85ff075dd9394035659da63e24347b185ccd49d939d5ef2bda1bb41",
+      "hash": "26773271161921cd3a6fca25b9ee86eb6f9334628dc4c9bb1b4bcf9f0883f888",
       "labels": [
         "Fechar treinamento"
       ],
@@ -2967,7 +4459,7 @@
       "file": "src/help/components/tour-provider.tsx",
       "kind": "component",
       "route": null,
-      "hash": "6a312ab15ab91cfff4181b73d4da0add503143e64a5d41c94fdebb51e1ff7a49",
+      "hash": "e5348fa5ef868442cec5f37b8959bec5cffa2e4803d95fcdd5cd8d5d3e078b3a",
       "labels": [
         "Menu administrativo"
       ],
@@ -2990,7 +4482,15 @@
       "file": "src/help/content/tours/configuracoes.ts",
       "kind": "component",
       "route": null,
-      "hash": "8230f448c75ed80cc1bd5236c023df61f1cf382fc236539136da5d49b6aae81a",
+      "hash": "b1f5ae05af5ef6a7d5db01679b9c35bf539bf8e60ef83ea682f9d7fdf0fb3d48",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/help/content/tours/expansao.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "a233a84183ee96bbfaf30f486b4e53bde7e2da980e780b2b7b9d46e821d3d902",
       "labels": [],
       "messages": []
     },
@@ -2998,7 +4498,7 @@
       "file": "src/help/content/tours/geral.ts",
       "kind": "component",
       "route": null,
-      "hash": "2576a992cf42165ea95ffe85a166150d8e945d05860abca8287c79f5837f3a40",
+      "hash": "dec687b7a1dcc28b45b6245ffc833d4367b16c2ca0feea0adc380bce00e6dd57",
       "labels": [],
       "messages": []
     },
@@ -3006,7 +4506,7 @@
       "file": "src/help/content/tours/index.ts",
       "kind": "component",
       "route": null,
-      "hash": "2cd4479acfe1e4d4c645234b51f4b62f22b80a09059ef2394ad6b70e9ed81ff9",
+      "hash": "e11592581a9f3e30e5e4540c02ac771bdd2a1a5af2886f39132afdc362fcf65d",
       "labels": [],
       "messages": []
     },
@@ -3014,7 +4514,7 @@
       "file": "src/help/content/tours/jornadas.ts",
       "kind": "component",
       "route": null,
-      "hash": "d012d2c9b3e646c31263f775b8757175b257376295c240829031235dcce71ff8",
+      "hash": "e3a3ee2bab36f46684ff459eb2586c9fa97b74251ccb221be2dca72b842ff5d8",
       "labels": [],
       "messages": []
     },
@@ -3022,7 +4522,7 @@
       "file": "src/help/content/tours/operacao.ts",
       "kind": "component",
       "route": null,
-      "hash": "9a4f779c3aca21981f4e97c3c2725e37f7c1f2461c5a5ad371e3bb974301820f",
+      "hash": "ce9618fd80df9de62dc047dd10a9306372970b46fc4a3a59ee37b95bb72d6e91",
       "labels": [],
       "messages": []
     },
@@ -3038,7 +4538,7 @@
       "file": "src/help/index.ts",
       "kind": "component",
       "route": null,
-      "hash": "79865727e22aa91b96967b94c9396519443e99c7783dd33d404287326fef15e8",
+      "hash": "489ff2286abc0b1b3c904c36c97fef22862de0eed8f2801c1dac8d15f5ea3434",
       "labels": [],
       "messages": []
     },
@@ -3046,7 +4546,7 @@
       "file": "src/help/progress.ts",
       "kind": "component",
       "route": null,
-      "hash": "4587b11e155bf6360bf90e5c38493603c8e717169d8cfa3e269bef850fc04b84",
+      "hash": "3781babd2aaed7fd4bda9de2f69066feadbe4f1abcf325f447cd90f4a95118ee",
       "labels": [],
       "messages": []
     },
@@ -3062,7 +4562,7 @@
       "file": "src/help/tour-progress.ts",
       "kind": "component",
       "route": null,
-      "hash": "fd4f1dc9eb549d8e2468147ed1f64f7609e21583489be8b2c9adcdef5ae5692d",
+      "hash": "25e77b98db697510b4b7b396d2fb9cf154699dce65a7f1e9a897a461daa913ef",
       "labels": [],
       "messages": []
     },
@@ -3070,7 +4570,7 @@
       "file": "src/help/tours.ts",
       "kind": "component",
       "route": null,
-      "hash": "dc85928b7b1333d0728f6698ac9b7f36d74135d45ce701ead35c923a37c2360b",
+      "hash": "68054a41480e44f946130bf1a73623bfac4b55e263d913f2f032eb7a5e980194",
       "labels": [],
       "messages": []
     },
@@ -3094,7 +4594,7 @@
       "file": "src/hooks/use-admin-data.tsx",
       "kind": "component",
       "route": null,
-      "hash": "16385582881deac440d58b1507034ff6b1b6ba73eaa43840c67440ce45eb6c2e",
+      "hash": "b3e962c8ed362d533d61c81ee4c1b4a8d555281cd533e5f46c1134a924184d25",
       "labels": [],
       "messages": []
     },
@@ -3102,7 +4602,7 @@
       "file": "src/hooks/use-crud.ts",
       "kind": "component",
       "route": null,
-      "hash": "791e144cb1ea6fea39c525ab44b5cc9094d8daca5b4f85302e103706b0c1c511",
+      "hash": "5eaef58850f10e8fb4527a8824c5ba9772ab1634bd8c5f6330db9bd0d3797814",
       "labels": [],
       "messages": []
     },
@@ -3110,7 +4610,7 @@
       "file": "src/hooks/use-notifications.ts",
       "kind": "component",
       "route": null,
-      "hash": "7e9df4c74b539b18f5219be3dcfdde1d87a2aa182bd299e68e20dadf5c78859f",
+      "hash": "57c979ea04378d310ea436270032d94ace96b10e425b132a762cc43c259e41a5",
       "labels": [],
       "messages": []
     },
@@ -3118,7 +4618,7 @@
       "file": "src/hooks/use-organization.tsx",
       "kind": "component",
       "route": null,
-      "hash": "cc70b688a99ec4fb53d0b7c9c98de102b4b97ad6bd22eac3128fd6380b9c3937",
+      "hash": "2df6ae8fb81cab73a28b6e9e23298bc7187eedf9ba282d3779a28035a2ba8143",
       "labels": [],
       "messages": []
     },
@@ -3126,7 +4626,7 @@
       "file": "src/hooks/use-pwa.ts",
       "kind": "component",
       "route": null,
-      "hash": "44a8e5c22f01df62c3d3f4ff8fee86e7b15cce19def9bf0024297478a07b9290",
+      "hash": "1e34d21b042a595013fe3d4604b805bab4da6ae4ef9096b3265fa86723438dfc",
       "labels": [],
       "messages": []
     },
@@ -3134,7 +4634,15 @@
       "file": "src/hooks/use-theme.tsx",
       "kind": "component",
       "route": null,
-      "hash": "38988207f14cc3f4401c13010cfdd6b430f193c77ff6df463ea488ebb1a8181e",
+      "hash": "79758695b0a37631ecb9d4c537da6bdc347ad89893906dcb97d8bef168012838",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/ai-output.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "50354e3748854aa44d77636426169dae8323df0607f69ac989bbeab7e01e431d",
       "labels": [],
       "messages": []
     },
@@ -3142,7 +4650,7 @@
       "file": "src/lib/analytics.ts",
       "kind": "component",
       "route": null,
-      "hash": "94a75bd283a7f4754aa6a12f355ae46f6653d470a53baf0c765029a2e69a82ae",
+      "hash": "65c0944bf2d9f349d342fa813474eb98df0b253a98c8aa613ecddbb870e3a284",
       "labels": [],
       "messages": []
     },
@@ -3150,7 +4658,7 @@
       "file": "src/lib/antifraud.ts",
       "kind": "component",
       "route": null,
-      "hash": "473e68a55dd32db113587478b59b08ffe4174a1898809775d03e1d3ed8cfd25b",
+      "hash": "a3a6d0b1043ff94d463a3baca3d4165b051eb88b535289a51fd68a6e1a8db0bb",
       "labels": [],
       "messages": []
     },
@@ -3166,7 +4674,7 @@
       "file": "src/lib/asaas.ts",
       "kind": "component",
       "route": null,
-      "hash": "2ec6aad66bb8f83770cf10b174c3a07a8027d625050d269d32b0a3feda0b7921",
+      "hash": "8b0ca487b9d52601717e562040ef83878a7e788c9549080ec8403de6d7285dbe",
       "labels": [],
       "messages": []
     },
@@ -3174,7 +4682,7 @@
       "file": "src/lib/auth.ts",
       "kind": "component",
       "route": null,
-      "hash": "b164088dd2caae1c1acb3a7efaa5f2be8b79b4aa80d45f65d4dd66ddd8e808b4",
+      "hash": "65628bc083441827dff93390a5118c9d10e9626dc78ca356c6b1fb16230c1e01",
       "labels": [],
       "messages": []
     },
@@ -3182,7 +4690,15 @@
       "file": "src/lib/billing.ts",
       "kind": "component",
       "route": null,
-      "hash": "58ca9cdcc3f8d1f3dd73999c22ece3e689938b770a686166e12a7ca77d7137c6",
+      "hash": "96c5912690c7c5715d19b70b1a177719c033e67758ed7c48bd9ea3ee4f3dfd94",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/books.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "7c1dc9ddff618a4dc4dfa1b2497101c5e3605d983209f4395dda6d7d2c28a9fa",
       "labels": [],
       "messages": []
     },
@@ -3190,7 +4706,15 @@
       "file": "src/lib/cep.ts",
       "kind": "component",
       "route": null,
-      "hash": "1e59171c66ed0c281b3dcbcb312c33d8a9cb94766307b5f61683248a243de975",
+      "hash": "f69cc5a351e4c8c0a8f6e7ea99b526100d5cf66c1f34dd94563668c356b455a5",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/client-display.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "694ea7654fb068863115deeb6094d034938fbe5eeaae0696d0f189d3685de45c",
       "labels": [],
       "messages": []
     },
@@ -3206,7 +4730,15 @@
       "file": "src/lib/constants.ts",
       "kind": "component",
       "route": null,
-      "hash": "556ae25891e844248fc3b37c25cc13a15016178db7d0000526e4fe77d4f4c023",
+      "hash": "40503860e379e4ae8e737b8de191478906228ddf98295f347e2b896228382583",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/contract-review.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "3b55820f65ab4fefd37798de99be18c982503ec8444d2468b36574adddd4360f",
       "labels": [],
       "messages": []
     },
@@ -3214,7 +4746,7 @@
       "file": "src/lib/contract-variables.ts",
       "kind": "component",
       "route": null,
-      "hash": "e280f10f4210420a9b189a7dbae61e73808d253a699ec767dca1fd1eb455c09c",
+      "hash": "a09efa3af577839657198bc944b59bf60a32ad42d1aba773fb21b4743be98a6f",
       "labels": [],
       "messages": []
     },
@@ -3222,7 +4754,7 @@
       "file": "src/lib/contract.ts",
       "kind": "component",
       "route": null,
-      "hash": "9767c0d55cad5b40a78dc03bc12a184eca62d5bcfba7a530f485d164c97dda55",
+      "hash": "0ffa5608515e5e32b24a9e7f2ceb02ad8d921e8981b64c600459126d55eeaa73",
       "labels": [],
       "messages": []
     },
@@ -3230,7 +4762,31 @@
       "file": "src/lib/contrast.ts",
       "kind": "component",
       "route": null,
-      "hash": "65d1e43de40abf16d25394f4fd126c67e92e098af07806b6945c9aef439d9f37",
+      "hash": "773bad018e5e9962374e41edea54a81d765e86fd2bd9d5afcc076432c3cf7417",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/copilot/flow.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "3f1c7878bd032395a76417394f49b9fc0ed1663441133a172bb80910a9840435",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/copilot/guard.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "898fa4073a061a7e2af57191df8f4a578c450cb79401178227afd9ff5b17ce38",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/copilot/parse.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "f34f84501e9c6a61faa8543529149555d85987e873c13d7cb9c38b3e3763885b",
       "labels": [],
       "messages": []
     },
@@ -3238,7 +4794,39 @@
       "file": "src/lib/crlv.ts",
       "kind": "component",
       "route": null,
-      "hash": "6bd0545b6cc9b8f12eabbfe74cb22a353aa592775e4f316cc2370351090e9e1f",
+      "hash": "ddbff5a7b91f9734e7b4ca3b5193af133feaa560b128d6136bedc40aabe9cd76",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/customer-bot/flow.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "74ec6e98e4caef3a52aac080495e9a0d8f77b3f1436a512f2a42f213ce334340",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/customer-bot/identify.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "00a6495d4733cd30318a78037e4286223222d5dc6f627185a4a1eab68300ee56",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/customer-bot/otp.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "ef84d785b61ff37e32cb6fabbfc7949a708fee82affb9e8ff842d3204159f7ac",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/demo.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "c873040b6ab6bdb6fd3c278ab981d6518ff44fc43aa19bb982905dee5eb3e198",
       "labels": [],
       "messages": []
     },
@@ -3251,6 +4839,14 @@
       "messages": []
     },
     {
+      "file": "src/lib/finance.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "520563e0411151d1a03179b09438633a627de766c6ae3710436659389805702f",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/lib/fipe.ts",
       "kind": "component",
       "route": null,
@@ -3259,10 +4855,74 @@
       "messages": []
     },
     {
+      "file": "src/lib/fleet-insight.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "6b963af4d96cfa5a10b29a0d7203e3c6389754f71b24e694b0046abc0150f84c",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/fleet-rules.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "de099d56b8db21a1b42a108d7b696299d9549ea07f4dbaf8b4602bac460997ca",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/gateway-signature.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "86abcbe2fc78e8cb71493dcfd1c565d9b100f59fac0161f75136f7ac4457c61a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/gateways.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "118ee370e45762ee83d833782dc6b0dc7e9cf977ffd3c8733f676b044574795d",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/importer.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "a5571d7054320704e80a0c567f9da2108f8ab0cdc67a18cc6708a8403e10ceae",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/lib/infinitepay.ts",
       "kind": "component",
       "route": null,
-      "hash": "f24e15a23b12fb5d920a8e608f50d1111810c804a785a9a0e6cb92b99fe4782c",
+      "hash": "eecd5e21304b12150438ff00a791ce027a442e4cb8257cd0656431f8b1f2b6fb",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/margin.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "3df7865086441feb8adbac1a1fe9aef7b2058ab24b7e7fbc82ba66da7a254156",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/modules.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "c2beb1e2a07690a4f88b332ab03a6c451f208b047bb6b3dd69097f5a87c154c4",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/next-actions.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "487d5da9dbfd77c3d614896c659de0cda02563eb06ea519410a2cb7635e6ada8",
       "labels": [],
       "messages": []
     },
@@ -3270,7 +4930,7 @@
       "file": "src/lib/notifications.ts",
       "kind": "component",
       "route": null,
-      "hash": "16a1eda1e926574105477e8d1edaa75239b8f718e4eab293a125c00022005793",
+      "hash": "79177ffa1ff31c3b4305c4a10a5135132747264093d38a33230d7a96a67e3fbc",
       "labels": [],
       "messages": []
     },
@@ -3278,7 +4938,7 @@
       "file": "src/lib/org-path.ts",
       "kind": "component",
       "route": null,
-      "hash": "bed26c8f3ee0ae5c04c1155f9f6e082e153209285e5423a9bd90c4f9baafc120",
+      "hash": "f81ae5184b9db5b873c1f5074d5b35bb55b78717e57c00790821261dd3df9424",
       "labels": [],
       "messages": []
     },
@@ -3286,7 +4946,15 @@
       "file": "src/lib/payment-methods.ts",
       "kind": "component",
       "route": null,
-      "hash": "0698ba24ee41aa964d275a05e74675627764e61bfbe73650c36cf1fb37487a1f",
+      "hash": "c541d043dfc75a0ecbc2605f44612bdda31a17142f0b2e1e715db9e185a343e1",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/payment-period.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "99afe7a8073ffc4197e38fe568144111190108a7e7dcdbc2f48e5a4bbf7cb4c3",
       "labels": [],
       "messages": []
     },
@@ -3294,7 +4962,7 @@
       "file": "src/lib/pdf.ts",
       "kind": "component",
       "route": null,
-      "hash": "9b151bac9bef93ccc8559e45f31e3d974a4ba84bc1d136386d345f7c80630eaf",
+      "hash": "c3417223b8ee55aab0641142b45e0bdb7f9914128dff2ebc1a46e2929b9bd634",
       "labels": [],
       "messages": []
     },
@@ -3302,7 +4970,23 @@
       "file": "src/lib/permissions.ts",
       "kind": "component",
       "route": null,
-      "hash": "71568fbc3b4b5948ea6e95ef822bc015d743cf1aa61f5cfc6b87bd3d4784b3b3",
+      "hash": "b6048ed5e47c0ca22477cb5fa158e59d10d2e23e5e01f2276f7a6831dfe072cf",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/plans.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "4450af18ef722f711926f1f273948fa744bb277b07e100c2f3eebb8a270d9d8f",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/platform-billing.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "ec87c1a989b7f9c676b50732e8c4ffb4e77e0eebf5adbcd5ae26affa2c458e7c",
       "labels": [],
       "messages": []
     },
@@ -3310,7 +4994,15 @@
       "file": "src/lib/platform.ts",
       "kind": "component",
       "route": null,
-      "hash": "34fa1772b7d0f1b0e334ed093c4e279cf434907ecd4e0aa21a0612b76947b43f",
+      "hash": "f2c68608c25594b7cc988958703022de435f913817b4ea07bf87eb95e13dfc07",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/privacy-map.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "cb053539a9c32dea23a1fd92b90f5ff0a1b28ee78607700b499b58a1c119528a",
       "labels": [],
       "messages": []
     },
@@ -3323,10 +5015,18 @@
       "messages": []
     },
     {
+      "file": "src/lib/pwa-manifest.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "0388749d75ab8ef2842e2f20c9b13b88b48c201a84460ecd3486be652299f89a",
+      "labels": [],
+      "messages": []
+    },
+    {
       "file": "src/lib/pwa.ts",
       "kind": "component",
       "route": null,
-      "hash": "3917ba2a1293beb5f24843867d3f40217f3f7cf797517c13055691b7319350c8",
+      "hash": "bd362775728c876d019d6b62249432ff7c42883a2f870d18b7c8bbd5a92ddee2",
       "labels": [],
       "messages": []
     },
@@ -3334,7 +5034,23 @@
       "file": "src/lib/reservations.ts",
       "kind": "component",
       "route": null,
-      "hash": "030cf32999e775d468cd8fdb58dc9fba61009464fe41065c2ecedab34387100d",
+      "hash": "2959c9f99e05b260fa75ccfb95a4bb7c44e2c3530b5c9dc7f5ee86b944501c01",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/selsyn-capabilities.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "0101b0e03a5a9a703b6ad53e776465d328223f0d17836cd3a59a249fe2e7ae66",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/selsyn-command.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "a62748731b5077739be0a95b07d7839706ed3a3a9fd41d62f556bd08a56e2690",
       "labels": [],
       "messages": []
     },
@@ -3342,7 +5058,15 @@
       "file": "src/lib/selsyn.ts",
       "kind": "component",
       "route": null,
-      "hash": "b13427605d1f36a54a2b1d9a9a6bc4bde6abe0aadf62c75ec17b64d2d5e70361",
+      "hash": "47202338acdf79637d01d080f693c00605e7621339873f5b3d3a4b463d43aa8a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/alert-jobs.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "3c41780b036a4532daccc3aa8b7579b3706d9d9a8549c952a160d209eab57296",
       "labels": [],
       "messages": []
     },
@@ -3358,7 +5082,7 @@
       "file": "src/lib/server/asaas-webhook.ts",
       "kind": "component",
       "route": null,
-      "hash": "6a9b9c29b552abbced1c7c37950928bc9f9e0b7b82c19261951573ad438e54d2",
+      "hash": "cbc087f330f6b2a73158f1c461b1e758449bd1e009cc9b88620ee7ad9c32bae0",
       "labels": [],
       "messages": []
     },
@@ -3366,7 +5090,7 @@
       "file": "src/lib/server/asaas.ts",
       "kind": "component",
       "route": null,
-      "hash": "b373302945ae5e7eeb9be57165a2c15e0bcc87dc6a1da77175ad78d7b5fd6ac3",
+      "hash": "47d748f904f87d2cd930c3b596ec420d30625fc6ec6dcdb793df92c3f850609c",
       "labels": [],
       "messages": []
     },
@@ -3374,7 +5098,7 @@
       "file": "src/lib/server/charge.ts",
       "kind": "component",
       "route": null,
-      "hash": "a8677a10a82e918939c96a534847c3bab2f55e06bd453763555bb9300b8a8792",
+      "hash": "62c60d9457cee68165620ac83d07beadb2fd9d769cac54fcbb5755a30274b040",
       "labels": [],
       "messages": []
     },
@@ -3382,7 +5106,7 @@
       "file": "src/lib/server/contract-ai.ts",
       "kind": "component",
       "route": null,
-      "hash": "69ff7d25329f195f56d49a646d90928a3f3f321fd0c3913298e976f2f25270fb",
+      "hash": "01a8698ded13f2805a1fe85d850076f2d8ce545f5d8318bf00166d1a8096ce3e",
       "labels": [],
       "messages": []
     },
@@ -3390,7 +5114,39 @@
       "file": "src/lib/server/contract-resolver.ts",
       "kind": "component",
       "route": null,
-      "hash": "ca83524f85e2ca663761f6a73e2000d5868ec332b383cf6502402098360ee2f1",
+      "hash": "329c3c84411cb645f2f3a853d0971f48d82afe8b85811f80d89080929fa2067d",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/contract-template-file.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "c5c40d916e86fa39666c4c9529be1dc680f2533ef175cf3daae0966c173b8640",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/copilot-ai.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "3e18e124635bb346afb307eb3c107d27168805daa418c74a8fdda722c9c7f744",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/copilot.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "b2151bf847a0677252c7224880a34f635df46182a660acd952afd3d7770bacba",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/customer-bot.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "bd6ed944f33e1b43103d629c9e470f2efa6c6e03f341724e305ab251fb9672c9",
       "labels": [],
       "messages": []
     },
@@ -3398,7 +5154,15 @@
       "file": "src/lib/server/docx.ts",
       "kind": "component",
       "route": null,
-      "hash": "e71af20c8697a91b4723d43adfb8783f6d693e0337b75ce7064815a282640762",
+      "hash": "242a03ee17ca6046d98b438c0e8cd55662ab24d9a2936172bc1e5fd860cd794f",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/dossier.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "b280d13590a9927b8fa94de12032b095388e586d093f85f2aa370e1e24d32473",
       "labels": [],
       "messages": []
     },
@@ -3406,7 +5170,7 @@
       "file": "src/lib/server/email.ts",
       "kind": "component",
       "route": null,
-      "hash": "a29b4f9aecb0101272cca3256d224c60f616e779616e1815df35df0c06ee9fbb",
+      "hash": "20cb826f29d1c219b00af69b956f0401c505d7d9c6d0f3ab49423b26d7ce076c",
       "labels": [],
       "messages": []
     },
@@ -3414,7 +5178,15 @@
       "file": "src/lib/server/fipe.ts",
       "kind": "component",
       "route": null,
-      "hash": "53d9e5122177f0d977e761127cdd3665d08818f4e951d00502ced65f44c2d6b3",
+      "hash": "a3cdfa9b0e3700250a036b1e6ed9871385c8b6b179a53ee9e5ee2c9396893fe1",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/gateways.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "bc8dab4a6f30aa6d28eea3fb512784baa1f0d35a915f449de4bd6841b202fcc5",
       "labels": [],
       "messages": []
     },
@@ -3422,7 +5194,7 @@
       "file": "src/lib/server/infinitepay.ts",
       "kind": "component",
       "route": null,
-      "hash": "53580406bbcca485d4edfc67c916743edb4141adf5a140564eb7122810b96b95",
+      "hash": "a22530b026d996c09ce83fa2b314fe8acab0bc1bbfd406d4ffcd3496f3d8f0d8",
       "labels": [],
       "messages": []
     },
@@ -3430,7 +5202,15 @@
       "file": "src/lib/server/integrity.ts",
       "kind": "component",
       "route": null,
-      "hash": "affc932d5f05c6971d9321cfa975c082ccad1b0ccb5559e36a4ee28c8eeddf52",
+      "hash": "c9dc9cd9be32942d07801037ecd0aa132914bc7e00544733e4650c77ca5b1851",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/jobs.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "81a9ea26bd9bf46ce1bb80af1222c9e14574700b8d298a7cbf20afb65dbb57c3",
       "labels": [],
       "messages": []
     },
@@ -3438,7 +5218,7 @@
       "file": "src/lib/server/org-context.ts",
       "kind": "component",
       "route": null,
-      "hash": "3675068a1ba22baa527f83495e13e4dbaf1ab47e41d179a6c99dc0d9344d4657",
+      "hash": "b8988a290a25731d5070ea748c01449c0252570fbe9c57d7c9847c0bf1a8b3e7",
       "labels": [],
       "messages": []
     },
@@ -3446,7 +5226,7 @@
       "file": "src/lib/server/org-db.ts",
       "kind": "component",
       "route": null,
-      "hash": "4992ddc13bd212600f89e284d009cfcd8e7964b38c7fdb0b6455934e9d8b874e",
+      "hash": "31e5befa7138c3c759550cfb9a39ad3a7155e7c01f6cb27f7521f84b0420c342",
       "labels": [],
       "messages": []
     },
@@ -3454,7 +5234,31 @@
       "file": "src/lib/server/payment-methods.ts",
       "kind": "component",
       "route": null,
-      "hash": "422d4bf88d5146e13e7b3908d2a04850121957c8d97b2cc393a9455aabcb8627",
+      "hash": "eab29c2d7af5a9656d8689b704ef70b87b5ed58a45df1d3aae5689f3482b4a02",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/plan.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "e52b066e74674937032cfbcabdcc6785445c6b46efc783495347ca60a6fd4756",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/platform-billing.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "802593640f396bc53c8c358ee553f28b28106cb394a3a552b5fe4c3e32891859",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/public-sources.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "f0967ae2e008d225ad3b39770b1c45303690ef8155b12d4e00e29cd1ab883d83",
       "labels": [],
       "messages": []
     },
@@ -3462,7 +5266,15 @@
       "file": "src/lib/server/push.ts",
       "kind": "component",
       "route": null,
-      "hash": "05facef4aa201305350a8b423517d71201fa4e36fdcc5e2f5549ba4ac920fb87",
+      "hash": "79d096ccdbd076ea6662b21d7c2464d78575812395258995e6b820ab3b3da2e8",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/rental-delete.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "ad0212fbf06c26144a43c29bbc1cf766b2fa83c06111e0881ff321451794418f",
       "labels": [],
       "messages": []
     },
@@ -3470,7 +5282,23 @@
       "file": "src/lib/server/secret.ts",
       "kind": "component",
       "route": null,
-      "hash": "a6cca45224c015d8f6e45e6a5d06636fb7041ec5fa4fef8eb23f02900cb37d65",
+      "hash": "1dc0585e846a05c167278b034e454d1570e5c288173ab4b21363d32325b3b220",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/selsyn-command.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "b68f18fee7dcee367f04dd701942a165fa4ceec76a43497c86a7637695acad62",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/selsyn-session.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "baa7cb2b6ee982370149dee12e0c2a984055cf44618bbea1f2b79bc0e17f3952",
       "labels": [],
       "messages": []
     },
@@ -3478,7 +5306,7 @@
       "file": "src/lib/server/selsyn-transport.ts",
       "kind": "component",
       "route": null,
-      "hash": "ce4ff721bf512e9423dd00a77cfb6a98750152252296d1d1177636c40a131bdf",
+      "hash": "6af4ecafe219acbdad9cb856baac6d3eba9b38ff9e75e582ecb897dd728a74cc",
       "labels": [],
       "messages": []
     },
@@ -3486,7 +5314,39 @@
       "file": "src/lib/server/selsyn.ts",
       "kind": "component",
       "route": null,
-      "hash": "559068e710a01732ff010e6bd86658f1eeddb559ba92b5de587b07381b82b0d1",
+      "hash": "b012421107cab8116335460fc1d365f6ccbf1163a54cdd675d82bc23caf399ae",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/signature/autentique.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "38ddf48a454aa60642aaf53b777ef8cf815174f971cc0dd2f9eed59a38f906cc",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/signature/mock.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "333c2b33022bd755e0f66da6ccce747700323fe007642a4e8fba29f95bfe4e5e",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/signature/service.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "75e192e322eb6e586d5a1adee948f2b081a3293576a05a178970764606970747",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/signature/types.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "e3cb8e1ae1be28c26c75c911e1a26e862125e820235a103856256f9f26119644",
       "labels": [],
       "messages": []
     },
@@ -3502,7 +5362,23 @@
       "file": "src/lib/server/supabase.ts",
       "kind": "component",
       "route": null,
-      "hash": "a8b6b3a88ab8659757ec7fcd301036994700fc95b6b8912b62ad1eaab6fad113",
+      "hash": "34eb630b7f8e68435a027f7ec81742afe0a55150a82e18604f48c4217bcda36c",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/telemetry.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "198b338b0fa987712ea972569a8213631a6cd053a96ef4bb512fb5680e6d7057",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/tenant-actions.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "c030fd1bea81ff5f8db6391c4eaffc1c957aadc12054914dd10d4e3b86722cf9",
       "labels": [],
       "messages": []
     },
@@ -3510,7 +5386,23 @@
       "file": "src/lib/server/tenant.ts",
       "kind": "component",
       "route": null,
-      "hash": "c89601984370e2d24ecf9846dee120e010fd397352547d94c65660d391be305d",
+      "hash": "2b95f70322553409fb6b90c9658b13e7ad0cbf4a868464c8436bc2d3f30a6444",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/whatsapp-ai.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "34372f70ddc14f956a3c85c9a649e7fa7910cbc2a1039ac16ba9eb0432826228",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/server/whatsapp-inbox.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "4f5babc6fd84baa33002494397c876cf79a3f78955c0619ac69d191389f1086f",
       "labels": [],
       "messages": []
     },
@@ -3518,7 +5410,15 @@
       "file": "src/lib/server/whatsapp.ts",
       "kind": "component",
       "route": null,
-      "hash": "81448d8dc9a95dc732a6dd26e2c37b4d0bacf8146dfd657c6753bb8ab8beda3a",
+      "hash": "6ac837afb4380edc60cdad955436d6fde601bc6e59e245f7439ab02d84b2a6c3",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/sheet.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "f57b2e085f150d2e2cab48fa4c1359f940373addbddb1c42e008000633a5dea0",
       "labels": [],
       "messages": []
     },
@@ -3526,7 +5426,7 @@
       "file": "src/lib/storage.ts",
       "kind": "component",
       "route": null,
-      "hash": "bc814828e4973ad668f144f4437b4f6003534368c236c10cbae957d51d1e834b",
+      "hash": "9be7502d3a7a3b70bf6cffe2373475b60a9f6777c9f190127f9e3cc39bd0dd71",
       "labels": [],
       "messages": []
     },
@@ -3534,7 +5434,7 @@
       "file": "src/lib/supabase/client.ts",
       "kind": "component",
       "route": null,
-      "hash": "31525a9ab03e1a6363a17d6b78a86a58ddfa15bbac38ce411ddc096600736037",
+      "hash": "21233fd3735b81b037727b9fcd79e40d94049ffb06100521ca515ac62904a768",
       "labels": [],
       "messages": []
     },
@@ -3542,7 +5442,7 @@
       "file": "src/lib/supabase/env.ts",
       "kind": "component",
       "route": null,
-      "hash": "ca9738cc51aaaab35909d7eaf00761d64f12a27e4a3995dc44dd6d9a8ef094c4",
+      "hash": "5f0af8946476d54a3e4e16e16024540aa28078e30df3c0fca782c8956dd7561b",
       "labels": [],
       "messages": []
     },
@@ -3550,7 +5450,7 @@
       "file": "src/lib/tenant.ts",
       "kind": "component",
       "route": null,
-      "hash": "daf22a41ad33cc3d043df567ab19ec7de1f1dd7e7a8a2cb04f834836724dbf76",
+      "hash": "073e15bac9ad4625b3efd4ca4de6cf2dc5a316a4ff4e0eef23cf5ccbf26332f1",
       "labels": [],
       "messages": []
     },
@@ -3558,7 +5458,7 @@
       "file": "src/lib/tour-flag.ts",
       "kind": "component",
       "route": null,
-      "hash": "e5306dcb57126413f1f63e85f027009ed710bcdc52face2d06aedeb0a2cab9a7",
+      "hash": "311200bc5e5b871095e22ddd7e8cee8d9e9791317665d03705e17ed22713a4b2",
       "labels": [],
       "messages": []
     },
@@ -3566,7 +5466,7 @@
       "file": "src/lib/track.ts",
       "kind": "component",
       "route": null,
-      "hash": "28bc61375e1b0f96dbda097a2371112aa4e436f2dfd93e83bf347391ae8980ff",
+      "hash": "c6d03fe78421162b2ea8e292bd732c3084683fc3a9020ea17211089e7f700471",
       "labels": [],
       "messages": []
     },
@@ -3574,7 +5474,23 @@
       "file": "src/lib/utils.ts",
       "kind": "component",
       "route": null,
-      "hash": "6be0f5edaf96827a0bd2ec7ead7f6cd7f9eaffe9a3643c553711aa08bd232e82",
+      "hash": "3368894e0c18d7fcff2288113a8a00dd17b3a7a86a02983107249f88317f316a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/vehicle-fipe.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "b0c00c6a1cfc52ad3f655fe005ea7923bf912e33efda8e23812deee39559fb1a",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/vehicle-input.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "6a4f2f6e4eca80bca3c5e3c002d0c3e70c6bcfdc003e99a65a6f4dfe501a9b2f",
       "labels": [],
       "messages": []
     },
@@ -3582,7 +5498,7 @@
       "file": "src/lib/vehicle-lookup.ts",
       "kind": "component",
       "route": null,
-      "hash": "5ea1f2f85c1fac2f639d1427d1ae53bebfb494da74a3936a0723e69031f08f89",
+      "hash": "93f8f1476abc48efca3e1761537c96e5979577bc528102784b0bed56d2839650",
       "labels": [],
       "messages": []
     },
@@ -3590,7 +5506,31 @@
       "file": "src/lib/web-push.ts",
       "kind": "component",
       "route": null,
-      "hash": "ed87da68aaf2a704fd818f96abd362d0a030febbc2b8af5f8a3601e9020bbc29",
+      "hash": "120999f0a33203a9095a589d4f749c4e872b2b475057d394d89580ac8a156d63",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/whatsapp/evolution-cards.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "0c7cf4016333e54ff16443ab9a0a6cddcf5108c0d8763228d3f1f62053084563",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/whatsapp/inbox-client.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "fabf15ebba0ae3b891cfdd3e84b5db5d04e9f0ce2f697e3f4285be0e564b948b",
+      "labels": [],
+      "messages": []
+    },
+    {
+      "file": "src/lib/whatsapp/inbox.ts",
+      "kind": "component",
+      "route": null,
+      "hash": "8660b8e3182bba573e70cb656385e92f0b7dae74d737cb86b85900b267a6c42e",
       "labels": [],
       "messages": []
     },
@@ -3606,7 +5546,7 @@
       "file": "src/proxy.ts",
       "kind": "component",
       "route": null,
-      "hash": "4394ccfe2f74d8b725e0d9e9c27703c081abadbd3c85fefbee46060fd769ae83",
+      "hash": "0d1a930705b99f6590cadcaa8a84bc11042602a97e1ad473c88eb5de60a99414",
       "labels": [],
       "messages": []
     },
@@ -3630,7 +5570,7 @@
       "file": "src/repositories/mapping.ts",
       "kind": "component",
       "route": null,
-      "hash": "3c1c060a8e359704086fdceaca4e35ddcf30c474eba56cd6cd59ac5e03dad634",
+      "hash": "409712f4ef73942775b359cb03a01ec65c0dd0e79f7b106843570e4c198688d3",
       "labels": [],
       "messages": []
     },
@@ -3638,7 +5578,7 @@
       "file": "src/repositories/supabase.ts",
       "kind": "component",
       "route": null,
-      "hash": "7730b71ea64add43ae7d59d474377935e8ba1f865cd1e4ef2569c25da03c7a57",
+      "hash": "1b76cb78002397c37cca3f0ad4b1d721e7c2fef00d618913a879aa0953f2534f",
       "labels": [],
       "messages": []
     },
@@ -3646,7 +5586,7 @@
       "file": "src/repositories/types.ts",
       "kind": "component",
       "route": null,
-      "hash": "5b659982cc99a42a2a32aac4bc01e722bf9d3c08946490d0f3171b2960c76ab8",
+      "hash": "6b442660681bb3d08df55ed32ba640ed9af8f05b7b3d9891f4a7dba77fe2a1a5",
       "labels": [],
       "messages": []
     },
@@ -3654,7 +5594,7 @@
       "file": "src/types/index.ts",
       "kind": "component",
       "route": null,
-      "hash": "2b61c5f5fabba58396c89f7cc76d26ebca3907c03da1e704dbb1a55301487052",
+      "hash": "d5cc40bdc4943870a9fcb586cbd5e4780db1fb93b1174c50a8e078dab64d744c",
       "labels": [],
       "messages": []
     },
@@ -3662,7 +5602,7 @@
       "file": "apps/locatario/app/(auth)/cadastro.tsx",
       "kind": "tenant-page",
       "route": "/locatario/cadastro",
-      "hash": "9ecf2e91a4111b093fffec12b7649aeaa3b91be8277677aae1493454261fae77",
+      "hash": "fd45f8f0ffa03a40b0d39139a7ebbcc3e21b0ce4a91a20ef9ac1e66b8539e17c",
       "labels": [
         "Nome completo",
         "Seu nome completo",
@@ -3682,7 +5622,7 @@
       "file": "apps/locatario/app/(auth)/login.tsx",
       "kind": "tenant-page",
       "route": "/locatario/login",
-      "hash": "b383c79f9180d88990abf72c855e14df02b4102860c6f8e13ec84f7182bf2680",
+      "hash": "6a2cd81166eb7d626d53258c3455a443e4b6711d3f89c5b4e86dd6cf6da6632b",
       "labels": [
         "E-mail",
         "seu@email.com",
@@ -3697,7 +5637,7 @@
       "file": "apps/locatario/app/(auth)/vincular.tsx",
       "kind": "tenant-page",
       "route": "/locatario/vincular",
-      "hash": "ac9b89e6d1c5a0ab06111c0dc4672402c19b6329bf3c404d1b34b5a73f46a70d",
+      "hash": "65bcdc3ee2592ba8c4f62c41b1a21b8b32bbccd7ccada9b3e7a0be9a669f7347",
       "labels": [
         "Escolher veículo e solicitar locação",
         "Sair"
@@ -3716,7 +5656,7 @@
       "file": "apps/locatario/app/(tabs)/inicio.tsx",
       "kind": "tenant-page",
       "route": "/locatario/inicio",
-      "hash": "e5418e55d0d8040ddc68ca6454522a7b3fffe4ab121403bf2f13851040a749a5",
+      "hash": "e5a527c1841bdcd1becc4cbfa604ad57845153cbee16a416e5d3963feb0725e6",
       "labels": [
         "Pagar com PIX",
         "Pagamentos",
@@ -3739,7 +5679,7 @@
       "file": "apps/locatario/app/(tabs)/locacao.tsx",
       "kind": "tenant-page",
       "route": "/locatario/locacao",
-      "hash": "96f96b6eee94acec2baa3e7fb05a29e34007aeb462503759f0b735d9f5adbc58",
+      "hash": "46db7fedc190c4b30f61413c1358cca3ca7ea74b0697b82c13e1d83987bdf2aa",
       "labels": [
         "Minha locação",
         "Nenhuma locação",
@@ -3765,7 +5705,7 @@
       "file": "apps/locatario/app/(tabs)/pagamentos.tsx",
       "kind": "tenant-page",
       "route": "/locatario/pagamentos",
-      "hash": "1addaccf470d540f42ac4ec662b3b274d51acb4d467be78afbf94d31a7989256",
+      "hash": "2a08616131557ab9d786e7359089517b25a78437a784f24e1718339a1851c41a",
       "labels": [
         "Pagamentos",
         "Nenhuma parcela",
@@ -3781,7 +5721,7 @@
       "file": "apps/locatario/app/(tabs)/perfil.tsx",
       "kind": "tenant-page",
       "route": "/locatario/perfil",
-      "hash": "1fd731c22356e93bc8797091a57518ceaba509721dfd0f1bec3d73cfdc20cc90",
+      "hash": "183849605e1077da1d87c407d74bb73f39b509ecf8101a82613ca256b9e6c891",
       "labels": [
         "Perfil",
         "CPF",
@@ -3795,7 +5735,6 @@
         "Atual",
         "Central de Ajuda e Treinamento",
         "Cancelar",
-        "Sair",
         "Sair da conta"
       ],
       "messages": []
@@ -3809,10 +5748,24 @@
       "messages": []
     },
     {
+      "file": "apps/locatario/app/direitos.tsx",
+      "kind": "tenant-page",
+      "route": "/locatario/direitos",
+      "hash": "337ae00c33cf451be35bc387de4b1829e8a03d1319131ffc27620ae77c2fefa2",
+      "labels": [
+        "Cancelar",
+        "Enviar",
+        "Fale com a locadora",
+        "Contestar retenção",
+        "Contestar parcela"
+      ],
+      "messages": []
+    },
+    {
       "file": "apps/locatario/app/documentos.tsx",
       "kind": "tenant-page",
       "route": "/locatario/documentos",
-      "hash": "353935473f09f9f276f7d522290e3561fe730d066673685700da605e29867026",
+      "hash": "49128de3128c5021e3f153827da1f87b09fdc3933e758543ca89cb36d3612d54",
       "labels": [
         "Enviar para conferência"
       ],
@@ -3830,7 +5783,7 @@
       "file": "apps/locatario/app/multas.tsx",
       "kind": "tenant-page",
       "route": "/locatario/multas",
-      "hash": "9fe9a4fbd82051d5051a80009fd589617db2ffdd18817dd11edb6217282d1a6d",
+      "hash": "4aaca70a8441f467ab19a7ea897f4ccacf35c11b689605c2d538a3e47f5528f2",
       "labels": [
         "Nenhuma multa",
         "Falar sobre esta multa"
@@ -3841,7 +5794,7 @@
       "file": "apps/locatario/app/ocorrencias.tsx",
       "kind": "tenant-page",
       "route": "/locatario/ocorrencias",
-      "hash": "a622bf05aa7ebb1c8f4e40639a8aa54bebbd945759be94c70ff27fbe3815db22",
+      "hash": "862c478e37353d0ef67d44a766ef562a1fe66b159002a39f506068941d3ca8e5",
       "labels": [
         "Nenhuma locação",
         "O que aconteceu?",
@@ -3858,7 +5811,7 @@
       "file": "apps/locatario/app/privacidade.tsx",
       "kind": "tenant-page",
       "route": "/locatario/privacidade",
-      "hash": "e2ca069e6c28d30d2d68c1dfc8f2e61a122801f1a1ce302b93d7020d358d583b",
+      "hash": "b752786618220ee24b8e65fdf71d65470049ede936fa0aa9b5029ffa89f7a542",
       "labels": [
         "Li e concordo com o uso dos meus dados descrito acima, inclusive os sinais de segurança do aparelho.",
         "Continuar"
@@ -3869,7 +5822,7 @@
       "file": "apps/locatario/app/reservas.tsx",
       "kind": "tenant-page",
       "route": "/locatario/reservas",
-      "hash": "46b3fc65acf96132460eae4c0cf1663c304949d751f228b0e3d7ac4549624361",
+      "hash": "bfdaba407463f9d939aafdbea3b91503451414ab7d90abbcb7bbb050877aa825",
       "labels": [
         "Retirada",
         "DD/MM/AAAA",
@@ -3886,7 +5839,7 @@
       "file": "apps/locatario/app/solicitar.tsx",
       "kind": "tenant-page",
       "route": "/locatario/solicitar",
-      "hash": "c2b34f410d4c8140c50ba2abc3f409edf514f699c426469f57e8c84b1eac6fd6",
+      "hash": "1219e32a7f55cfb7e05ca5a904d78844643d70dd612a675b5f4ffb255111c43f",
       "labels": [
         "Acompanhar no app",
         "Data de retirada",
@@ -3935,7 +5888,7 @@
       "file": "apps/locatario/app/veiculo.tsx",
       "kind": "tenant-page",
       "route": "/locatario/veiculo",
-      "hash": "27a7bc91c1f22b579f24985e07e101745479e29db8c2a636fd2a093ea6cbb0c3",
+      "hash": "79b6330aaaea844e6f124763bd845fa08a64fbd1e16f03b8550932f5f5d454e0",
       "labels": [
         "Nenhum veículo",
         "Retirada",
@@ -3949,8 +5902,9 @@
       "file": "apps/locatario/app/vistoria.tsx",
       "kind": "tenant-page",
       "route": "/locatario/vistoria",
-      "hash": "909828097d9b6c71e8786c3284b8e328d42421547c761166c75f2452242f4fba",
+      "hash": "99db469ecbb5c63ef6df128c3d7263ed6a4c51f2d800bb5c2820c226462e2245",
       "labels": [
+        "Tentar enviar agora",
         "Voltar",
         "Quilometragem no painel",
         "Ex.: 45230",
@@ -3972,7 +5926,7 @@
       "file": "apps/locatario/app/_layout.tsx",
       "kind": "component",
       "route": null,
-      "hash": "f11f060cc37a996c36064e8350a121ab7c2002ff7fd4fa786a65cb3cc1d09f4a",
+      "hash": "7e4a3f41dcb8efbf14b7d3b6a031c54dd3bdc69f51a002c67aa0bccb4a944da3",
       "labels": [],
       "messages": []
     }

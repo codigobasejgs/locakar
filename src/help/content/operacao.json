@@ -756,8 +756,8 @@
     ],
     "minutes": 4,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Locação existente."
     ],
@@ -793,7 +793,8 @@
       }
     ],
     "tips": [
-      "Use o botão 'Imprimir' no topo da página para gerar um relatório completo da locação para pasta física ou arquivo."
+      "Use o botão 'Imprimir' no topo da página para gerar um relatório completo da locação para pasta física ou arquivo.",
+      "Ao finalizar a locação, a caixa 'Cancelar parcelas que ainda não venceram' já vem marcada. As vencidas continuam em aberto, como dívida do cliente."
     ],
     "warnings": [
       "Dar baixa manual em uma parcela encerra automaticamente qualquer cobrança Asaas aberta vinculada a ela."
@@ -808,6 +809,10 @@
       {
         "question": "Posso editar os dados da locação depois de criada?",
         "answer": "Sim, basta clicar no botão 'Editar' no topo da tela para alterar datas, quilometragem ou valor."
+      },
+      {
+        "question": "Mudei o valor da parcela. O que acontece com as outras?",
+        "answer": "O novo valor vale para todas as parcelas em aberto, inclusive as vencidas. As pagas não mudam. A prévia aparece antes de salvar."
       }
     ],
     "related": [
@@ -855,15 +860,15 @@
     ],
     "minutes": 4,
     "difficulty": "Iniciante",
-    "updated": "2026-10-05",
-    "version": 2,
+    "updated": "2026-12-29",
+    "version": 3,
     "prerequisites": [
       "Dados da empresa preenchidos em Configurações e locação criada."
     ],
     "steps": [
       {
         "title": "Passo 1 — Na página da locação, clique em 'Gerar contrato'",
-        "text": "No painel 'Contrato e assinatura', clique em 'Gerar contrato'. O sistema resolve todas as cláusulas e variáveis de forma determinística."
+        "text": "No painel 'Contrato e assinatura', clique em 'Gerar contrato'. O sistema preenche o modelo com os dados do cadastro. Se o modelo da locadora tiver um campo que não está no cadastro, a janela 'Complete o contrato' pergunta o que escrever antes de gerar."
       },
       {
         "title": "Passo 2 — Com a Autentique ativa, clique em 'Enviar para assinatura'",
@@ -997,8 +1002,8 @@
     ],
     "minutes": 5,
     "difficulty": "Intermediário",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Arquivo do contrato da sua locadora em formato PDF ou DOCX (até 4 MB)."
     ],
@@ -1018,7 +1023,7 @@
       },
       {
         "title": "Passo 4 — Revise o mapeamento dos campos",
-        "text": "Um modal de conferência humana será aberto exibindo cada trecho detectado e a variável sugerida (ex.: 'LOCATÁRIO: [Nome do cliente]'). Você pode confirmar ou ajustar para onde cada campo deve apontar."
+        "text": "Um modal de conferência humana será aberto exibindo cada trecho detectado e a variável sugerida (ex.: 'LOCATÁRIO: [Nome do cliente]'). Você pode confirmar ou ajustar para onde cada campo deve apontar. Campo que não existe no sistema fica como 'Não mapear': ele será perguntado a cada contrato."
       },
       {
         "title": "Passo 5 — Confirmar e aprovar modelo",
@@ -1037,12 +1042,20 @@
       {
         "question": "Aparece a mensagem 'Limite atingido: você já possui 5 modelos'",
         "answer": "Cada locadora pode ter até 5 modelos ativos. Exclua um modelo antigo que não usa mais para anexar um novo."
+      },
+      {
+        "question": "O serviço de IA não respondeu agora",
+        "answer": "O arquivo continua salvo. Espere alguns minutos e clique de novo em 'Ler e detectar com IA'."
       }
     ],
     "faq": [
       {
         "question": "Se eu não configurar nenhum modelo, o que acontece?",
         "answer": "O sistema utiliza o contrato padrão digital da plataforma com as cláusulas gerais configuradas na mesma aba."
+      },
+      {
+        "question": "O modelo tem um campo que o sistema não conhece",
+        "answer": "Deixe como 'Não mapear'. Ao gerar o contrato aparece a janela 'Complete o contrato' para você escrever o que deve sair nesse campo."
       }
     ],
     "related": [
@@ -1082,8 +1095,8 @@
     ],
     "minutes": 4,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Locação criada e veículo presente para conferência."
     ],
@@ -1123,12 +1136,13 @@
       },
       {
         "title": "Passo 5 — Vistoria de devolução",
-        "text": "Ao término do contrato, clique em 'Registrar devolução'. O sistema compara a quilometragem e o combustível da entrega. Se houver diferença de combustível, avarias ou limpeza, preencha o campo 'Valores adicionais (R$)'."
+        "text": "Ao término do contrato, clique em 'Registrar devolução'. O sistema compara a quilometragem e o combustível da entrega. Se houver diferença de combustível, avarias ou limpeza, preencha o campo 'Valores adicionais (R$)'. Registrar a devolução encerra a locação e cancela as parcelas que ainda não venceram; as vencidas continuam em aberto."
       }
     ],
     "tips": [
       "Após salvar, clique no botão 'Termo' para imprimir ou salvar em PDF o comprovante de vistoria com a assinatura coletada.",
-      "O termo pode ser reenviado para o e-mail do cliente a qualquer momento no botão 'Reenviar ao cliente'."
+      "O termo pode ser reenviado para o e-mail do cliente a qualquer momento no botão 'Reenviar ao cliente'.",
+      "Com o recurso Unidades ligado, informe em 'Devolvido em' a loja que recebeu o carro: ele passa a aparecer disponível nela."
     ],
     "warnings": [
       "A vistoria de devolução exige que a vistoria de entrega já tenha sido realizada.",
@@ -1578,8 +1592,8 @@
     ],
     "minutes": 4,
     "difficulty": "Iniciante",
-    "updated": "2026-10-02",
-    "version": 1,
+    "updated": "2026-12-29",
+    "version": 2,
     "prerequisites": [
       "Notificação de autuação recebida dos órgãos de trânsito (Detran, PRF, prefeitura)."
     ],
@@ -1671,7 +1685,8 @@
     ],
     "tips": [
       "Preencher a 'Data de pagamento' e o 'Valor pago' altera o status da multa automaticamente para 'Pago'.",
-      "Multas não pagas que ultrapassam a data de vencimento são marcadas automaticamente como 'Vencida'."
+      "Multas não pagas que ultrapassam a data de vencimento são marcadas automaticamente como 'Vencida'.",
+      "O mesmo auto não entra duas vezes: se o número já existe, o sistema avisa e não cria outra multa."
     ],
     "warnings": [
       "Fique atento ao prazo de identificação do condutor para evitar pontuação na CNH da locadora ou multa agravada por não indicação (NIC)."
@@ -2200,5 +2215,72 @@
       "detalhes-locacao-gestao"
     ],
     "result": "Atendimento humanizado aos motoristas e documentos sempre em dia."
+  },
+  {
+    "minutes": 3,
+    "difficulty": "Iniciante",
+    "updated": "2026-12-28",
+    "version": 1,
+    "tips": [
+      "Parcela contestada não entra na fila de cobrança."
+    ],
+    "warnings": [],
+    "problems": [
+      {
+        "question": "A reserva aparece em risco",
+        "answer": "O carro ainda está com outro cliente, na oficina ou foi vendido. Troque o carro da reserva ou combine a devolução."
+      }
+    ],
+    "faq": [],
+    "related": [
+      "visao-geral-financeiro",
+      "criar-reserva"
+    ],
+    "slug": "proximas-acoes-painel",
+    "title": "Como usar as próximas ações do painel",
+    "description": "Veja devoluções, atrasos, reservas em risco e avisos que falharam em uma fila só, com prazo e valor.",
+    "category": "dashboard",
+    "audience": "admin",
+    "permission": "read",
+    "keywords": [
+      "pendencia",
+      "fila",
+      "atraso",
+      "devolucao",
+      "risco"
+    ],
+    "aliases": [
+      "o que tenho que fazer hoje",
+      "reserva em risco"
+    ],
+    "routes": [
+      "/admin"
+    ],
+    "sources": [
+      "src/app/admin/page.tsx",
+      "src/components/admin/next-actions.tsx"
+    ],
+    "prerequisites": [
+      "Locações e reservas cadastradas."
+    ],
+    "steps": [
+      {
+        "title": "Passo 1 — Comece pela primeira linha",
+        "text": "A lista mostra o que venceu primeiro e depois o prazo mais próximo. Cada linha tem prazo, valor e o que fazer. Toque para abrir a tela certa."
+      },
+      {
+        "title": "Passo 2 — Filtre por área",
+        "text": "Use Operação, Financeiro ou Jurídico para dividir o trabalho com a equipe."
+      },
+      {
+        "title": "Passo 3 — Confira os avisos automáticos",
+        "text": "No fim do painel aparecem os avisos que falharam ou ficaram sem confirmação. Aviso sem confirmação pode já ter chegado: só envie de novo se fizer sentido."
+      },
+      {
+        "title": "Passo 4 — Entenda cada número",
+        "text": "Nos cartões, toque no nome para abrir a lista que forma o número e em Como é calculado para ver a conta."
+      }
+    ],
+    "result": "A equipe sabe por onde começar o dia."
   }
 ]

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/form";
 import { articles } from "@/help";
-import { canReadArticle } from "@/help/access";
+import { canReadArticle, featureAvailable } from "@/help/access";
 import { useHelp } from "@/help/components/context";
 import { Breadcrumb } from "@/help/components/ui";
 import { glossaryFor, statusGroups } from "@/help/glossary";
@@ -15,7 +15,7 @@ export default function GlossaryPage() {
   const { access, base } = useHelp();
   const [q, setQ] = useState("");
   // Link só para artigo que o perfil pode abrir.
-  const readable = useMemo(() => new Set(articles.filter((a) => canReadArticle(a, access)).map((a) => a.slug)), [access]);
+  const readable = useMemo(() => new Set(articles.filter((a) => canReadArticle(a, access) && featureAvailable(a, access)).map((a) => a.slug)), [access]);
   const terms = useMemo(() => {
     const t = normalize(q);
     return glossaryFor(access.audience)

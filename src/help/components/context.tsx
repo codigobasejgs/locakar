@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, useMemo } from "react";
 import { useOrganization } from "@/hooks/use-organization";
 import { PLATFORM } from "@/lib/platform";
 import { getSupabase } from "@/lib/supabase/client";
 import { isSupabaseEnabled } from "@/lib/supabase/env";
 import { emptyProgress, progressKey, readProgress, saveProgress, type HelpProgress } from "../progress";
 import type { HelpAccess } from "../types";
+import { MODULES, moduleOn } from "@/lib/modules";
 
 /** Canal real de atendimento: equipe → suporte da plataforma; locatário → WhatsApp da locadora. */
 export interface HelpSupport { label: string; whatsapp: string | null; note?: string | null }
@@ -67,7 +68,7 @@ const PLATFORM_SUPPORT: HelpSupport = { label: `Suporte ${PLATFORM.shortName}`, 
 
 /** Painel: perfil vem da locadora ativa; enquanto carrega, role null = só o que não exige permissão (nada). */
 export function AdminHelpProvider({ children }: { children: React.ReactNode }) {
-  const { org, role } = useOrganization();
+  const { org, role, modules } = useOrganization();
   const [session, setSession] = useState<{ id: string; platformAdmin: boolean; modules?: Record<string, boolean> }>({ id: "anon", platformAdmin: false });
   useEffect(() => {
     if (!isSupabaseEnabled) return;
@@ -88,11 +89,13 @@ export function AdminHelpProvider({ children }: { children: React.ReactNode }) {
       alive = false;
     };
   }, [org?.id]);
+  // Módulos opcionais: ajuda e tour só aparecem para quem tem o recurso ligado.
+  const features = useMemo(() => ({ ...session.modules, ...Object.fromEntries(MODULES.map((m) => [`mod:${m.key}`, moduleOn(modules, m.key)])) }), [session.modules, modules]);
   return (
     <PersonalHelp
       identity={{ user: session.id, org: org?.id ?? "none", orgName: org?.branding?.displayName || org?.name || "" }}
       base="/admin/ajuda"
-      access={{ audience: "admin", role, platformAdmin: session.platformAdmin, modules: session.modules }}
+      access={{ audience: "admin", role, platformAdmin: session.platformAdmin, modules: features }}
       support={PLATFORM_SUPPORT}
       brand={org?.branding?.displayName || org?.name || null}
     >
