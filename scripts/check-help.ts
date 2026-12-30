@@ -5,13 +5,14 @@ import { resolve } from "node:path";
 import { articles } from "../src/help";
 import { articleContext } from "../src/help/assistant";
 import { glossary, glossaryFor, statusGroups } from "../src/help/glossary";
-import { canReadArticle, contextualArticles, routeMatches } from "../src/help/access";
+import { canReadArticle, contextualArticles, featureAvailable, routeMatches } from "../src/help/access";
 import { emptyProgress, progressKey, readProgress, saveProgress } from "../src/help/progress";
 import { searchArticles, tokens } from "../src/help/search";
+import { MODULES } from "../src/lib/modules";
 import type { HelpAccess } from "../src/help/types";
 
 const owner: HelpAccess = { audience: "admin", role: "owner", platformAdmin: false };
-const top = (q: string, access = owner) => searchArticles(articles.filter((a) => canReadArticle(a, access)), q)[0]?.article.slug;
+const top = (q: string, access = owner) => searchArticles(articles.filter((a) => canReadArticle(a, access) && featureAvailable(a, access)), q)[0]?.article.slug;
 
 // Busca em linguagem natural, sem acento, com erro de digitação e sinônimos
 for (const q of ["como cadastrar veículo", "cadastrar carro", "como adicionar veiculo", "colocar carro no sistema", "cadastra veiculo", "como cadastrar meu primeiro carro?"]) {
@@ -48,6 +49,12 @@ assert.ok(routeMatches("/admin/settings#contratos", "/admin/settings#contratos")
 assert.ok(!routeMatches("/admin/settings#contratos", "/admin/settings#empresa"));
 assert.ok(contextualArticles(articles, "/admin/vehicles", owner).some((a) => a.slug === "cadastrar-veiculo"));
 
+// Módulo opcional: artigo só para quem tem o recurso ligado; e cada módulo do registro tem artigo da própria tela.
+const withQuotes: HelpAccess = { ...owner, modules: { "mod:quotes": true } };
+assert.equal(contextualArticles(articles, "/admin/cotacoes", owner).length, 0);
+assert.deepEqual(contextualArticles(articles, "/admin/cotacoes", withQuotes).map((a) => a.slug), ["cotacoes-e-reserva-pelo-site"]);
+for (const m of MODULES) assert.ok(articles.some((a) => a.feature === `mod:${m.key}` && a.routes.includes(m.href)), `${m.key}: sem artigo`);
+
 // Progresso: armazenamento vazio, quebrado, bloqueado e separado por conta/locadora
 const mem = new Map<string, string>();
 const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
@@ -62,7 +69,7 @@ assert.deepEqual(readProgress(store, progressKey("u1", "orgA")).completed, ["cad
 assert.deepEqual(readProgress(store, progressKey("u1", "orgB")).completed, [], "outra locadora não herda progresso");
 
 // Buscas do usuário comum (prompt de aceite): o artigo certo aparece entre os 3 primeiros.
-const top3 = (q: string) => searchArticles(articles.filter((a) => canReadArticle(a, owner)), q).slice(0, 3).map((r) => r.article.slug);
+const top3 = (q: string) => searchArticles(articles.filter((a) => canReadArticle(a, owner) && featureAvailable(a, owner)), q).slice(0, 3).map((r) => r.article.slug);
 const expected: [string, string][] = [
   ["novo veículo", "cadastrar-veiculo"],
   ["fazer aluguel", "criar-locacao-contrato"],

@@ -1,0 +1,46 @@
+{
+ "suite": "retorno",
+ "arquivo": "scripts/e2e/previous-rollback.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T07:06:25.373Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "Ativação e retorno: versão nova, volta à publicada e nova de novo no mesmo banco, sem repetir envio",
+   "tipo": "navegador",
+   "cobre": [],
+   "itens": [
+    "02",
+    "03",
+    "04",
+    "05",
+    "29"
+   ],
+   "jornada": "J12",
+   "perfil": "equipe, locatário e rotina diária",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "repetir a rotina no mesmo dia não reenvia",
+    "preparar a volta registra o que pode já ter chegado e encerra a fila",
+    "a versão publicada avisa só quem ainda não tinha recebido",
+    "religar não reenvia o que já saiu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "retorno/ativacao-e-volta"
+  }
+ ]
+}

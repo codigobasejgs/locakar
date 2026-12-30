@@ -1,0 +1,415 @@
+{
+ "suite": "jornadas",
+ "arquivo": "scripts/e2e/journeys.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:54:38.492Z",
+ "fim": "2026-12-30T06:56:00.529Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "jornadas/J01",
+   "titulo": "J01: duas locadoras com marca própria não se misturam",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/vehicles",
+    "tela:/l/[slug]"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": "J01",
+   "perfil": "donos de duas locadoras e visitante",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "cada painel e cada vitrine mostram só os próprios carros e marca; pela API, o carro da outra locadora não volta"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin/vehicles",
+    "tela:/l/[slug]"
+   ],
+   "apis": {},
+   "ms": 13534
+  },
+  {
+   "id": "jornadas/J02",
+   "titulo": "J02: importar, cotar pelo site, disputar a última vaga e reservar",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/importar",
+    "tela:/l/[slug]/cotar",
+    "tela:/cotacao/[token]",
+    "tela:/admin",
+    "api:POST /api/public/quote",
+    "api:GET /api/public/quote"
+   ],
+   "itens": [
+    "07",
+    "08"
+   ],
+   "jornada": "J02",
+   "perfil": "dono e clientes",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "cotação de R$ 450,00 com preço do banco (o total enviado pelo navegador é ignorado); duas pessoas disputam a última vaga: uma aceita, a outra vai para conferência; uma reserva criada"
+   ],
+   "acoes": [
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Input.onChange/imp-file",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Button.onClick/Tentar de novo",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-email",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-from",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-from-t",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-name",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-phone",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-to",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-to-t",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Select.onChange/No mesmo lugar",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Select.onChange/q-unit",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Textarea.onChange/q-msg",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/form.onSubmit/Quando você precisa do carro? {f.unitId} {f.returnUnitId} {today} {f.f",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/input.onChange/group",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/importar",
+    "tela:/cotacao/[token]",
+    "tela:/l/[slug]",
+    "tela:/l/[slug]/cotar"
+   ],
+   "apis": {
+    "GET /api/public/quote": [
+     200
+    ],
+    "POST /api/public/quote": [
+     200
+    ]
+   },
+   "ms": 8844
+  },
+  {
+   "id": "jornadas/J03",
+   "titulo": "J03: Super Admin libera recurso, vê a economia e não mistura conta interna",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma/admin",
+    "api:GET /api/platform/admin",
+    "api:POST /api/platform/admin"
+   ],
+   "itens": [
+    "06",
+    "29"
+   ],
+   "jornada": "J03",
+   "perfil": "Super Admin e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "recebido de R$ 79,90 sem a conta interna; recurso ligado com motivo na auditoria; dono não liga recurso nem abre o painel da plataforma"
+   ],
+   "acoes": [
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Button.onClick/Gerenciar",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Button.onClick/{o.name}",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Input.onChange/Fatura de novembro",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Input.onChange/c-val",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/button.onClick/Tentar de novo",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/form.onSubmit/{cost.kind} {cost.org} {cost.value} {cost.source} Registrar custo",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/Button.onClick/… …",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/Input.onChange/mod-…",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/button.onClick/Tentar de novo",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/form.onSubmit/Motivo para ligar Motivo para desligar {reason} {busy} primary danger ",
+    "acao:src/components/platform/price-review.tsx#PriceReview/button.onClick/Tentar de novo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/plataforma/admin"
+   ],
+   "apis": {
+    "GET /api/platform/admin": [
+     200,
+     403
+    ],
+    "POST /api/platform/admin": [
+     200
+    ]
+   },
+   "ms": 7278
+  },
+  {
+   "id": "jornadas/J04",
+   "titulo": "J04: extensão com aceite do locatário pelo link",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/mudanca/[token]",
+    "api:GET /api/public/change",
+    "api:POST /api/public/change"
+   ],
+   "itens": [
+    "11"
+   ],
+   "jornada": "J04",
+   "perfil": "dono e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "sem aceite não aplica; aceita pelo link e aplicada duas vezes gera uma cobrança só de R$ 300,00"
+   ],
+   "acoes": [
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Button.onClick/Tentar de novo",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Checkbox.onChange/Li e concordo com esta mudança",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Input.onChange/m-name",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/form.onSubmit/Responda até . Sem resposta, nada muda. {name} {read} {error} Registra"
+   ],
+   "telas": [
+    "tela:/mudanca/[token]"
+   ],
+   "apis": {
+    "GET /api/public/change": [
+     200,
+     404
+    ],
+    "POST /api/public/change": [
+     200
+    ]
+   },
+   "ms": 1865
+  },
+  {
+   "id": "jornadas/J05",
+   "titulo": "J05: multa com condutor, dossiê e advogado convidado até a revogação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/autuacoes",
+    "tela:/parceiro",
+    "api:GET /api/casos/[id]/[kind]"
+   ],
+   "itens": [
+    "19",
+    "22"
+   ],
+   "jornada": "J05",
+   "perfil": "dono, advogado e locadora vizinha",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "condutor confirmado; advogado vê só o caso, sem CPF, telefone ou endereço; pacote leva só o original íntegro; revogado perde o acesso na hora"
+   ],
+   "acoes": [
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/Quem estava com o carro",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/É este",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/Button.onClick/Abrir",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/form.onSubmit/Criar acesso Entrar Use o e-mail que a locadora cadastrou e o link de ",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/case-view.tsx#CaseDownloads/Button.onClick/Gerando… PDF de leitura",
+    "acao:src/components/modules/case-view.tsx#CaseDownloads/Button.onClick/Gerando… Pacote de originais",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/autuacoes",
+    "tela:/parceiro"
+   ],
+   "apis": {
+    "GET /api/casos/[id]/[kind]": [
+     200,
+     403
+    ]
+   },
+   "ms": 9180
+  },
+  {
+   "id": "jornadas/J07",
+   "titulo": "J07: caução contestada pelo app, decisão, acordo e devolução",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/caucoes",
+    "tela:/admin/contestacoes",
+    "tela:/admin/privacidade",
+    "api:GET /api/tenant/rights",
+    "api:POST /api/tenant/rights",
+    "api:GET /api/tenant/summary"
+   ],
+   "itens": [
+    "12",
+    "23",
+    "24"
+   ],
+   "jornada": "J07",
+   "perfil": "dono e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "retenção contestada pelo aplicativo, parcela contestada sem Pix, protocolo de privacidade, devolução de R$ 820,00 e locação de outra pessoa recusada"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin/caucoes",
+    "tela:/admin/contestacoes",
+    "tela:/admin/privacidade"
+   ],
+   "apis": {
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/rights": [
+     200,
+     404
+    ]
+   },
+   "ms": 6252
+  },
+  {
+   "id": "jornadas/J10",
+   "titulo": "J10: assinatura externa incompatível e pedido do titular com documento preservado",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/assinaturas",
+    "api:POST /api/contracts/[id]/external"
+   ],
+   "itens": [
+    "21",
+    "24"
+   ],
+   "jornada": "J10",
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "PDF com código e mesmo resumo do arquivo guardado; enviar o assinado ou conferir com código errado não conclui; cliente preservado não é excluído"
+   ],
+   "acoes": [
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/Enviar assinado",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/assinaturas"
+   ],
+   "apis": {
+    "POST /api/contracts/[id]/external": [
+     200
+    ]
+   },
+   "ms": 6102
+  },
+  {
+   "id": "jornadas/J11",
+   "titulo": "J11: sem recursos ligados nem integrações, o sistema antigo segue igual",
+   "tipo": "navegador",
+   "cobre": [],
+   "itens": [],
+   "jornada": "J11",
+   "perfil": "dono e locatário de locadora sem recursos",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "22 telas antigas abrem sem erro novo; cotação, direitos e casos continuam desligados"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/clients",
+    "tela:/admin/condutores",
+    "tela:/admin/conversas",
+    "tela:/admin/expenses",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/incidents",
+    "tela:/admin/maintenance",
+    "tela:/admin/monitoring",
+    "tela:/admin/notes",
+    "tela:/admin/pagamentos",
+    "tela:/admin/rentals",
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/vehicles",
+    "tela:/l/[slug]"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/billing": [
+     200
+    ],
+    "GET /api/help/ask": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "GET /api/payments/receipt": [
+     200
+    ],
+    "GET /api/public/quote": [
+     404
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/whatsapp/inbox": [
+     200
+    ],
+    "POST /api/tenant/rights": [
+     403
+    ]
+   },
+   "ms": 28488
+  }
+ ]
+}

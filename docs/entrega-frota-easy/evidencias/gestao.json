@@ -1,0 +1,814 @@
+{
+ "suite": "gestao",
+ "arquivo": "scripts/e2e/gestao.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:47:32.456Z",
+ "fim": "2026-12-30T06:49:50.124Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "gestao/locacoes",
+   "titulo": "Locações: criar, validar, editar valor, marcar parcela, excluir parcela, liberar veículo e excluir com confirmação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/rentals",
+    "tela:/admin/rentals/[id]"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador, dono e somente leitura",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "carro em oficina não aparece; data final antes da inicial barrada; queda mantém o formulário; gravada com 3 parcela(s) criadas até a próxima",
+    "marcar a parcela vencida como paga usa o valor com multa (R$ 663,00); clicar de novo desfaz sem deixar saída de caixa",
+    "mudar o valor da locação muda todas as parcelas em aberto, inclusive as já vencidas (regra atual, a confirmar com o proprietário); operador não exclui parcela; a excluída pelo dono não volta ao recarregar",
+    "liberar encerra hoje, devolve o carro e cancela o que não venceu; a dívida vencida fica",
+    "operador não exclui; dono digita EXCLUIR e só a locação some (carro TST1000 e cliente ficam)"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onEdit/Clientes",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DataTable.onEdit/Despesas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DataTable.onEdit/Multas",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DataTable.onEdit/Manutenções",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Editar",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Excluir locação",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Excluir parcela …",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Liberar veículo",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/RentalActionDialog.onDeleted/sem rótulo",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/button.onClick/· → hoje success Pago",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onEdit/Locações",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onView/Locações",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Calendar.onSelect/sem rótulo",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DataTable.onEdit/Reservas",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/data-table.tsx#DataTable/tr.onClick/sem rótulo",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Button.onClick/sem rótulo",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Input.onChange/confirm-delete-rental",
+    "acao:src/components/admin/rental-form.tsx#RentalForm/FormDialog.onSubmit/crud.editing ? \"Editar locação\" : \"Nova locação\"",
+    "acao:src/components/admin/rental-form.tsx#RentalForm/Select.onChange/vehicleOptions.length ? \"Selecione\" : \"Nenhum veículo disponível\"",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/rentals",
+    "tela:/admin/rentals/[id]"
+   ],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/asaas/charges": [
+     409
+    ],
+    "POST /api/push": [
+     200
+    ],
+    "POST /api/rentals/delete": [
+     200
+    ]
+   },
+   "ms": 26705
+  },
+  {
+   "id": "gestao/parcelas-encerradas",
+   "titulo": "Locação encerrada com 49 parcelas em aberto: prévia só de leitura separa dívida, previsão e o que conferir",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/rentals/[id]"
+   ],
+   "itens": [
+    "04"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "cartão: Parcelas em aberto de locação encerrada Prévia para conferência. Nada é alterado aqui. Situação Parcelas Vencimentos Total Previsão Ainda não venceu e nada foi emitido. 45 30/12/2026 a 03/11/2027 R$ 29.250,00 Dívida vencida Já venceu antes do encerramento ou d",
+    "abrir e recarregar não muda nenhuma parcela: a decisão é do proprietário",
+    "causa corrigida: registrar a devolução pela vistoria também cancela as parcelas que ainda não venceram; a vencida continua como dívida"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Button.onClick/Salvando... Concluir vistoria",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Input.onChange/i-km",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/Button.onClick/Registrar entrega Registrar devolução",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/InspectionDialog.onSave/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerCancel/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerDown/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerLeave/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerMove/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerUp/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin/rentals/[id]"
+   ],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/email": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 7385
+  },
+  {
+   "id": "gestao/vistoria-contrato",
+   "titulo": "Locação: vistoria de entrega com avaria e assinatura, contrato gerado, enviado, copiado e cancelado",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/rentals/[id]"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "devolução só depois da entrega; avaria exige descrição; entrega ativa a locação, avisa o cliente e o termo sai com a marca da locadora",
+    "contrato gerado, link copiado, enviado uma vez, visto e cancelado; dá para gerar outro"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Cancelar",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Copiar link",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Enviar ao cliente",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Gerar contrato",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Ver",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/ConfirmDialog.onConfirm/Cancelar contrato?",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/ConfirmDialog.onOpenChange/Cancelar contrato?",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Dialog.onOpenChange/Contrato",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Button.onClick/Salvando... Concluir vistoria",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Input.onChange/i-km",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionDialog/Textarea.onChange/Ex.: risco na porta traseira direita",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/Button.onClick/Registrar entrega Registrar devolução",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/Button.onClick/Termo",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/InspectionDialog.onSave/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerCancel/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerDown/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerLeave/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerMove/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerUp/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin/rentals/[id]"
+   ],
+   "apis": {
+    "GET /api/contracts/[id]/signature": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/contracts/resolve": [
+     200
+    ],
+    "POST /api/email": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 6093
+  },
+  {
+   "id": "gestao/pagamentos",
+   "titulo": "Pagamentos: filtros, períodos, busca, ordem, editar, cancelar, excluir, recibo, detalhes, comprovante e cobrar",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/pagamentos"
+   ],
+   "itens": [
+    "02"
+   ],
+   "jornada": null,
+   "perfil": "financeiro e somente leitura",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "busca, 5 situações, 4 vencimentos, período livre e ordem certos (na semana: 2); aviso leva às vencidas de antes do período",
+    "editar, cancelar (fica no histórico) e excluir gravam só a parcela escolhida",
+    "recibo com a marca da locadora; baixa com desconto, forma, observação e comprovante; cobrar abre o WhatsApp sem enviar sozinho",
+    "somente leitura não dá baixa"
+   ],
+   "acoes": [
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/ConfirmDialog.onConfirm/Cancelar pagamento?",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/ConfirmDialog.onOpenChange/Cancelar pagamento?",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Buscar pagamento",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data final",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data inicial",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onCancel/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onDelete/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onEdit/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onViewDetails/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onMore/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onSettle/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentDetailsDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentEditDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentEditDialog.onSuccess/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onSuccess/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Select.onChange/Ordenar",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/Limpar filtros",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/Ver vencidas",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/{label}",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/{o.label}",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/select.onChange/Vencimento",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Cancelar Pagamento Já cancelado",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Editar parcela Pagamento já realizado",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Excluir parcela Parcela paga: confira a baixa na locação vinculada Ver",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Gerar Recibo Emite o recibo da sua locadora em PDF ou para impressão",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Ver detalhes Raio-X completo da locação e da parcela",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Baixado Dar baixa",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Cobrar",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Mais",
+    "acao:src/components/admin/payment-details-dialog.tsx#PaymentDetailsDialog/Dialog.onOpenChange/Detalhes do pagamento",
+    "acao:src/components/admin/payment-edit-dialog.tsx#PaymentEditDialog/Input.onChange/Ex.: Aluguel semanal, Parcela 2, etc.",
+    "acao:src/components/admin/payment-edit-dialog.tsx#PaymentEditDialog/Input.onChange/edit-amount",
+    "acao:src/components/admin/payment-edit-dialog.tsx#PaymentEditDialog/Input.onChange/edit-duedate",
+    "acao:src/components/admin/payment-edit-dialog.tsx#PaymentEditDialog/form.onSubmit/{amount} {dueDate} {description} {paymentMethod} {notes}",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Input.onChange/settle-amount",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Select.onChange/settle-method",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Textarea.onChange/Ex.: comprovante enviado pelo locatário, pago em dinheiro na loja, etc",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/form.onSubmit/Locatário {payment.clientName} Veículo {payment.vehicleName} ( {paymen",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/input.onChange/sem rótulo",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Button.onClick/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/pagamentos"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 11557
+  },
+  {
+   "id": "gestao/comprovantes",
+   "titulo": "Comprovante enviado pelo cliente: conferir, rejeitar com motivo e aprovar uma vez",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/finance"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "financeiro",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "rejeitar exige motivo; aprovar pede confirmação, dá baixa em uma parcela, avisa o cliente e a fila some sem recarregar"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Button.onClick/Aprovando... Aprovar pagamento",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Button.onClick/Conferir",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Button.onClick/Confirmar rejeição",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Button.onClick/Rejeitar",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Button.onClick/Voltar",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/ConfirmDialog.onConfirm/Aprovar este pagamento?",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/LoadFailed.onRetry/sem rótulo",
+    "acao:src/components/admin/receipt-approval-dialog.tsx#ReceiptApprovalSection/Textarea.onChange/Ex.: valor diferente da parcela, comprovante ilegível, data errada.",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onInteractOutside/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/finance"
+   ],
+   "apis": {
+    "GET /api/payments/receipt": [
+     200
+    ],
+    "POST /api/payments/receipt": [
+     200
+    ]
+   },
+   "ms": 5359
+  },
+  {
+   "id": "gestao/despesas-manutencoes",
+   "titulo": "Despesas e manutenções: criar, vincular, próxima data, avisar cliente, filtro, editar e excluir sem somar duas vezes",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/expenses",
+    "tela:/admin/maintenance"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "sem veículo não grava; próxima data calculada (45 dias); aviso vai ao cliente que está com o carro; concluída com quilometragem",
+    "manutenção e nota ligadas contam uma vez (R$ 200,00); despesa não paga fica em pendentes",
+    "editar e excluir com confirmação"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onEdit/Clientes",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Checkbox.onChange/Pago",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DataTable.onEdit/Despesas",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DeleteDialog.onCancel/sem rótulo",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DeleteDialog.onConfirm/sem rótulo",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/FormDialog.onSubmit/crud.editing ? \"Editar despesa\" : \"Nova despesa\"",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DataTable.onEdit/Multas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DeleteDialog.onConfirm/sem rótulo",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DataTable.onEdit/Manutenções",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DeleteDialog.onConfirm/sem rótulo",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/FormDialog.onSubmit/crud.editing ? \"Editar manutenção\" : \"Nova manutenção\"",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/DeleteDialog.onConfirm/sem rótulo",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onEdit/Locações",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Calendar.onSelect/sem rótulo",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DataTable.onEdit/Reservas",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DeleteDialog.onConfirm/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#DeleteDialog/ConfirmDialog.onOpenChange/Confirmar exclusão",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Editar",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Excluir",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/admin/notify-button.tsx#NotifyButton/Button.onClick/Avisar",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/expenses",
+    "tela:/admin/finance",
+    "tela:/admin/maintenance"
+   ],
+   "apis": {
+    "GET /api/payments/receipt": [
+     200
+    ],
+    "POST /api/email": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 10829
+  },
+  {
+   "id": "gestao/multas-condutores",
+   "titulo": "Multas e principal condutor: prazos calculados, notificar, pagar, auto repetido, indicar, trocar e histórico",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/fines",
+    "tela:/admin/condutores"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "prazo do contrato calculado (2027-01-05); auto repetido é recusado",
+    "cliente notificado uma vez; pagamento com desconto grava valor, data e quem pagou",
+    "troca com queda não encerra a indicação atual; na segunda tentativa encerra uma e abre outra, e a tela avisa quando quem dirige não é o indicado"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onEdit/Clientes",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Button.onClick/Atualizar",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Button.onClick/Nova indicação",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Button.onClick/Trocar motorista Indicar",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/FormDialog.onOpenChange/form?.editing ? \"Atualizar indicação\" : form?.swapping ? \"Trocar princ",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/FormDialog.onSubmit/form?.editing ? \"Atualizar indicação\" : form?.swapping ? \"Trocar princ",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Input.onChange/d-protocol",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Select.onChange/Selecione/2",
+    "acao:src/app/admin/condutores/page.tsx#DriversPage/Select.onChange/d-status",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DataTable.onEdit/Despesas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Editar",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Notificar cliente",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DataTable.onEdit/Multas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/FormDialog.onSubmit/crud.editing ? \"Editar multa\" : \"Nova multa\"",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Input.onChange/sem rótulo",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Input.onChange/sem rótulo/2",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DataTable.onEdit/Manutenções",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onEdit/Locações",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Calendar.onSelect/sem rótulo",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DataTable.onEdit/Reservas",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/Button.onClick/Cancelar",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Visualizar",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/condutores",
+    "tela:/admin/finance",
+    "tela:/admin/fines"
+   ],
+   "apis": {
+    "GET /api/payments/receipt": [
+     200
+    ],
+    "POST /api/email": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 11515
+  },
+  {
+   "id": "gestao/reservas-relatorios",
+   "titulo": "Reservas, calendário e relatórios: conflito, meses, filtros, planilha e impressão",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/reservations",
+    "tela:/admin/reports"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "segunda reserva no mesmo dia é recusada",
+    "cancelada libera a data; o calendário navega entre meses e abre a reserva",
+    "sete relatórios exportam; filtro por carro e situação traz uma linha; limpar e imprimir funcionam"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onEdit/Clientes",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DataTable.onEdit/Despesas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DataTable.onEdit/Multas",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DataTable.onEdit/Manutenções",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onEdit/Locações",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Button.onClick/Exportar CSV",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Button.onClick/Imprimir",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Button.onClick/Limpar filtros",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Input.onChange/r-from",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Input.onChange/r-to",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Select.onChange/Todos",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Select.onChange/statusMap ? \"Todos\" : \"Não se aplica\"",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/button.onClick/{r.label}",
+    "acao:src/app/admin/reservations/page.tsx#Calendar/Button.onClick/Hoje",
+    "acao:src/app/admin/reservations/page.tsx#Calendar/Button.onClick/Mês anterior",
+    "acao:src/app/admin/reservations/page.tsx#Calendar/Button.onClick/Próximo mês",
+    "acao:src/app/admin/reservations/page.tsx#Calendar/button.onClick/… · …",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Calendar.onSelect/sem rótulo",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DataTable.onEdit/Reservas",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/FormDialog.onSubmit/crud.editing ? \"Editar reserva\" : \"Nova reserva\"",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/Button.onClick/Cancelar",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Editar",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/reports",
+    "tela:/admin/reservations"
+   ],
+   "apis": {
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 8494
+  },
+  {
+   "id": "gestao/conversas",
+   "titulo": "Conversas do WhatsApp: buscar, etiqueta, responder, falha de envio e modo de atendimento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/conversas"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "busca, etiqueta e resposta entregue uma vez ao WhatsApp simulado",
+    "falha no envio avisa e mantém o texto digitado",
+    "etiqueta removida, filtros limpos; no celular abre a conversa e volta à lista"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Limpar filtros",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Input.onChange/Buscar por nome ou número",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/button.onClick/neutral brand",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/Input.onChange/Nova etiqueta",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/Select.onChange/sem rótulo",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/Textarea.onChange/Mensagem",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/button.onClick/Remover etiqueta …",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/form.onSubmit/{draft} {busy} Enter envia · Shift+Enter quebra linha Enviar",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/form.onSubmit/{newLabel} {busy}"
+   ],
+   "telas": [
+    "tela:/admin/conversas"
+   ],
+   "apis": {
+    "GET /api/whatsapp/inbox": [
+     200
+    ],
+    "POST /api/whatsapp/inbox": [
+     200,
+     502
+    ]
+   },
+   "ms": 7724
+  },
+  {
+   "id": "gestao/painel",
+   "titulo": "Painel: indicadores, período, visão 360°, próximas ações, avisos lidos, tema e menu no celular",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "próximas ações: Próximas ações 3 para resolver, 3 com urgência Tudo Operação Financeiro Jurídico 4 parcelas em atraso Bento Quarenta, com multa e juros até hoje R$ 2.400,00 des",
+    "períodos, filtros de ações e visão 360° do carro com todas as abas",
+    "avisos lidos, troca de tema e menu do celular"
+   ],
+   "acoes": [
+    "acao:src/app/admin/page.tsx#DashboardPage/Button.onClick/Visão 360°",
+    "acao:src/app/admin/page.tsx#DashboardPage/Vehicle360Dialog.onClose/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/SidebarNav.onNavigate/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/Topbar.onMenu/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#AlertsBell/Button.onClick/Notificações (… não lidas)",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/date-range-filter.tsx#DateRangeFilter/Button.onClick/{p.label}",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/Button.onClick/Consultando… Consultar marcas",
+    "acao:src/components/admin/next-actions.tsx#NextActions/Button.onClick/sem rótulo",
+    "acao:src/components/admin/vehicle-360-dialog.tsx#Vehicle360Dialog/Button.onClick/{t.label}",
+    "acao:src/components/admin/vehicle-360-dialog.tsx#Vehicle360Dialog/Dialog.onOpenChange/Visão 360° · … (…)",
+    "acao:src/components/admin/vehicle-360-dialog.tsx#Vehicle360Dialog/button.onClick/Filtro atual ( {dashboardRange.label} )",
+    "acao:src/components/admin/vehicle-360-dialog.tsx#Vehicle360Dialog/button.onClick/Todo o histórico",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Buscar na FIPE",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/clients"
+   ],
+   "apis": {
+    "GET /api/fipe/vehicles": [
+     200
+    ],
+    "POST /api/fipe/query": [
+     409
+    ]
+   },
+   "ms": 10990
+  },
+  {
+   "id": "gestao/rastreamento",
+   "titulo": "Rastreamento: sincronizar, vincular placa, histórico, provedor fora e desvincular, sem comando ao veículo",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/monitoring"
+   ],
+   "itens": [
+    "25"
+   ],
+   "jornada": null,
+   "perfil": "dono da locadora com rastreador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "rastreador testado e vinculado à placa; a frota mostra só o carro da locadora",
+    "provedor fora é avisado; desvincular funciona; só consultas (GET), nenhum comando ao veículo"
+   ],
+   "acoes": [
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/Button.onClick/Consultando… Sincronizar Selsyn",
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/Button.onClick/Remover vínculo",
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/Button.onClick/Testar e vincular",
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/Button.onClick/{title}",
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/Input.onChange/link-…",
+    "acao:src/app/admin/monitoring/page.tsx#MonitoringPage/VehicleLockControl.onDone/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin/monitoring"
+   ],
+   "apis": {
+    "GET /api/selsyn/command": [
+     200
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "POST /api/selsyn/fleet": [
+     200
+    ],
+    "POST /api/selsyn/link": [
+     200
+    ]
+   },
+   "ms": 5388
+  },
+  {
+   "id": "gestao/assinatura",
+   "titulo": "Assinatura da locadora: condição contratada, checkout, recusa do provedor e quem não pode pagar",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/assinatura",
+    "api:POST /api/billing"
+   ],
+   "itens": [
+    "02"
+   ],
+   "jornada": null,
+   "perfil": "dono e operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "provedor fora: Asaas indisponível (HTTP 500).",
+    "checkout do provedor simulado aberto com fatura de R$ 79,90; nada é marcado como pago antes da confirmação",
+    "operador vê a situação, mas não paga"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin/assinatura"
+   ],
+   "apis": {
+    "GET /api/billing": [
+     200
+    ],
+    "POST /api/billing": [
+     200,
+     502
+    ]
+   },
+   "ms": 7480
+  },
+  {
+   "id": "gestao/cadastro-superadmin",
+   "titulo": "Cadastro de locadora e Super Admin: conta nova, segunda locadora, status, teste, dados, equipe, preços e exclusão",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma/cadastro",
+    "tela:/plataforma/admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "novo dono e Super Admin",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "cadastro só cria a locadora depois de o e-mail ser confirmado; entra em teste",
+    "uma conta cria só uma locadora; quem já é da equipe de outra confirma antes de abrir a própria",
+    "prorrogar, renomear, equipe (adicionar, trocar função, remover), suspender e trocar plano gravam e ficam na auditoria",
+    "excluir exige digitar o endereço exato; Super Admin inexistente é recusado; dono comum não vê o painel da plataforma"
+   ],
+   "acoes": [
+    "acao:src/app/plataforma/admin/page.tsx#Admins/Button.onClick/Adicionar",
+    "acao:src/app/plataforma/admin/page.tsx#Admins/Input.onChange/E-mail do novo Super Admin",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Button.onClick/Adicionar",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Button.onClick/Excluir definitivamente",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Button.onClick/Prorrogar",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Button.onClick/Remover …",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Button.onClick/Salvar dados",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Dialog.onOpenChange/{org.status} {days} Prorrogar {id} {act} Salvar dados Carregando… Sem ",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Input.onChange/org-confirm",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Input.onChange/org-days",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Input.onChange/pessoa@empresa.com",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Select.onChange/Função",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Select.onChange/Função de …",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Select.onChange/Sem plano",
+    "acao:src/app/plataforma/admin/page.tsx#OrgDialog/Select.onChange/org-status",
+    "acao:src/app/plataforma/admin/page.tsx#PlatformConfig/Button.onClick/Salvar",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Button.onClick/Gerenciar",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Input.onChange/Buscar locadora",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/OrgDialog.onClose/sem rótulo",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Select.onChange/Filtrar por status",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Button.onClick/Também sou dono: criar nesta conta",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Button.onClick/Voltar ao formulário",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/(11) 99999-0000",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/Ex.: Rota Sul Locadora",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/voce@sualocadora.com",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/••••••••",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/form.onSubmit/{name} app/ {slug} {phone} {email} {password} {loading} Criando locado",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/input.onChange/rota-sul",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/button.onClick/Tentar de novo",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/button.onClick/Tentar de novo",
+    "acao:src/components/platform/price-review.tsx#PriceReview/button.onClick/Tentar de novo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/login",
+    "tela:/plataforma/admin",
+    "tela:/plataforma/cadastro"
+   ],
+   "apis": {
+    "GET /api/platform/admin": [
+     200,
+     403
+    ],
+    "POST /api/platform/admin": [
+     200,
+     404
+    ],
+    "POST /api/platform/register": [
+     200,
+     400,
+     409
+    ]
+   },
+   "ms": 17626
+  }
+ ]
+}

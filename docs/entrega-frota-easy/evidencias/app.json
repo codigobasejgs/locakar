@@ -1,0 +1,928 @@
+{
+ "suite": "app",
+ "arquivo": "scripts/e2e/app.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:42:56.685Z",
+ "fim": "2026-12-30T06:45:31.103Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "app/index",
+   "titulo": "Porta de entrada: sem conta vai ao login; com conta vai ao início; sem ciclo",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/index"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "visitante e locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "sem sessão: parou em /locatario/login com 4 troca(s) de endereço",
+    "com sessão: /locatario/inicio, cadastro certo (Pessoa ana), 4 troca(s)"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 11680
+  },
+  {
+   "id": "app/cadastro",
+   "titulo": "Criar conta: erros por campo, confirmação do e-mail, primeiro acesso e e-mail já usado",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/cadastro"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "cinco erros, cada um com a mensagem do campo; nada foi criado",
+    "limite do servidor: mensagem clara e o que foi digitado continua na tela",
+    "confirmação pedida ao serviço de e-mail simulado, com volta para a locadora certa",
+    "depois de confirmar, o primeiro acesso para na privacidade",
+    "um cliente criado na locadora do link, com aceite gravado",
+    "e-mail já usado: avisa e não cria outra conta"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/cadastro.tsx#CadastroScreen/Button.onPress/Criar conta",
+    "acao:apps/locatario/app/(auth)/cadastro.tsx#CadastroScreen/Input.onChangeText/CPF",
+    "acao:apps/locatario/app/(auth)/cadastro.tsx#CadastroScreen/Input.onChangeText/WhatsApp / Telefone",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Toggle.onPress/Li e concordo com o uso dos meus dados descrito acima, inclusive os si"
+   ],
+   "telas": [
+    "app:/locatario/cadastro",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/privacidade"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 4145
+  },
+  {
+   "id": "app/vincular",
+   "titulo": "Ligar a conta ao cadastro: dados diferentes, correção pela equipe, reabrir e CPF de outra pessoa",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/vincular"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário sem cadastro ligado",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "e-mail diferente do cadastro: fica na tela com explicação, sem vínculo e sem cadastro duplicado",
+    "equipe corrige o e-mail: vínculo com o cadastro existente",
+    "reabrir continua ligado ao mesmo cadastro, sem duplicar",
+    "outra conta com o mesmo CPF (vínculo já usado): não assume o cadastro nem cria outro"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(auth)/vincular.tsx#VincularScreen/Button.onPress/checking ? \"Verificando...\" : \"Verificar cadastro novamente\"",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Toggle.onPress/Li e concordo com o uso dos meus dados descrito acima, inclusive os si"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/privacidade",
+    "app:/locatario/vincular"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200,
+     403
+    ],
+    "POST /api/tenant/device": [
+     200,
+     403
+    ]
+   },
+   "ms": 4750
+  },
+  {
+   "id": "app/login",
+   "titulo": "Entrar: erro, senha nova pelo link, saída sem deixar dados e outra pessoa no mesmo aparelho",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/login",
+    "app:/locatario/nova-senha"
+   ],
+   "itens": [
+    "22"
+   ],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "campos vazios e senha errada: mensagem, sem entrar",
+    "link de redefinição abre a tela de senha nova, valida e entra",
+    "senha antiga deixa de valer; a nova entra e o aparelho é registrado",
+    "sair apaga os dados guardados e desativa o aparelho",
+    "outra pessoa no mesmo aparelho: só os dados dela; o aparelho passa para a conta nova"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Esqueci minha senha",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(auth)/nova-senha.tsx#NovaSenhaScreen/Button.onPress/Salvar e entrar",
+    "acao:apps/locatario/app/(auth)/nova-senha.tsx#NovaSenhaScreen/Input.onSubmitEditing/Repita a nova senha",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Button.onPress/Sair da conta"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/nova-senha",
+    "app:/locatario/pagamentos",
+    "app:/locatario/perfil"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 8036
+  },
+  {
+   "id": "app/aparelho",
+   "titulo": "Aparelho: registrar, repetir, atualizar, trocar de conta e desligar",
+   "tipo": "api",
+   "cobre": [
+    "api:POST /api/tenant/device"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "sem aceite, id inválido, plataforma e ação desconhecidas: recusados sem gravar",
+    "cadastra e, ao repetir, atualiza a mesma linha",
+    "outra conta no mesmo aparelho: o aviso passa a ir só para ela",
+    "desligar para o aviso; repetir não dá erro"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {
+    "POST /api/tenant/device": [
+     200,
+     400,
+     422,
+     428
+    ]
+   },
+   "ms": 237
+  },
+  {
+   "id": "app/inicio",
+   "titulo": "Início: alertas, valor do dia, atalhos, sem internet, troca de locadora e sem locação",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/inicio"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "2 pagamento(s) vencido(s): R$ 1.410,50 com multa e juros.",
+    "valor do cartão R$728,00 é o mesmo do servidor (650 + multa 13 + juros 65)",
+    "cinco atalhos, o botão de pagar e os dois alertas abrem a tela certa",
+    "sem internet mostra a última cópia com aviso e se recupera",
+    "troca de locadora: marca e locação da outra, sem misturar",
+    "sem locação: convite que abre a solicitação"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/inicio.tsx#InicioScreen/Button.onPress/Escolher veículo e solicitar",
+    "acao:apps/locatario/app/(tabs)/inicio.tsx#InicioScreen/Button.onPress/Pagar com PIX",
+    "acao:apps/locatario/app/(tabs)/inicio.tsx#InicioScreen/QuickAction.onPress/sem rótulo",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Pressable.onPress/{o.name} {colors.textSubtle}"
+   ],
+   "telas": [
+    "app:/locatario/documentos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/multas",
+    "app:/locatario/ocorrencias",
+    "app:/locatario/pagamentos",
+    "app:/locatario/perfil",
+    "app:/locatario/reservas",
+    "app:/locatario/solicitar",
+    "app:/locatario/veiculo"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/documents": [
+     200
+    ],
+    "GET /api/tenant/incidents": [
+     200
+    ],
+    "GET /api/tenant/inspections": [
+     200
+    ],
+    "GET /api/tenant/reservations": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/tenant/vehicle": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 14584
+  },
+  {
+   "id": "app/perfil",
+   "titulo": "Perfil: dados protegidos, tema guardado, trocar de empresa, cancelar e confirmar a saída",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/perfil"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "CPF e CNH aparecem só em parte",
+    "tema escolhido continua depois de reabrir",
+    "cinco atalhos da conta",
+    "empresa nova pede o aceite dela antes de abrir",
+    "cancelar mantém a sessão; sair leva ao login e a tela não reabre sem entrar"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Button.onPress/Cancelar",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Button.onPress/Sair da conta",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Pressable.onPress/Tema …",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Pressable.onPress/{icon} {label} {colors.textSubtle}",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Pressable.onPress/{o.name} {colors.textSubtle}",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Toggle.onPress/Li e concordo com o uso dos meus dados descrito acima, inclusive os si"
+   ],
+   "telas": [
+    "app:/locatario/direitos",
+    "app:/locatario/documentos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/multas",
+    "app:/locatario/perfil",
+    "app:/locatario/privacidade",
+    "app:/locatario/reservas"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/documents": [
+     200
+    ],
+    "GET /api/tenant/reservations": [
+     200
+    ],
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/tenant/vehicle": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 12474
+  },
+  {
+   "id": "app/privacidade",
+   "titulo": "Privacidade: recusa sem aceite, preferências, caminho aos direitos e protocolo",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/privacidade",
+    "app:/locatario/direitos"
+   ],
+   "itens": [
+    "22"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "sem aceite nenhuma tela abre e nada do aparelho é coletado",
+    "aceite gravado na versão 2026-10, sem notificações, como escolhido",
+    "pedido gravado: Pedido registrado. Protocolo AAAAMMDD-XXXXXX.",
+    "o mesmo protocolo aparece no painel da locadora"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/Button.onPress/Enviar",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/TouchableOpacity.onPress/{styles.body} {label}",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Button.onPress/Pedir acesso, correção ou exclusão",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Toggle.onPress/Li e concordo com o uso dos meus dados descrito acima, inclusive os si",
+    "acao:apps/locatario/app/privacidade.tsx#PrivacidadeScreen/Toggle.onPress/Quero receber notificações no celular (cobranças, aprovações, resposta",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/direitos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/pagamentos",
+    "app:/locatario/privacidade",
+    "tela:/admin/privacidade"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/rights": [
+     200
+    ]
+   },
+   "ms": 8171
+  },
+  {
+   "id": "app/documentos",
+   "titulo": "Documentos: falha no envio retomada sem duplicar, conferência e recusa",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/documentos"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "queda depois de subir a foto: aviso, foto continua escolhida, nada registrado",
+    "tentar de novo registra um só documento (cnh_front, em análise)",
+    "recusa mostra o motivo, aceita nova foto e a aprovada vai para o cadastro"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/documentos.tsx#DocumentosScreen/Button.onPress/Enviar para conferência",
+    "acao:apps/locatario/app/documentos.tsx#DocumentosScreen/PhotoPicker.onChange/doc ? \"Enviar nova foto\" : \"Foto do documento\"",
+    "acao:apps/locatario/components/domain/PhotoPicker.tsx#PhotoPicker/TouchableOpacity.onPress/Escolher da galeria: …"
+   ],
+   "telas": [
+    "app:/locatario/documentos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/documents": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant-admin": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/documents": [
+     200
+    ]
+   },
+   "ms": 9945
+  },
+  {
+   "id": "app/ocorrencias",
+   "titulo": "Ocorrência: campos, foto, queda e reenvio sem repetir, resposta da equipe",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/ocorrencias"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "valida, guarda o texto na queda e registra uma ocorrência com a foto",
+    "a resposta da equipe aparece no aplicativo"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/Button.onPress/Cancelar",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/Button.onPress/Enviar relato",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/Button.onPress/Relatar um problema",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/PhotoPicker.onChange/Adicionar foto",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/TouchableOpacity.onPress/{label}",
+    "acao:apps/locatario/components/domain/PhotoPicker.tsx#PhotoPicker/TouchableOpacity.onPress/Escolher da galeria: …",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/ocorrencias",
+    "tela:/admin/incidents"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/incidents": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant-admin": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/incidents": [
+     200
+    ]
+   },
+   "ms": 8454
+  },
+  {
+   "id": "app/pagamentos",
+   "titulo": "Pagamentos: encargos, comprovante, recusa, aprovação, repetição e contestação",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/pagamentos"
+   ],
+   "itens": [
+    "03",
+    "21"
+   ],
+   "jornada": "J06",
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "parcela vencida há 10 dias: total do dia 728.00 = 650 + 13,00 de multa + 65.00 de juros",
+    "queda no envio, nova tentativa e um só comprovante em análise, com o valor calculado pelo servidor",
+    "recusa aparece com o motivo e reabre o pagamento",
+    "aprovado: parcela baixada por 728.00; aprovar de novo é recusado",
+    "contestar pausa só aquela parcela: sem código Pix; a outra continua pagável"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/Concluir/2",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/Galeria",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/copied ? \"Código copiado\" : \"Copiar código PIX\"",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/i.proofStatus === \"rejected\" ? \"Pagar ou reenviar comprovante\" : asaas",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/sending ? \"Enviando...\" : `Enviar comprovante de ${money(open.total)}`",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/Button.onPress/Contestar parcela",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/Button.onPress/Enviar"
+   ],
+   "telas": [
+    "app:/locatario/direitos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/pagamentos"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/payments/receipt": [
+     200,
+     409
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/receipts": [
+     200
+    ],
+    "POST /api/tenant/rights": [
+     200
+    ]
+   },
+   "ms": 12992
+  },
+  {
+   "id": "app/veiculo",
+   "titulo": "Meu veículo: dados, troca do carro, manutenção sem custo, multa e abertura da vistoria",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/veiculo",
+    "app:/locatario/multas"
+   ],
+   "itens": [
+    "09",
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "carro, km da retirada e manutenção prevista; custo e oficina não aparecem",
+    "botão Devolução abre a vistoria de devolução do carro certo",
+    "depois da troca aceita e aplicada, mostra o carro novo",
+    "a multa do período do carro anterior continua com o condutor"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/veiculo.tsx#VeiculoScreen/Button.onPress/Devolução",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Button.onClick/Tentar de novo",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Checkbox.onChange/Li e concordo com esta mudança",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Input.onChange/m-name",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/form.onSubmit/Responda até . Sem resposta, nada muda. {name} {read} {error} Registra"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/multas",
+    "app:/locatario/veiculo",
+    "app:/locatario/vistoria",
+    "tela:/mudanca/[token]"
+   ],
+   "apis": {
+    "GET /api/public/change": [
+     200
+    ],
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/inspections": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/tenant/vehicle": [
+     200
+    ],
+    "POST /api/public/change": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 5434
+  },
+  {
+   "id": "app/locacao",
+   "titulo": "Minha locação: período, contrato, assinatura e depois do encerramento",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/locacao",
+    "api:POST /api/tenant/contracts"
+   ],
+   "itens": [
+    "18"
+   ],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "carro, devolução prevista, caução, parcelas, regra de atraso e situação do contrato",
+    "identificador inválido, contrato alheio, ação desconhecida e arquivo ainda sem assinatura: recusados (Contrato assinado ainda não disponível.)",
+    "tela de assinatura: aviso antes de sair, voltar e verificar sem dar por assinado",
+    "encerrada: continua consultável como Finalizada, com o contrato assinado",
+    "sem locação: convite que abre a solicitação"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/locacao.tsx#LocacaoScreen/Button.onPress/Solicitar locação",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Assinar contrato",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Verificar assinatura",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Voltar"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/login",
+    "app:/locatario/solicitar"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/contracts": [
+     400,
+     404,
+     422
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 7714
+  },
+  {
+   "id": "app/solicitar",
+   "titulo": "Solicitar locação: datas inválidas, documentos, queda, foto trocada, repetição e chegada ao painel",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/solicitar"
+   ],
+   "itens": [
+    "07"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "sem carro, sem data, no passado e fim antes do início: barrados antes do envio",
+    "queda no fim, foto trocada e envio: um pedido, com a foto nova e o preço da tabela",
+    "o mesmo pedido de novo devolve o que já existe",
+    "aparece no início do aplicativo, no e-mail simulado e na fila de solicitações do painel"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Button.onPress/Acompanhar no app",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Button.onPress/Voltar",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Button.onPress/message ? \"Tentar de novo\" : \"Enviar solicitação\"",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Bairro",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/CEP",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Cidade",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Data de devolução",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Data de retirada",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Logradouro / Rua",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Número",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Número da CNH",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/UF",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/Input.onChangeText/Validade da CNH",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/PhotoPicker.onChange/1. CNH (frente)",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/PhotoPicker.onChange/2. CNH (verso)",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/PhotoPicker.onChange/3. Comprovante de endereço",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/PhotoPicker.onChange/4. Selfie com a CNH",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/TouchableOpacity.onPress/{label}",
+    "acao:apps/locatario/app/solicitar.tsx#SolicitarLocacaoScreen/TouchableOpacity.onPress/{styles.carImg} {styles.carName} {v.name} {styles.carSpecs} {v.categor",
+    "acao:apps/locatario/components/domain/PhotoPicker.tsx#PhotoPicker/TouchableOpacity.onPress/Escolher da galeria: …",
+    "acao:apps/locatario/components/domain/PhotoPicker.tsx#PhotoPicker/TouchableOpacity.onPress/Remover foto: …",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/solicitar",
+    "tela:/admin/requests"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/requests": [
+     200
+    ]
+   },
+   "ms": 12542
+  },
+  {
+   "id": "app/reservas",
+   "titulo": "Reservas: pedir, conflito, cancelar e ver no painel",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/reservas"
+   ],
+   "itens": [
+    "07",
+    "10"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "pedido gravado como pendente, no carro e na data escolhidos",
+    "outra pessoa no mesmo período: recusada com explicação, sem revelar de quem é",
+    "cancelar pede confirmação, libera a vaga e a outra pessoa consegue"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Button.onPress/Cancelar",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Button.onPress/Cancelar reserva",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Button.onPress/Enviar pedido",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Button.onPress/Manter",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Input.onChangeText/Devolução",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/Input.onChangeText/Retirada",
+    "acao:apps/locatario/app/reservas.tsx#ReservasScreen/TouchableOpacity.onPress/{styles.carImage} {styles.title} {v.name} {styles.muted} {v.category} ",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/reservas",
+    "tela:/admin/reservations"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/reservations": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/reservations": [
+     200,
+     409
+    ]
+   },
+   "ms": 9343
+  },
+  {
+   "id": "app/vistoria",
+   "titulo": "Vistoria de devolução completa: assinatura, queda, fila e envio sozinho",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/vistoria"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "locatário e equipe",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "9 fotos, itens, combustível, km validado contra a retirada e assinatura",
+    "sem internet fica na fila; ao voltar envia sozinha, uma vez, com todas as fotos",
+    "aparece na locação do painel"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/Button.onPress/Continuar",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/Button.onPress/message ? \"Enviar de novo\" : \"Enviar vistoria\"",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/Input.onChangeText/Avarias encontradas (se houver)",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/Input.onChangeText/Quilometragem no painel",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/PhotoPicker.onChange/sem rótulo",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/TouchableOpacity.onPress/{f.label}",
+    "acao:apps/locatario/app/vistoria.tsx#VistoriaScreen/TouchableOpacity.onPress/…: OK",
+    "acao:apps/locatario/components/domain/PhotoPicker.tsx#PhotoPicker/TouchableOpacity.onPress/Escolher da galeria: …",
+    "acao:apps/locatario/components/domain/SignaturePad.tsx#SignaturePad/View.onLayout/Área de assinatura: desenhe sua assinatura com o dedo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/vistoria",
+    "tela:/admin/rentals/[id]"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/inspections": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/inspections": [
+     200
+    ]
+   },
+   "ms": 23238
+  }
+ ]
+}

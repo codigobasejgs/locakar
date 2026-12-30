@@ -42,7 +42,9 @@ inTestOrg(async () => {
  await assert.rejects(fetchFipe("brands",{type:"cars"},token,(async()=>new Response('<html>bad</html>')) as typeof fetch));
  await assert.rejects(readFipeBody(new Request("https://local.example",{method:"POST",body:"x".repeat(20000)})),/grande/);
  const c=publicFipeConfig({key_enc:token,key_last4:"TEST",enabled:false,auto_update:false,verified_at:null,generation:"x",last_error:null,cooldown_until:null,last_auto_at:null});assert.ok(!JSON.stringify(c).includes(token));
- for(const p of ["config","query","vehicles"])assert.ok(readFileSync(join(root,`src/app/api/fipe/${p}/route.ts`),'utf8').includes('await requireStaff()'));
+ for(const p of ["config","query"])assert.ok(readFileSync(join(root,`src/app/api/fipe/${p}/route.ts`),'utf8').includes('await requireStaff()'));
+ const vehicles=readFileSync(join(root,'src/app/api/fipe/vehicles/route.ts'),'utf8');assert.ok(vehicles.includes('await requireStaff("read")')&&vehicles.slice(vehicles.indexOf('export const POST')).includes('await requireStaff(DAILY_WORK)')&&!vehicles.includes('requireStaff()'),'gravar valor FIPE no carro pede permissão');
+ assert.ok(readFileSync(join(root,'src/app/api/fipe/config/route.ts'),'utf8').includes('is_platform_admin'),'só a plataforma configura');
  for(const p of ['fipe-picker','fipe-settings','vehicle-fipe-panel'])assert.ok(!readFileSync(join(root,`src/components/admin/${p}.tsx`),'utf8').includes('X-Subscription-Token'));
  const sql=readFileSync(join(root,'supabase/migrations/20261010000000_fipe.sql'),'utf8');assert.ok(sql.includes('unique(vehicle_id,fipe_code,year_id,reference_month)'));assert.ok(sql.includes('revoke all on public.%I from anon,authenticated'));
  console.log('✓ FIPE offline: paths, preços, referências, zero KM, DTOs, histórico, erros, token e autorização');

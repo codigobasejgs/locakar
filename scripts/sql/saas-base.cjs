@@ -40,4 +40,4 @@ async function as(db, userId, fn) {
   try { return await fn(); } finally { await db.exec(`reset role; select set_config('request.jwt.claim.sub', '', false);`); }
 }
 
-module.exports = { makeDb, as, M };
+module.exports = { makeDb, as, M, STUBS };

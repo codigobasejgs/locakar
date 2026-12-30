@@ -136,7 +136,12 @@ inTestOrg(async () => {
   const route = read("src/app/api/webhooks/asaas/route.ts");
   assert.ok(route.includes('request.headers.get("asaas-access-token")') && route.includes("ignoreDuplicates: true") && route.includes("status: 401"));
   assert.ok(route.indexOf("upsert") < route.indexOf("after("), "persiste antes de processar");
-  for (const f of ["src/app/api/asaas/config/route.ts", "src/app/api/asaas/charges/route.ts"]) assert.ok(read(f).includes("await requireStaff()"), `${f} exige equipe`);
+  // Consultar pede leitura; gravar pede a permissão da ação. Papel "somente leitura" não grava.
+  for (const [f, write] of [["src/app/api/asaas/config/route.ts", '"integrations"'], ["src/app/api/asaas/charges/route.ts", "DAILY_WORK"]]) {
+    const s = read(f), [get, post] = [s.slice(s.indexOf("export const GET"), s.indexOf("export const POST")), s.slice(s.indexOf("export const POST"))];
+    assert.ok(s.includes("await requireStaff(permission)") && !s.includes("requireStaff()"), `${f} exige equipe com permissão`);
+    assert.ok(get.includes('await staff("read")') && post.includes(`await staff(${write})`), `${f} permissão por ação`);
+  }
   assert.ok(read("src/app/api/tenant/asaas/route.ts").includes("tx.client_id !== clientId"));
   for (const f of ["src/components/admin/asaas-settings.tsx", "src/components/admin/asaas-charge-dialog.tsx", "apps/locatario/components/domain/AsaasPay.tsx", "apps/locatario/app/(tabs)/pagamentos.tsx"]) {
     const src = read(f);

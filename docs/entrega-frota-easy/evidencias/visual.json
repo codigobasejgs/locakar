@@ -1,0 +1,643 @@
+{
+ "suite": "visual",
+ "arquivo": "scripts/e2e/visual.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T07:09:58.255Z",
+ "fim": "2026-12-30T07:20:20.815Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "visual/painel-360px",
+   "titulo": "Painel em 360 px, tema escuro, marca rotasul",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 59086
+  },
+  {
+   "id": "visual/painel-390px",
+   "titulo": "Painel em 390 px, tema claro, marca viaexpress",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 53725
+  },
+  {
+   "id": "visual/painel-768px",
+   "titulo": "Painel em 768 px, tema escuro, marca viaexpress",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 51567
+  },
+  {
+   "id": "visual/painel-1024px",
+   "titulo": "Painel em 1024 px, tema claro, marca rotasul",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 57956
+  },
+  {
+   "id": "visual/painel-1440px",
+   "titulo": "Painel em 1440 px, tema escuro, marca rotasul",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 61100
+  },
+  {
+   "id": "visual/painel-zoomde200",
+   "titulo": "Painel em zoom de 200%, tema claro, marca viaexpress",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "43 telas medidas: sem rolagem lateral, corte, alvo menor que 24 px ou campo sem nome"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/ajuda",
+    "tela:/admin/assinatura",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/condutores",
+    "tela:/admin/contestacoes",
+    "tela:/admin/conversas",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/expenses",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fines",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/incidents",
+    "tela:/admin/juridico",
+    "tela:/admin/maintenance",
+    "tela:/admin/margem",
+    "tela:/admin/notes",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/reports",
+    "tela:/admin/requests",
+    "tela:/admin/reservations",
+    "tela:/admin/security",
+    "tela:/admin/settings",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     401
+    ]
+   },
+   "ms": 51830
+  },
+  {
+   "id": "visual/publico-e-aplicativo",
+   "titulo": "Páginas públicas e aplicativo do locatário em cinco larguras e no zoom de 200%",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [],
+   "jornada": null,
+   "perfil": "visitante e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "14 páginas públicas e 12 telas do aplicativo em 6 tamanhos, sem achado"
+   ],
+   "acoes": [
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Button.onClick/Tentar de novo",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Button.onClick/Tentar de novo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/direitos",
+    "app:/locatario/documentos",
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/multas",
+    "app:/locatario/ocorrencias",
+    "app:/locatario/pagamentos",
+    "app:/locatario/perfil",
+    "app:/locatario/privacidade",
+    "app:/locatario/reservas",
+    "app:/locatario/solicitar",
+    "app:/locatario/veiculo",
+    "tela:/",
+    "tela:/admin/login",
+    "tela:/ajuda",
+    "tela:/convite/[token]",
+    "tela:/cotacao/[token]",
+    "tela:/demo",
+    "tela:/mudanca/[token]",
+    "tela:/offline",
+    "tela:/pagamento/retorno",
+    "tela:/parceiro",
+    "tela:/plataforma",
+    "tela:/plataforma/cadastro",
+    "tela:/plataforma/privacidade",
+    "tela:/plataforma/termos"
+   ],
+   "apis": {
+    "GET /api/platform/invite": [
+     400
+    ],
+    "GET /api/public/change": [
+     404
+    ],
+    "GET /api/public/quote": [
+     404
+    ]
+   },
+   "ms": 175924
+  },
+  {
+   "id": "visual/conteudo-longo",
+   "titulo": "Nomes, placas, valores e observações longos em 360 px e 1440 px",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "12 telas com textos longos e palavra sem quebra, em 360 e 1440 px, sem estourar"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/caucoes",
+    "tela:/admin/clients",
+    "tela:/admin/juridico",
+    "tela:/admin/notes",
+    "tela:/admin/pagamentos",
+    "tela:/admin/rentals",
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/settings",
+    "tela:/admin/vehicles",
+    "tela:/l/[slug]"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ]
+   },
+   "ms": 36186
+  },
+  {
+   "id": "visual/estados",
+   "titulo": "Estados: vazio, carregando, falha, confirmação, reconexão, teclado e foco visível",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [],
+   "jornada": null,
+   "perfil": "equipe",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "29 telas sem nenhum dado: explicam o que falta e não mostram \"undefined\" ou \"NaN\"",
+    "espera mostra o esqueleto; falha explica e tentar de novo recupera",
+    "excluir pede confirmação e Esc desiste; 25 elementos seguidos no teclado, todos com o foco visível"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#DeleteDialog/ConfirmDialog.onOpenChange/Confirmar exclusão",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Excluir",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Dialog.onOpenChange/{description}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/agenda",
+    "tela:/admin/assinaturas",
+    "tela:/admin/autuacoes",
+    "tela:/admin/caucoes",
+    "tela:/admin/clausulas",
+    "tela:/admin/clients",
+    "tela:/admin/conciliacao",
+    "tela:/admin/contestacoes",
+    "tela:/admin/cotacoes",
+    "tela:/admin/empresas",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/fontes",
+    "tela:/admin/importar",
+    "tela:/admin/juridico",
+    "tela:/admin/margem",
+    "tela:/admin/oficina",
+    "tela:/admin/pagamentos",
+    "tela:/admin/pixautomatico",
+    "tela:/admin/privacidade",
+    "tela:/admin/proprietarios",
+    "tela:/admin/rentals",
+    "tela:/admin/tarefas",
+    "tela:/admin/telemetria",
+    "tela:/admin/trocas",
+    "tela:/admin/unidades",
+    "tela:/admin/vehicles",
+    "tela:/admin/vistorias"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "GET /api/payments/receipt": [
+     200
+    ]
+   },
+   "ms": 74071
+  },
+  {
+   "id": "visual/documentos",
+   "titulo": "PDFs: contrato e termo com texto longo dentro da página, legíveis e com a marca certa",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [],
+   "jornada": null,
+   "perfil": "equipe e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "contrato de 6 páginas e termo de 1: todo o texto dentro da folha, acentos preservados e só a marca da locadora"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "ms": 797
+  }
+ ]
+}

@@ -10,6 +10,7 @@ import {
 } from "../src/help/tour-progress";
 import { brandText, canTakeTour, hasQuickMode, searchTours, stepRoutes, tourSteps, toursForRoute, visibleTours } from "../src/help/tours";
 import type { HelpAccess } from "../src/help/types";
+import { MODULES } from "../src/lib/modules";
 
 const ROOT = path.resolve(__dirname, "..");
 const as = (role: HelpAccess["role"], modules?: Record<string, boolean>): HelpAccess => ({ audience: "admin", role, platformAdmin: false, modules });
@@ -76,6 +77,13 @@ for (const s of tours.find((t) => t.id === "conheca-seu-sistema")!.steps.filter(
 const menuRoutes = [...constants.matchAll(/(\w+): "(\/admin(?:\/[a-z]+)?)"/g)].map((m) => m[2]).filter((r) => !["/admin/login", "/admin/ajuda"].includes(r));
 const uncovered = menuRoutes.filter((r) => !tours.some((t) => t.kind !== "jornada" && t.route.split("#")[0] === r));
 assert.deepEqual(uncovered, [], `telas sem tour: ${uncovered.join(", ")}`);
+
+// Módulos opcionais: cada tela tem tour, com a mesma permissão, escondido enquanto o recurso está desligado.
+for (const m of MODULES) {
+  const t = tours.find((x) => x.route === m.href);
+  assert.ok(t && t.feature === `mod:${m.key}` && t.permission === m.view, `${m.key}: tour ausente ou com permissão diferente da tela`);
+  assert.equal(canTakeTour(t, owner), false); assert.equal(canTakeTour(t, as("owner", { [`mod:${m.key}`]: true })), true);
+}
 
 /* ---------- Permissões e plano ---------- */
 assert.equal(canTakeTour(tours.find((t) => t.id === "payments")!, as("operator")), false, "operador não faz tour de pagamentos");

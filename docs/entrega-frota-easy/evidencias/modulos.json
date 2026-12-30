@@ -1,0 +1,1167 @@
+{
+ "suite": "modulos",
+ "arquivo": "scripts/e2e/modulos.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:57:19.861Z",
+ "fim": "2026-12-30T07:03:04.042Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "modulos/importar",
+   "titulo": "Importar: modelo, colunas trocadas, erros por linha, repetidas, resultado, repetição do arquivo e desfazer",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/importar"
+   ],
+   "itens": [
+    "07"
+   ],
+   "jornada": "J02",
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "modelo baixado; planilha sem linhas é recusada com explicação",
+    "coluna com nome diferente é escolhida à mão; prévia separa 2 prontas, 1 repetida e 1 com erro",
+    "queda mantém a planilha na tela; a segunda tentativa grava 2 carros e mostra linha a linha",
+    "mesmo arquivo de novo: as placas já importadas aparecem como repetidas, sem recarregar a página",
+    "desfazer tira só o que ninguém alterou; o carro editado depois fica como Mantido",
+    "clientes com CPF inválido barrados na prévia; operador não importa"
+   ],
+   "acoes": [
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Button.onClick/Baixar modelo",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Button.onClick/Desfazer",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Button.onClick/Importando…",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Button.onClick/Ver linhas",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Input.onChange/imp-file",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Select.onChange/Não importar",
+    "acao:src/app/admin/importar/page.tsx#ImportPage/Select.onChange/imp-kind",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/importar"
+   ],
+   "apis": {},
+   "ms": 19680
+  },
+  {
+   "id": "modulos/cotacoes",
+   "titulo": "Cotações: grupo, tarifa, adicional, regras, proposta, aceite do cliente, sinal, reserva e cancelamento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/cotacoes",
+    "tela:/cotacao/[token]"
+   ],
+   "itens": [
+    "08"
+   ],
+   "jornada": "J02",
+   "perfil": "dono e cliente",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "grupo criado e a lista já mostra 2 veículos, sem recarregar",
+    "editar o texto do grupo não tira os carros dele",
+    "tarifas de 1 e 7 dias, pausar e reativar, adicional por dia; valor com letras é recusado",
+    "regras do site gravadas e já valendo na tela; link da vitrine copiado",
+    "queda ao criar: \"Sem conexão com a internet. Confira a rede e tente de novo.\"; o digitado fica e a segunda tentativa cria uma cotação só",
+    "com tarifa publicada a proposta já sai com preço (R$ 405,00, sinal de 20%); nova versão com desconto vale R$ 375,00",
+    "cliente: CPF inválido e queda avisam; aceita uma vez, vaga retida e Pix do sinal para copiar",
+    "sinal menor é recusado; sinal certo vira uma reserva",
+    "grupo sob consulta fica aguardando preço: sem tarifa, a diária é obrigatória",
+    "cancelada e reservada continuam assim depois de recarregar"
+   ],
+   "acoes": [
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Alterar",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Copiar",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Copiar link",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Editar",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Nova cotação",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Nova tarifa",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Nova versão Dar preço",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Novo adicional",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Novo grupo",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Pausar Reativar",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/Button.onClick/Sinal recebido",
+    "acao:src/app/admin/cotacoes/page.tsx#QuotesPage/button.onClick/{label}",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Button.onClick/Código copiado Copiar código",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Button.onClick/Tentar de novo",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Checkbox.onChange/Conferi datas, valores e condições e quero reservar",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Input.onChange/a-doc",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/Input.onChange/a-name",
+    "acao:src/app/cotacao/[token]/page.tsx#QuoteTokenPage/form.onSubmit/Aceitar a proposta Válida até . {form.name} {form.document} {form.acce",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo/2",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/cotacoes",
+    "tela:/cotacao/[token]"
+   ],
+   "apis": {
+    "GET /api/public/quote": [
+     200
+    ],
+    "POST /api/public/quote": [
+     200
+    ]
+   },
+   "ms": 17727
+  },
+  {
+   "id": "modulos/agenda",
+   "titulo": "Agenda por hora: reservar, conflito, preparo, período, dias, unidade e celular",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/agenda"
+   ],
+   "itens": [
+    "09"
+   ],
+   "jornada": null,
+   "perfil": "dono, operador e somente leitura",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "reserva de 4 horas aparece na linha do carro; queda não duplica",
+    "12h30 cai no preparo de 60 min: Veículo ocupado de 01/01 08:00 até 01/01 13:00.",
+    "a partir das 13h o carro já pode sair de novo",
+    "1, 7 e 14 dias, avançar, voltar e hoje; tocar no carro abre a reserva dele",
+    "celular mostra lista por dia sem rolagem lateral; operador não muda o preparo; somente leitura não reserva"
+   ],
+   "acoes": [
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Hoje",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Período anterior",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Preparo: {prep} min",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Próximo período",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Reservar",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Select.onChange/Período mostrado",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/button.onClick/{v.plate} {v.name}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/agenda"
+   ],
+   "apis": {},
+   "ms": 14131
+  },
+  {
+   "id": "modulos/trocas",
+   "titulo": "Trocas e extensões: proposta, aceite pelo link, conclusão com quilometragem, recusa e cancelamento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/trocas",
+    "tela:/mudanca/[token]"
+   ],
+   "itens": [
+    "11"
+   ],
+   "jornada": "J04",
+   "perfil": "dono e cliente",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "queda não duplica a proposta; a locação não muda antes do aceite; segunda proposta para a mesma locação é recusada",
+    "concluída: carro, quilometragem, posse e cobrança de R$ 50,00 mudam juntos, e a tela já mostra o carro devolvido como livre",
+    "extensão cancelada pela equipe; a segunda, recusada pelo cliente no link",
+    "recusa não altera a data; o atraso segue na lista de risco, com a locação já escolhida ao trocar"
+   ],
+   "acoes": [
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Concluir",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Copiar link",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Estender",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Extensão",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Troca",
+    "acao:src/app/admin/trocas/page.tsx#SwapsPage/Button.onClick/Trocar carro",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Button.onClick/Recusar",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Button.onClick/Tentar de novo",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Checkbox.onChange/Li e concordo com esta mudança",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/Input.onChange/m-name",
+    "acao:src/app/mudanca/[token]/page.tsx#ChangePage/form.onSubmit/Responda até . Sem resposta, nada muda. {name} {read} {error} Registra",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/trocas",
+    "tela:/mudanca/[token]"
+   ],
+   "apis": {
+    "GET /api/public/change": [
+     200
+    ],
+    "POST /api/public/change": [
+     200
+    ]
+   },
+   "ms": 12943
+  },
+  {
+   "id": "modulos/empresas",
+   "titulo": "Empresas: responsável, centro de custo, condutor autorizado, quem dirige, pagador e encerramento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/empresas"
+   ],
+   "itens": [
+    "10"
+   ],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "quem assina precisa de CPF: Informe o CPF de quem assina.",
+    "queda ao criar o centro de custo: uma linha só",
+    "dois condutores em sequência: o período do primeiro fecha quando o segundo assume",
+    "pagador e centro de custo gravados e visíveis na hora",
+    "autorização encerrada sai da escolha; responsável removido fica inativo, não apagado"
+   ],
+   "acoes": [
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Adicionar",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Adicionar/2",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Autorizar",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Encerrar",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Pagador",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Remover",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Button.onClick/Trocar condutor",
+    "acao:src/app/admin/empresas/page.tsx#CompaniesPage/Select.onChange/Empresa",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/empresas"
+   ],
+   "apis": {},
+   "ms": 11596
+  },
+  {
+   "id": "modulos/unidades",
+   "titulo": "Unidades: cadastro com horário, edição, transferência com chegada em outra loja e cancelamento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/unidades"
+   ],
+   "itens": [
+    "26"
+   ],
+   "jornada": "J09",
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "horário fora do formato é recusado sem perder o resto; três unidades, a primeira é a padrão",
+    "edição continua depois de recarregar",
+    "operador transfere mas não cadastra unidade; chegada antes da saída é recusada; chegou em outra loja: o registro mostra o desvio e a contagem por unidade muda na hora",
+    "transferência cancelada libera o carro"
+   ],
+   "acoes": [
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Chegou",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Editar",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Nova unidade",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Saiu",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Transferir veículo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/unidades"
+   ],
+   "apis": {},
+   "ms": 17937
+  },
+  {
+   "id": "modulos/tarefas",
+   "titulo": "Tarefas: criar, começar, concluir, reabrir, editar, prazo vencido, filtros e quem só lê",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/tarefas"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": "J08",
+   "perfil": "operador, financeiro e somente leitura",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "queda não duplica; prazo vencido vai para o topo",
+    "começar, concluir, reabrir e editar; horário de Brasília certo e os outros campos preservados",
+    "queda ao concluir avisa e a tarefa continua aberta",
+    "filtros por área e pessoa; tarefa do financeiro não aparece para o operador",
+    "somente leitura vê a lista sem botões"
+   ],
+   "acoes": [
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Começar",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Concluir",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Editar",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Nova tarefa",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Reabrir",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Select.onChange/Responsável",
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Select.onChange/Área",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/tarefas"
+   ],
+   "apis": {},
+   "ms": 17405
+  },
+  {
+   "id": "modulos/oficina",
+   "titulo": "Oficina: quilometragem, leitura estranha aceita e descartada, parada proposta, aprovada e cancelada, janelas",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/oficina"
+   ],
+   "itens": [
+    "16"
+   ],
+   "jornada": "J09",
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "leitura normal atualiza o cadastro; leitura menor vai para conferência sem mudar nada",
+    "descartar exige explicação; aceitar (troca de painel) corrige o cadastro para baixo",
+    "janela sugerida preenche as datas; a parada avisa a reserva atingida, bloqueia a agenda e não cancela a reserva",
+    "cancelar a parada libera o carro"
+   ],
+   "acoes": [
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Aceitar Descartar",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Cancelar parada",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Programar parada",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Registrar km",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/· livre · com reserva",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/oficina"
+   ],
+   "apis": {},
+   "ms": 12317
+  },
+  {
+   "id": "modulos/km-automatica",
+   "titulo": "Quilometragem da entrega e da devolução alimenta a previsão; transferência e troca atualizam o cadastro",
+   "tipo": "banco",
+   "cobre": [],
+   "itens": [
+    "11",
+    "16",
+    "26"
+   ],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "entrega com 1.000 km e devolução com 1.400 km viram leituras; salvar de novo não repete",
+    "número absurdo na devolução não estraga o cadastro: vai para conferência, e a locação é salva do mesmo jeito",
+    "com Manutenção preditiva desligada a locação grava como antes e nenhuma leitura é criada"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "ms": 48
+  },
+  {
+   "id": "modulos/vistorias",
+   "titulo": "Vistorias: fotos por ângulo, queda e reenvio, arquivo recusado, marca, zoom, apontamento, contestação e decisão",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/vistorias"
+   ],
+   "itens": [
+    "17"
+   ],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "texto é recusado; foto que caiu fica na fila e o reenvio grava uma só",
+    "antes e depois lado a lado, ponto marcado na foto e zoom nas duas",
+    "orçamento obrigatório para apresentar; contestado, respondido e confirmado, sem criar cobrança",
+    "apontamento descartado e fotos continuam depois de recarregar"
+   ],
+   "acoes": [
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Apontar diferença",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Apresentar",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Confirmar",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Contestado",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Descartar",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Responder",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Button.onClick/Tentar de novo",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/PhotoCompare.onMark/sem rótulo",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/Select.onChange/Locação",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/button.onClick/{s.label} {n} /2",
+    "acao:src/app/admin/vistorias/page.tsx#InspectionsPage/input.onChange/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/modules/photo-compare.tsx#Photo/div.onClick/{src} {title} Foto não enviada para este ângulo",
+    "acao:src/components/modules/photo-compare.tsx#Photo/div.onPointerMove/{src} {title} Foto não enviada para este ângulo",
+    "acao:src/components/modules/photo-compare.tsx#PhotoCompare/Button.onClick/Aumentar zoom",
+    "acao:src/components/modules/photo-compare.tsx#PhotoCompare/Button.onClick/Diminuir zoom",
+    "acao:src/components/modules/photo-compare.tsx#PhotoCompare/Photo.onMove/Devolução",
+    "acao:src/components/modules/photo-compare.tsx#PhotoCompare/Photo.onMove/Entrega",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/vistorias"
+   ],
+   "apis": {},
+   "ms": 10765
+  },
+  {
+   "id": "modulos/telemetria",
+   "titulo": "Alertas do rastreador: atualizar leituras, leitura velha, movimento sem locação, provedor fora e km manual",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/telemetria"
+   ],
+   "itens": [
+    "25"
+   ],
+   "jornada": "J09",
+   "perfil": "operador da locadora com rastreador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "três situações: em movimento sem locação (urgente), leitura de 4 dias e aparelho que não respondeu; só consulta, nenhum comando enviado",
+    "leitura velha: quilometragem registrada à mão atualiza o cadastro",
+    "provedor fora: mensagem clara e caminho manual",
+    "outra locadora, sem rastreador próprio, não recebe leitura da primeira"
+   ],
+   "acoes": [
+    "acao:src/app/admin/telemetria/page.tsx#TelemetryPage/Button.onClick/Registrar km/2",
+    "acao:src/app/admin/telemetria/page.tsx#TelemetryPage/Button.onClick/animate-spin motion-reduce:animate-none Consultando… Atualizar leitura",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/telemetria"
+   ],
+   "apis": {
+    "POST /api/selsyn/fleet": [
+     200,
+     409
+    ]
+   },
+   "ms": 8257
+  },
+  {
+   "id": "modulos/caucoes",
+   "titulo": "Cauções: recebida, garantia no cartão, retenção proposta, contestada, respondida, aprovada, recusada e devolução",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/caucoes"
+   ],
+   "itens": [
+    "12"
+   ],
+   "jornada": "J07",
+   "perfil": "financeiro e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "valor combinado já vem preenchido; queda não lança duas vezes",
+    "mesmo comprovante recusado: Este comprovante já está no extrato.",
+    "garantia no cartão não entra no saldo e some ao liberar",
+    "operador propõe e registra contestação, mas não recebe nem aprova; acima do saldo é recusado",
+    "contestação respondida, R$ 180,00 retidos, R$ 50,00 não retidos, devolução máxima de R$ 820,00 e saldo zero após recarregar"
+   ],
+   "acoes": [
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Abrir extrato",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Contestar",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Devolução",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Garantia no cartão",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Liberar garantia",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Não reter",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Propor retenção",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Recebida",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Button.onClick/Responder",
+    "acao:src/app/admin/caucoes/page.tsx#DepositsPage/Select.onChange/Locação",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/caucoes"
+   ],
+   "apis": {},
+   "ms": 16248
+  },
+  {
+   "id": "modulos/conciliacao",
+   "titulo": "Conciliação: extrato com erros, repetido, baixa total e parcial, estorno, diferença explicada e ignorar",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/conciliacao"
+   ],
+   "itens": [
+    "13"
+   ],
+   "jornada": null,
+   "perfil": "financeiro e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "arquivo sem colunas é recusado; o bom lê 4 lançamentos e explica 2 linhas fora (saída comum e sem identificador)",
+    "mesmo arquivo de novo: nada duplicado",
+    "baixa total quita; valor menor vira pagamento parcial, com R$ 350,00 em aberto",
+    "estorno reabre a parcela; ignorar guarda o motivo",
+    "diferença explicada sai da fila; filtros mostram ignorados e conferidos",
+    "operador não abre a conciliação"
+   ],
+   "acoes": [
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Dar baixa",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Está certo",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Ignorar",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Importar extrato",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Registrar estorno",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Select.onChange/Situação",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/conciliacao"
+   ],
+   "apis": {},
+   "ms": 13374
+  },
+  {
+   "id": "modulos/pix-automatico",
+   "titulo": "Pix Automático: autorização pedida, agendamento e cancelamento, sem nenhum envio ao banco",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/pixautomatico"
+   ],
+   "itens": [
+    "14"
+   ],
+   "jornada": null,
+   "perfil": "financeiro",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "locação sem periodicidade definida não aceita autorização",
+    "pedido fica aguardando o banco; sem autorização não há como agendar",
+    "autorizado: parcela acima do limite é recusada; a de R$ 650,00 fica agendada",
+    "cancelar derruba o agendamento na hora; nenhuma chamada saiu para provedor"
+   ],
+   "acoes": [
+    "acao:src/app/admin/pixautomatico/page.tsx#AutoPixPage/Button.onClick/Agendar",
+    "acao:src/app/admin/pixautomatico/page.tsx#AutoPixPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/pixautomatico/page.tsx#AutoPixPage/Button.onClick/Nova autorização",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/pixautomatico"
+   ],
+   "apis": {},
+   "ms": 8491
+  },
+  {
+   "id": "modulos/margem",
+   "titulo": "Margem: recebido menos custos, dados de custo do carro, premissas, simulação e planilha",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/margem"
+   ],
+   "itens": [
+    "18"
+   ],
+   "jornada": null,
+   "perfil": "financeiro",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "mês passado: R$ 2.020,00 recebidos menos R$ 100,00 de despesa = R$ 1.920,00; avisa que falta o valor de compra",
+    "com compra, venda esperada e prazo, a perda de valor do mês aparece (18.000 ÷ 36 = cerca de R$ 500,00)",
+    "simulação mostra quando o preço não cobre e quando cobre; nada muda no cadastro",
+    "planilha com os mesmos números da tela; dados continuam depois de recarregar",
+    "operador não vê margem"
+   ],
+   "acoes": [
+    "acao:src/app/admin/margem/page.tsx#MarginPage/Button.onClick/Editar custos de …",
+    "acao:src/app/admin/margem/page.tsx#MarginPage/Button.onClick/Exportar",
+    "acao:src/app/admin/margem/page.tsx#MarginPage/Input.onChange/mg-months",
+    "acao:src/app/admin/margem/page.tsx#MarginPage/Input.onChange/sim-…",
+    "acao:src/app/admin/margem/page.tsx#MarginPage/select.onChange/sim-v",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/date-range-filter.tsx#DateRangeFilter/Button.onClick/{p.label}",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/margem"
+   ],
+   "apis": {},
+   "ms": 11913
+  },
+  {
+   "id": "modulos/proprietarios",
+   "titulo": "Repasse: proprietário, participação, apuração, aprovação, pagamento, ajuste, convite e extrato no portal",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/proprietarios",
+    "tela:/parceiro"
+   ],
+   "itens": [
+    "27"
+   ],
+   "jornada": null,
+   "perfil": "dono, financeiro e proprietário do carro",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "proprietário gravado uma vez mesmo com queda; segunda participação no mesmo período é recusada",
+    "prévia de R$ 1.414,00 (70% de R$ 2.020,00) com a conta aberta; aprovar congela o mês",
+    "mudança depois da aprovação não recalcula o mês: entra como ajuste no seguinte",
+    "financeiro registra o pagamento, mas não aprova nem muda percentual",
+    "proprietária vê placa, base e valor, sem dados do locatário; o convite usado não abre para outra pessoa",
+    "acesso encerrado some do portal na hora; participação não pode terminar antes do que já foi aprovado"
+   ],
+   "acoes": [
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Copiar convite",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Editar",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Encerrar",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Extrato",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Participação",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Proprietário",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Button.onClick/Registrar pagamento",
+    "acao:src/app/admin/proprietarios/page.tsx#OwnersPage/Select.onChange/Mês",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/form.onSubmit/Criar acesso Entrar Use o e-mail que a locadora cadastrou e o link de ",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/proprietarios",
+    "tela:/parceiro"
+   ],
+   "apis": {},
+   "ms": 20748
+  },
+  {
+   "id": "modulos/fechamento",
+   "titulo": "Fechamento: prévia, conta contábil, fechar, conferência, arquivo do contador e ajuste no mês seguinte",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/fechamento"
+   ],
+   "itens": [
+    "28"
+   ],
+   "jornada": "J06",
+   "perfil": "financeiro",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "prévia avisa recebimento sem data e categorias sem conta; unidades somam o consolidado",
+    "mês corrente não fecha; o anterior fecha uma vez; o arquivo sai igual nas duas vezes, com a conta contábil",
+    "despesa lançada depois não muda o mês fechado: aparece como ajuste no mês seguinte"
+   ],
+   "acoes": [
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Button.onClick/Arquivo do contador",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Button.onClick/Conta",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Button.onClick/Registrar conferência do contador",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Button.onClick/finished ? undefined : \"O mês ainda não terminou\"",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Select.onChange/Mês",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/fechamento"
+   ],
+   "apis": {},
+   "ms": 8666
+  },
+  {
+   "id": "modulos/fontes",
+   "titulo": "Fontes públicas: municípios, feriados, fonte fora do ar, combustível por planilha e desligar",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/fontes"
+   ],
+   "itens": [
+    "30"
+   ],
+   "jornada": null,
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "municípios de SP com filtro; repetir a consulta usa o que já foi guardado, sem nova chamada",
+    "fonte fora do ar: explica e manda preencher à mão",
+    "planilha errada é recusada; a da ANP entra filtrada por estado e repetir não duplica",
+    "fonte desligada some da tela e continua desligada"
+   ],
+   "acoes": [
+    "acao:src/app/admin/fontes/page.tsx#Lookup/Input.onChange/Filtrar",
+    "acao:src/app/admin/fontes/page.tsx#Lookup/form.onSubmit/Consultando… Consultar",
+    "acao:src/app/admin/fontes/page.tsx#SourcesPage/Button.onClick/Fontes ligadas",
+    "acao:src/app/admin/fontes/page.tsx#SourcesPage/Button.onClick/Importar planilha",
+    "acao:src/app/admin/fontes/page.tsx#SourcesPage/Input.onChange/src-ano",
+    "acao:src/app/admin/fontes/page.tsx#SourcesPage/Select.onChange/Escolha",
+    "acao:src/app/admin/fontes/page.tsx#SourcesPage/Select.onChange/Produto",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/fontes"
+   ],
+   "apis": {
+    "GET /api/public-sources": [
+     200,
+     503
+    ]
+   },
+   "ms": 11473
+  },
+  {
+   "id": "modulos/juridico",
+   "titulo": "Casos: abrir, vincular, anexar, tarefa, nota restrita, situação, advogado convidado, downloads e revogação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/juridico",
+    "tela:/parceiro"
+   ],
+   "itens": [
+    "19"
+   ],
+   "jornada": "J05",
+   "perfil": "dono, operador e advogado",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "caso aberto uma vez, já com o cliente da locação, e a tela entra nele",
+    "contrato e multa entram na linha do tempo; documento com acento anexado uma vez, com o resumo digital certo; o interno fica marcado",
+    "tarefa com prazo concluída, nota restrita e nota comum, situação mudada",
+    "prazo acima de um ano é recusado; advogado convidado vê só este caso, sem a nota restrita, e baixa PDF e originais sem o documento interno",
+    "downloads do advogado ficam no registro; revogado perde o acesso na hora",
+    "gerente acompanha sem a nota restrita e sem liberar acesso externo; operador que não é o responsável não vê o caso"
+   ],
+   "acoes": [
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Abrir",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Abrir caso",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Abrir/2",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Anexar documento",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Concluir",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Copiar convite",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Encerrar",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Liberar",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Nota",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Situação:",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Tarefa",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Todos os casos",
+    "acao:src/app/admin/juridico/page.tsx#CasesPage/Button.onClick/Vincular registro",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/Button.onClick/Abrir",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/form.onSubmit/Criar acesso Entrar Use o e-mail que a locadora cadastrou e o link de ",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/case-view.tsx#CaseDownloads/Button.onClick/Gerando… PDF de leitura",
+    "acao:src/components/modules/case-view.tsx#CaseDownloads/Button.onClick/Gerando… Pacote de originais",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/juridico",
+    "tela:/parceiro"
+   ],
+   "apis": {
+    "GET /api/casos/[id]/[kind]": [
+     200,
+     403
+    ]
+   },
+   "ms": 22136
+  },
+  {
+   "id": "modulos/contestacoes",
+   "titulo": "Contestações: pausar parcela, decidir, reabrir, acordo em vigor, pagamento no meio e notificação com comprovante",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/contestacoes"
+   ],
+   "itens": [
+    "23"
+   ],
+   "jornada": "J07",
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "parcela contestada tem a cobrança pausada; contestar avaria não pausa as outras parcelas",
+    "não aceita volta a cobrar; reaberta pausa de novo; desistência e aceite registrados",
+    "acordo de R$ 1.300,00 por R$ 1.000,00 em 3 vezes sem perder centavo; pagamento no meio da negociação impede aplicar o cálculo velho",
+    "segunda versão em vigor: a parcela antiga sai da cobrança e entram duas de R$ 300,00",
+    "notificação com cálculo, aprovada e registrada com o rastreio; o sistema não enviou nada sozinho; a segunda foi cancelada",
+    "operador registra contestação, mas não decide nem faz acordo"
+   ],
+   "acoes": [
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Aceitar",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Acordo",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Aprovar/2",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Cancelar/2",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Colocar em vigor",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Contestação",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Desistiu",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Fechar texto Ver texto",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Notificação",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Não aceitar",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Reabrir",
+    "acao:src/app/admin/contestacoes/page.tsx#DisputesPage/Button.onClick/Registrar envio",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo/2",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/contestacoes"
+   ],
+   "apis": {},
+   "ms": 26358
+  },
+  {
+   "id": "modulos/autuacoes",
+   "titulo": "Autuações: PDF da notificação, auto repetido, quem dirigia, etapas com prazo e protocolo obrigatório",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/autuacoes"
+   ],
+   "itens": [
+    "22"
+   ],
+   "jornada": "J05",
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "arquivo inválido cai no preenchimento manual; o PDF bom preenche número, placa, data, hora e valor para conferência",
+    "auto repetido não duplica; placa que não é da frota é recusada",
+    "sugestão certa pelo horário; trocar de pessoa exige evidência",
+    "“Enviada” exige protocolo e data; defesa guarda a minuta; nada foi enviado ao órgão"
+   ],
+   "acoes": [
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/Atualizar",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/Informar outra pessoa",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/Quem estava com o carro",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/Registrar multa",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/sem rótulo",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/Button.onClick/É este",
+    "acao:src/app/admin/autuacoes/page.tsx#FinesProtocolPage/input.onChange/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/autuacoes"
+   ],
+   "apis": {},
+   "ms": 9214
+  },
+  {
+   "id": "modulos/clausulas",
+   "titulo": "Cláusulas: rascunho, revisão, devolução, aprovação, vigência, comparação, conferência do contrato e aditivo",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/clausulas"
+   ],
+   "itens": [
+    "20"
+   ],
+   "jornada": null,
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "operador redige e envia; só dono ou administrador decide; devolvida volta com o motivo",
+    "em vigor não é alterada: editar cria outra versão e a comparação mostra 2% saindo e 5% entrando",
+    "conferência aponta campo vazio, CPF ausente e caução que não aparece no texto",
+    "aditivo aprovado fica ligado ao contrato assinado, que não muda"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Aditivo",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Aprovar/2",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Colocar em vigor",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Devolver",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Editar",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Enviar para revisão",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Fechar Comparar",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Button.onClick/Nova cláusula",
+    "acao:src/app/admin/clausulas/page.tsx#ClausesPage/Select.onChange/Contrato",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/clausulas"
+   ],
+   "apis": {},
+   "ms": 20278
+  },
+  {
+   "id": "modulos/assinaturas",
+   "titulo": "Assinatura GOV.BR: gerar PDF, original recusado, enviar assinado, conferência incompleta, conclusão e cancelamento",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/assinaturas"
+   ],
+   "itens": [
+    "21"
+   ],
+   "jornada": "J10",
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "PDF gerado com código; o original e um arquivo que não é PDF são recusados; enviar o assinado não conclui o contrato",
+    "código de outro documento e assinatura de só uma das partes não concluem: Yara Assina FE-KA-V1-C008E9 · gerado em 30/12/26, 04:02 Signatários: Yara Assina, Hub Rent 30/12/26, 04:02: Recusada na conferência · Relatório 1 · falta Yara Assina, Hub Rent Recusada na conferência",
+    "código certo, todos os signatários e texto conferido: contrato concluído",
+    "fluxo cancelado devolve o contrato aos outros meios; o concluído não aparece mais"
+   ],
+   "acoes": [
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/Cancelar",
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/Enviar assinado",
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/Novo documento",
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/PDF para assinar",
+    "acao:src/app/admin/assinaturas/page.tsx#ExternalSignaturesPage/Button.onClick/Registrar conferência",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Checkbox.onChange/sem rótulo/2",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/assinaturas"
+   ],
+   "apis": {
+    "POST /api/contracts/[id]/external": [
+     200
+    ]
+   },
+   "ms": 14213
+  },
+  {
+   "id": "modulos/privacidade",
+   "titulo": "Privacidade: pedido, identidade, pacote do titular, resposta, negativa, preservação, prazos e simulação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/privacidade"
+   ],
+   "itens": [
+    "24"
+   ],
+   "jornada": "J10",
+   "perfil": "dono e operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "sem identidade confirmada não há pacote; o pacote traz só o titular; pedido respondido",
+    "negativa com motivo registrada; pedido de quem ainda não foi identificado também entra",
+    "preservado não pode ser excluído nem pela API; prazo só vale com base e responsável; simulação não apaga nada",
+    "preservação liberada com motivo; operador não abre a tela"
+   ],
+   "acoes": [
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Dados do titular",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Definir",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Identidade",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Liberar",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Negar",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Pedido",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Preservar",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Responder",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Revisar",
+    "acao:src/app/admin/privacidade/page.tsx#PrivacyPage/Button.onClick/Simular descarte",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/privacidade"
+   ],
+   "apis": {},
+   "ms": 16975
+  }
+ ]
+}

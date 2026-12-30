@@ -1,0 +1,41 @@
+{
+ "suite": "versao-anterior",
+ "arquivo": "scripts/e2e/previous-version.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T07:07:12.668Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "desligados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "J12: versão publicada sobre o banco novo, com piloto ligado, desligado e religado",
+   "tipo": "navegador",
+   "cobre": [],
+   "itens": [
+    "06"
+   ],
+   "jornada": "J12",
+   "perfil": "dono e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "telas da versão publicada abrem com o esquema novo",
+    "gravações no formato antigo funcionam",
+    "dados do piloto preservados e legíveis ao religar"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "versao-anterior/J12"
+  }
+ ]
+}

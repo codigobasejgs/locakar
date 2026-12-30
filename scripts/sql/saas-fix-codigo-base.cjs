@@ -2,7 +2,7 @@
 const { makeDb, as } = require('./saas-base.cjs');
 const fs = require('fs'); const assert = require('assert/strict');
 const sql = fs.readFileSync(require('path').resolve(__dirname, '../../docs/saas/corrigir-codigo-base.sql'), 'utf8');
-const part = (n) => sql.split(/^-- ==== PARTE /m).find((s) => s.startsWith(String(n))).replace(/^.*\n/, '');
+const part = (n) => sql.replace(/\r\n/g, '\n').split(/^-- ==== PARTE /m).find((s) => s.startsWith(String(n))).replace(/^.*\n/, '');
 (async () => {
   const db = await makeDb();
   const one = async (q, p) => (await db.query(q, p)).rows[0];

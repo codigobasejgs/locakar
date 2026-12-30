@@ -1,0 +1,608 @@
+{
+ "suite": "complementos",
+ "arquivo": "scripts/e2e/complementos.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:45:39.661Z",
+ "fim": "2026-12-30T06:47:23.113Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "complementos/cadastros",
+   "titulo": "Cadastros: ordenar, paginar, documentos do cliente e do carro, foto removida, editar pelo detalhe e atalho para a locação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/clients",
+    "tela:/admin/vehicles"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "lista ordena nos dois sentidos e anda entre as páginas",
+    "CNH em PDF anexada, removida, anexada de novo e aberta por endereço que vence",
+    "fotos e documento do carro: anexar, ver, remover e gravar; editar pelo detalhe",
+    "o carro alugado leva à locação"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Abrir CNH",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onEdit/Clientes",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/DataTable.onView/Clientes",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Dialog.onOpenChange/CNH Digital Anexada {v.cnhPdfUrl} Abrir CNH {v.id}",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/FormDialog.onSubmit/crud.editing ? \"Editar cliente\" : \"Novo cliente\"",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/button.onClick/Pessoa Física (CPF)",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/button.onClick/Pessoa Jurídica (CNPJ)",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/button.onClick/Remover",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/input.onChange/sem rótulo",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/DataTable.onEdit/Despesas",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/DataTable.onEdit/Multas",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/DataTable.onEdit/Manutenções",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onEdit/Locações",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Calendar.onSelect/sem rótulo",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/DataTable.onEdit/Reservas",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/Button.onClick/Abrir documento",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/Button.onClick/Editar veículo",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/Button.onClick/Remover documento",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/Button.onClick/Visualizar",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/DataTable.onEdit/Veículos",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/FormDialog.onOpenChange/crud.editing ? `Editar veículo · ${crud.editing.plate}` : \"Novo veícul",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/FormDialog.onSubmit/crud.editing ? `Editar veículo · ${crud.editing.plate}` : \"Novo veícul",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/button.onClick/Remover foto …",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/input.onChange/sem rótulo/2",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/input.onChange/sem rótulo/3",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Editar",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Próxima página",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Página anterior",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Visualizar",
+    "acao:src/components/admin/data-table.tsx#DataTable/Input.onChange/sem rótulo",
+    "acao:src/components/admin/data-table.tsx#DataTable/button.onClick/{col.header}",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/admin/rental-links.tsx#RentalShortcuts/Link.onClick/{label} · Ver locação",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/vehicle-photo.tsx#VehiclePhoto/Image.onError/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin/clients",
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "GET /api/fipe/vehicles": [
+     200
+    ]
+   },
+   "ms": 18173
+  },
+  {
+   "id": "complementos/locacao",
+   "titulo": "Locação: imprimir, avisos da parcela, vistoria do aplicativo conferida e refeita, termo reenviado, liberar pela lista e pela exclusão",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/rentals"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "operador e dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "imprimir; cobrança e comprovante vão ao cliente e não mudam a parcela",
+    "vistoria do cliente: pedir para refazer exige motivo; conferida avisa o cliente (rejected e reviewed)",
+    "termo reenviado; liberar pela lista encerra; na exclusão a saída oferecida é liberar, que cancela sem apagar"
+   ],
+   "acoes": [
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Enviar cobrança PIX da parcela …",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Enviar comprovante da parcela …",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Imprimir",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Liberar veículo",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/DataTable.onDelete/Locações",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Excluir",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/admin/inspection-panel.tsx#InspectionPanel/Button.onClick/Reenviar ao cliente",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Button.onClick/Liberar veículo",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Button.onClick/sem rótulo",
+    "acao:src/components/admin/tenant-inspections-panel.tsx#TenantInspectionsPanel/Button.onClick/Comparar retirada × devolução",
+    "acao:src/components/admin/tenant-inspections-panel.tsx#TenantInspectionsPanel/Button.onClick/Conferir Ver",
+    "acao:src/components/admin/tenant-inspections-panel.tsx#TenantInspectionsPanel/Button.onClick/Marcar como conferida",
+    "acao:src/components/admin/tenant-inspections-panel.tsx#TenantInspectionsPanel/Button.onClick/Pedir para refazer",
+    "acao:src/components/admin/tenant-inspections-panel.tsx#TenantInspectionsPanel/Textarea.onChange/insp-notes",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/rentals",
+    "tela:/admin/rentals/[id]"
+   ],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/email": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ],
+    "POST /api/tenant-admin": [
+     200
+    ]
+   },
+   "ms": 15754
+  },
+  {
+   "id": "complementos/avisos-despesas",
+   "titulo": "Avisos com falha na tela inicial, próximas ações, período, visão do carro, nota da despesa e quilometragem manual",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin",
+    "tela:/admin/expenses",
+    "tela:/admin/telemetria"
+   ],
+   "itens": [
+    "05",
+    "06",
+    "25"
+   ],
+   "jornada": null,
+   "perfil": "operador e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "aviso com falha volta para a fila; sem confirmação é encerrado por uma pessoa",
+    "período volta ao padrão e a linha do carro abre a visão 360°",
+    "nota da despesa: ver, remover, trocar e abrir pela lista",
+    "sem sinal do rastreador, a quilometragem é registrada na mão"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Ver comprovante",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/FormDialog.onSubmit/crud.editing ? \"Editar despesa\" : \"Nova despesa\"",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/ReceiptAttachment.onChange/sem rótulo",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/page.tsx#DashboardPage/Vehicle360Dialog.onClose/sem rótulo",
+    "acao:src/app/admin/page.tsx#DashboardPage/tr.onClick/{v.image} {v.name} {v.name} {v.plate} {VEHICLE_STATUS} — text-emerald-",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/telemetria/page.tsx#TelemetryPage/Button.onClick/Registrar km",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/date-range-filter.tsx#DateRangeFilter/Button.onClick/{p.label}",
+    "acao:src/components/admin/date-range-filter.tsx#DateRangeFilter/button.onClick/Restaurar padrão (6 meses)",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Encerrar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Enviar de novo",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/Button.onClick/Mostrar menos",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/admin/receipt-attachment.tsx#ReceiptAttachment/Button.onClick/Remover anexo",
+    "acao:src/components/admin/receipt-attachment.tsx#ReceiptAttachment/Button.onClick/Ver anexo",
+    "acao:src/components/admin/receipt-attachment.tsx#ReceiptAttachment/input.onChange/sem rótulo",
+    "acao:src/components/admin/vehicle-360-dialog.tsx#Vehicle360Dialog/Dialog.onOpenChange/Visão 360° · … (…)",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/vehicle-photo.tsx#VehiclePhoto/Image.onError/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/expenses",
+    "tela:/admin/telemetria"
+   ],
+   "apis": {
+    "GET /api/fipe/vehicles": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 14013
+  },
+  {
+   "id": "complementos/solicitacoes-conversas",
+   "titulo": "Solicitações: voltar atrás em cada decisão, interessados do WhatsApp; conversa assumida, tarefa criada e devolvida ao robô",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/requests",
+    "tela:/admin/conversas"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "cada decisão pode ser desfeita antes de confirmar; pedido recusado só mostra os dados",
+    "interessado do WhatsApp muda de situação",
+    "assumir cala o robô, tarefa nasce ligada à conversa e devolver volta ao modo de antes"
+   ],
+   "acoes": [
+    "acao:src/app/admin/requests/page.tsx#LeadsPanel/Button.onClick/{LEAD_STATUS[s].label}",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Analisar e aprovar Ver detalhes",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Aprovar locação",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Fechar",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Interessados (WhatsApp)",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Pedir ajuste",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Recusar",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Solicitações do app",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Voltar",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Voltar/2",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/Voltar/3",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Button.onClick/{label}",
+    "acao:src/app/admin/requests/page.tsx#RequestsContent/Dialog.onOpenChange/selected ? `Solicitação #${selected.id.slice(0, 8)} · ${selected.clien",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/button.onClick/neutral brand",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/ConversationDuty.onMode/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Assumir conversa",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Criar tarefa",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Devolver ao robô",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/conversas",
+    "tela:/admin/requests"
+   ],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/whatsapp/inbox": [
+     200
+    ],
+    "POST /api/tenant-admin": [
+     200
+    ]
+   },
+   "ms": 8050
+  },
+  {
+   "id": "complementos/plataforma",
+   "titulo": "Super Admin: suporte, preço com motivo, custos, recursos por locadora, contas internas e administradores; dono sai para cadastrar outra",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma/admin",
+    "api:POST /api/platform/admin",
+    "tela:/plataforma/cadastro"
+   ],
+   "itens": [
+    "02",
+    "29"
+   ],
+   "jornada": null,
+   "perfil": "Super Admin e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "administrador removido; custo registrado e removido; conta interna sai e volta aos números",
+    "salvar o plano sem mudar nada mantém a tabela; nenhuma condição pendente de decisão",
+    "recurso liga e desliga com motivo; suporte entra no painel, aparece na equipe e fica na auditoria",
+    "dono sai da conta antes de cadastrar outra locadora; nada foi criado no meio do caminho"
+   ],
+   "acoes": [
+    "acao:src/app/plataforma/admin/page.tsx#Admins/Button.onClick/Remover …",
+    "acao:src/app/plataforma/admin/page.tsx#PlanPriceForm/Button.onClick/Salvar {plan.name}",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Button.onClick/Gerenciar",
+    "acao:src/app/plataforma/admin/page.tsx#SuperAdminPage/Input.onChange/Buscar locadora",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Button.onClick/Sair e cadastrar com outro e-mail",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/(11) 99999-0000",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/Ex.: Rota Sul Locadora",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/voce@sualocadora.com",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/Input.onChange/••••••••",
+    "acao:src/app/plataforma/cadastro/page.tsx#CadastroPlataformaPage/form.onSubmit/{name} app/ {slug} {phone} {email} {password} {loading} Criando locado",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Button.onClick/Remover custo de …",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Button.onClick/{o.name}",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Input.onChange/Fatura de novembro",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/Input.onChange/c-val",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/button.onClick/Tentar de novo",
+    "acao:src/components/platform/economics.tsx#PlatformEconomics/form.onSubmit/{cost.kind} {cost.org} {cost.value} {cost.source} Registrar custo",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/Button.onClick/… …",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/Input.onChange/mod-…",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/button.onClick/Tentar de novo",
+    "acao:src/components/platform/org-modules.tsx#OrgModules/form.onSubmit/Motivo para ligar Motivo para desligar {reason} {busy} primary danger ",
+    "acao:src/components/platform/price-review.tsx#PriceReview/button.onClick/Tentar de novo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/plataforma/admin",
+    "tela:/plataforma/cadastro"
+   ],
+   "apis": {
+    "GET /api/platform/admin": [
+     200
+    ],
+    "POST /api/platform/admin": [
+     200
+    ],
+    "POST /api/platform/register": [
+     409
+    ]
+   },
+   "ms": 12112
+  },
+  {
+   "id": "complementos/publico",
+   "titulo": "Páginas públicas: menu, vitrine, marcas, oferta, demonstração, instalar, sem conexão, login errado e cotação incompleta",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma",
+    "tela:/demo",
+    "tela:/offline",
+    "tela:/",
+    "tela:/l/[slug]/cotar"
+   ],
+   "itens": [
+    "08"
+   ],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "menu do celular leva à seção e fecha; vitrine e marcas trocam; aviso da oferta fecha",
+    "página inicial leva às duas áreas; demonstração abre o painel e o aplicativo com dados fictícios",
+    "sem conexão tenta de novo; senha errada mantém o e-mail; instalar chama o pedido do navegador",
+    "cotação incompleta: Informe o telefone com DDD."
+   ],
+   "acoes": [
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-email",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-from",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-from-t",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-name",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-phone",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-to",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Input.onChange/q-to-t",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Select.onChange/No mesmo lugar",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Select.onChange/q-unit",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/Textarea.onChange/q-msg",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/form.onSubmit/Quando você precisa do carro? {f.unitId} {f.returnUnitId} {today} {f.f",
+    "acao:src/app/l/[slug]/cotar/quote-form.tsx#QuoteForm/input.onChange/group",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/landing/header.tsx#Header/Button.onClick/open ? \"Fechar menu\" : \"Abrir menu\"",
+    "acao:src/components/landing/header.tsx#Header/a.onClick/Área do Cliente",
+    "acao:src/components/landing/header.tsx#Header/a.onClick/Área do Locador",
+    "acao:src/components/platform-landing/interactive.tsx#BrandSwitcher/button.onClick/{b.name}",
+    "acao:src/components/platform-landing/interactive.tsx#OfferWidget/button.onClick/Fechar aviso da oferta",
+    "acao:src/components/platform-landing/interactive.tsx#PlatformHeader/a.onClick/{n.label}",
+    "acao:src/components/platform-landing/interactive.tsx#PlatformHeader/button.onClick/open ? \"Fechar menu\" : \"Abrir menu\"",
+    "acao:src/components/platform-landing/interactive.tsx#ProductShowcase/button.onClick/{s.label}",
+    "acao:src/components/pwa/install-button.tsx#InstallButton/Button.onClick/{label}",
+    "acao:src/components/ui/vehicle-photo.tsx#VehiclePhoto/Image.onError/sem rótulo"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "tela:/",
+    "tela:/admin",
+    "tela:/admin/login",
+    "tela:/demo",
+    "tela:/l/[slug]/cotar",
+    "tela:/offline",
+    "tela:/plataforma"
+   ],
+   "apis": {},
+   "ms": 15856
+  },
+  {
+   "id": "complementos/assinatura-camera",
+   "titulo": "Assinatura pelo link com câmera: selfie refeita, traço limpo, avisos no celular e contrato assinado",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/assinar/[token]",
+    "api:POST /api/sign",
+    "api:GET /api/push/client",
+    "api:POST /api/push/client"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário com o link",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "selfie pode ser refeita; sem o traço o botão fica bloqueado",
+    "contrato assinado com selfie, traço e endereço de rede; avisos ligados no aparelho"
+   ],
+   "acoes": [
+    "acao:src/app/assinar/[token]/page.tsx#SignPage/Checkbox.onChange/Li e concordo com todas as cláusulas deste contrato e reconheço a vali",
+    "acao:src/app/assinar/[token]/page.tsx#SignPage/Input.onChange/000.000.000-00",
+    "acao:src/app/assinar/[token]/page.tsx#SignPage/form.onSubmit/{name} {cpf} {setSelfie} {orgName} {setSignature} {accepted} {error} R",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/ui/client-push-button.tsx#ClientPushButton/Button.onClick/Ativando... Ativar notificações",
+    "acao:src/components/ui/selfie-capture.tsx#SelfieCapture/Button.onClick/Abrir câmera",
+    "acao:src/components/ui/selfie-capture.tsx#SelfieCapture/Button.onClick/Tirar outra",
+    "acao:src/components/ui/selfie-capture.tsx#SelfieCapture/Button.onClick/Tirar selfie",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/button.onClick/Limpar",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerCancel/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerDown/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerLeave/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerMove/sem rótulo",
+    "acao:src/components/ui/signature-pad.tsx#SignaturePad/canvas.onPointerUp/sem rótulo"
+   ],
+   "telas": [
+    "tela:/assinar/[token]"
+   ],
+   "apis": {
+    "GET /api/push/client": [
+     200
+    ],
+    "POST /api/push/client": [
+     200
+    ],
+    "POST /api/sign": [
+     200
+    ]
+   },
+   "ms": 2335
+  },
+  {
+   "id": "complementos/app-atalhos",
+   "titulo": "Aplicativo: atalhos do início, da locação e do perfil, navegação no computador, vistoria periódica, contestar e multa",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/perfil",
+    "app:/locatario/direitos",
+    "app:/locatario/multas"
+   ],
+   "itens": [
+    "12",
+    "23"
+   ],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "atalhos levam à tela certa e o WhatsApp abre com o assunto pronto (placa ou auto)",
+    "contestar pode ser cancelado sem registrar nada",
+    "no computador a barra lateral navega, troca o tema, chama o suporte e encerra a sessão"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/inicio.tsx#InicioScreen/Card.onPress/Meu veículo: …",
+    "acao:apps/locatario/app/(tabs)/locacao.tsx#LocacaoScreen/Button.onPress/Falar com a …",
+    "acao:apps/locatario/app/(tabs)/locacao.tsx#LocacaoScreen/Button.onPress/Meu veículo e vistorias",
+    "acao:apps/locatario/app/(tabs)/locacao.tsx#LocacaoScreen/Button.onPress/Relatar um problema com o veículo",
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Button.onPress/Central de Ajuda e Treinamento",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/Button.onPress/Cancelar",
+    "acao:apps/locatario/app/direitos.tsx#DireitosScreen/Button.onPress/Contestar parcela",
+    "acao:apps/locatario/app/multas.tsx#MultasScreen/Button.onPress/Falar sobre esta multa",
+    "acao:apps/locatario/app/ocorrencias.tsx#OcorrenciasScreen/Button.onPress/WhatsApp da …",
+    "acao:apps/locatario/app/veiculo.tsx#VeiculoScreen/Button.onPress/Periódica",
+    "acao:apps/locatario/app/veiculo.tsx#VeiculoScreen/Button.onPress/Retirada",
+    "acao:apps/locatario/components/layout/TenantNavigation.tsx#Sidebar/NavItem.onPress/Sair",
+    "acao:apps/locatario/components/layout/TenantNavigation.tsx#Sidebar/NavItem.onPress/Suporte",
+    "acao:apps/locatario/components/layout/TenantNavigation.tsx#Sidebar/NavItem.onPress/sem rótulo",
+    "acao:apps/locatario/components/layout/TenantNavigation.tsx#Sidebar/NavItem.onPress/sem rótulo/3",
+    "acao:apps/locatario/components/layout/TenantPage.tsx#MobileHeader/Pressable.onPress/Abrir perfil"
+   ],
+   "telas": [
+    "app:/locatario/direitos",
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/login",
+    "app:/locatario/multas",
+    "app:/locatario/ocorrencias",
+    "app:/locatario/pagamentos",
+    "app:/locatario/perfil",
+    "app:/locatario/veiculo",
+    "app:/locatario/vistoria"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/incidents": [
+     200
+    ],
+    "GET /api/tenant/inspections": [
+     200
+    ],
+    "GET /api/tenant/rights": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/tenant/vehicle": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 10589
+  },
+  {
+   "id": "complementos/convites-parceiro",
+   "titulo": "Convite de equipe e área do parceiro: criar conta ou entrar, sair e acesso sem convite",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/convite/[token]",
+    "tela:/parceiro"
+   ],
+   "itens": [
+    "19"
+   ],
+   "jornada": null,
+   "perfil": "convidado e parceiro",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "convite: senha de conta que não existe avisa; com a conta criada entra na equipe uma vez",
+    "parceiro sem convite entra e não vê caso nenhum; sair volta ao formulário"
+   ],
+   "acoes": [
+    "acao:src/app/convite/[token]/page.tsx#ConvitePage/Button.onClick/Confirmando... Aceitar e entrar",
+    "acao:src/app/convite/[token]/page.tsx#ConvitePage/form.onSubmit/Crie sua senha Sua senha Pelo menos 8 caracteres new-password current-",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/Button.onClick/Já tenho acesso Primeiro acesso? Criar senha",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/Button.onClick/Sair",
+    "acao:src/app/parceiro/page.tsx#PartnerPage/form.onSubmit/Criar acesso Entrar Use o e-mail que a locadora cadastrou e o link de ",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/ui/vehicle-photo.tsx#VehiclePhoto/Image.onError/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/convite/[token]",
+    "tela:/parceiro"
+   ],
+   "apis": {
+    "GET /api/platform/invite": [
+     200
+    ],
+    "POST /api/org": [
+     200
+    ],
+    "POST /api/platform/invite": [
+     200
+    ]
+   },
+   "ms": 5938
+  }
+ ]
+}

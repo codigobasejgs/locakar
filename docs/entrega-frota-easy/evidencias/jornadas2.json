@@ -1,0 +1,247 @@
+{
+ "suite": "jornadas2",
+ "arquivo": "scripts/e2e/jornadas2.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:53:10.673Z",
+ "fim": "2026-12-30T06:54:28.247Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "jornadas2/J06",
+   "titulo": "J06: R$ 650,00 previstos em um mês e R$ 663,00 liquidados no outro, parcial, quitação, estorno e fechamento batem em painel, app, relatório, planilha e contador",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/pagamentos",
+    "tela:/admin/finance",
+    "tela:/admin/reports",
+    "tela:/admin/fechamento",
+    "tela:/admin/conciliacao",
+    "app:/locatario/pagamentos"
+   ],
+   "itens": [
+    "02",
+    "13",
+    "28"
+   ],
+   "jornada": "J06",
+   "perfil": "financeiro e locatário",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "parcela de R$ 650,00 vencida: a tela já sugere R$ 663,00 (multa de 2%) e basta confirmar; queda mantém a janela aberta",
+    "parcial de R$ 300,00 no mês do vencimento deixa R$ 350,00 em aberto (R$ 357,00 com multa); quitada no mês seguinte",
+    "planilha: previsto R$ 1.300,00 no mês do vencimento; recebido R$ 300,00 nele e R$ 1.020,00 no seguinte (R$ 663,00 + R$ 357,00)",
+    "financeiro soma R$ 1.320,00 recebidos; prévia do contador separa R$ 1.000,00 de locação e R$ 20,00 de multa",
+    "no aplicativo, aberto sem o link da locadora, as duas parcelas aparecem pagas e nenhum cadastro é criado em outra empresa",
+    "estorno de R$ 663,00 sai no mês em que aconteceu: o mês atual cai para R$ 357,00 e o anterior não muda",
+    "mês anterior fechado com R$ 300,00; prévia do atual com estorno e total de R$ 357,00; a parcela estornada volta a aparecer vencida no painel e no aplicativo"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Importar extrato",
+    "acao:src/app/admin/conciliacao/page.tsx#ReconciliationPage/Button.onClick/Registrar estorno",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Button.onClick/finished ? undefined : \"O mês ainda não terminou\"",
+    "acao:src/app/admin/fechamento/page.tsx#ClosingPage/Select.onChange/Mês",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onSettle/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onSuccess/sem rótulo",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Button.onClick/Exportar CSV",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Select.onChange/Período personalizado",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/Select.onChange/r-basis",
+    "acao:src/app/admin/reports/page.tsx#ReportsPage/button.onClick/{r.label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Baixado Dar baixa",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Input.onChange/settle-amount",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Input.onChange/settle-date",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/Select.onChange/settle-mode",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/form.onSubmit/Locatário {payment.clientName} Veículo {payment.vehicleName} ( {paymen",
+    "acao:src/components/modules/kit.tsx#ActionDialog/Input.onChange/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/login",
+    "app:/locatario/pagamentos",
+    "tela:/admin/conciliacao",
+    "tela:/admin/fechamento",
+    "tela:/admin/finance",
+    "tela:/admin/pagamentos",
+    "tela:/admin/reports"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "GET /api/payments/receipt": [
+     200
+    ],
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ]
+   },
+   "ms": 37163
+  },
+  {
+   "id": "jornadas2/J08",
+   "titulo": "J08: primeira locadora lenta, um canal fora, última atendida, fila na tela, pessoa assume, retomada e uma entrega por aviso",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin",
+    "tela:/admin/tarefas",
+    "api:GET /api/cron/alerts",
+    "tarefa:alerts.plan",
+    "tarefa:alerts.client",
+    "tarefa:alerts.digest",
+    "tarefa:alerts.charge"
+   ],
+   "itens": [
+    "05",
+    "15"
+   ],
+   "jornada": "J08",
+   "perfil": "operador de duas locadoras",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "com o e-mail da primeira locadora demorando 1,5 s por envio, as três foram atendidas na mesma rotina: 30 e-mails, um por aviso; WhatsApp fora não derrubou os outros canais",
+    "fila visível para o operador: Avisos automáticos 14 concluído(s) hoje · 0 na fila · 4 aguardando nova tentativa Atualizar Nenhum aviso atrasado. Próxima tentativa: 30/12/26, 03:58. Último concluído: 3",
+    "pessoa assume a conversa (o robô para) e cria a tarefa ligada a ela",
+    "WhatsApp de volta: 12 mensagens entregues para 12 telefones, sem repetir nenhum e-mail; terceira execução no mesmo dia não envia nada",
+    "fila zerada na tela e atendimento devolvido ao robô",
+    "envio incerto avisa do risco de repetir e pode ser encerrado; o que falhou volta para a fila por decisão da pessoa"
+   ],
+   "acoes": [
+    "acao:src/app/admin/tarefas/page.tsx#TasksPage/Button.onClick/Nova tarefa",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Encerrar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Enviar de novo",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/button.onClick/neutral brand",
+    "acao:src/components/admin/whatsapp-inbox.tsx#Thread/ConversationDuty.onMode/sem rótulo",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Assumir conversa",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Criar tarefa",
+    "acao:src/components/modules/tasks.tsx#Duty/Button.onClick/Devolver ao robô",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/conversas",
+    "tela:/admin/tarefas"
+   ],
+   "apis": {
+    "GET /api/cron/alerts": [
+     200
+    ],
+    "GET /api/whatsapp/inbox": [
+     200
+    ]
+   },
+   "ms": 16379
+  },
+  {
+   "id": "jornadas2/J09",
+   "titulo": "J09: transferência entre unidades, oficina, rastreador desatualizado e devolução em outra loja, sem dupla disponibilidade",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/unidades",
+    "tela:/admin/oficina",
+    "tela:/admin/telemetria",
+    "tela:/admin/agenda",
+    "tela:/admin/vehicles"
+   ],
+   "itens": [
+    "09",
+    "16",
+    "25",
+    "26"
+   ],
+   "jornada": "J09",
+   "perfil": "operador",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "no trajeto o carro aparece ocupado na agenda e não aceita reserva",
+    "depois da chegada o carro só existe na Loja Aeroporto, com a quilometragem do trajeto",
+    "oficina aprovada bloqueia o período; a reserva começa depois dela, retirando no Aeroporto e devolvendo no Centro",
+    "devolução vencida com leitura de 3 dias atrás: a tela diz que a posição não confirma nada, e o carro não pode ser prometido para daqui a uma hora",
+    "devolvido no Centro: disponível só lá, histórico da transferência e quilometragem preservados"
+   ],
+   "acoes": [
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Button.onClick/Reservar",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Select.onChange/Período mostrado",
+    "acao:src/app/admin/agenda/page.tsx#SchedulePage/Select.onChange/Unidade",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Aprovar",
+    "acao:src/app/admin/oficina/page.tsx#WorkshopPage/Button.onClick/Programar parada",
+    "acao:src/app/admin/rentals/[id]/page.tsx#RentalDetailPage/Button.onClick/Liberar veículo",
+    "acao:src/app/admin/telemetria/page.tsx#TelemetryPage/Button.onClick/Registrar km/2",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Chegou",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Saiu",
+    "acao:src/app/admin/unidades/page.tsx#UnitsPage/Button.onClick/Transferir veículo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/Button.onClick/Atualizar",
+    "acao:src/components/admin/next-actions.tsx#JobsStatus/button.onClick/Tentar de novo",
+    "acao:src/components/admin/next-actions.tsx#NextActions/button.onClick/Tentar de novo",
+    "acao:src/components/admin/rental-actions.tsx#RentalActionDialog/Button.onClick/sem rótulo",
+    "acao:src/components/admin/return-unit.tsx#Picker/Select.onChange/home ? `${units.name(home)} (não mudou)` : \"Não informar\"",
+    "acao:src/components/modules/kit.tsx#ActionDialog/form.onSubmit/{spec.description} {error}",
+    "acao:src/components/modules/kit.tsx#arquivo/ActionDialog.onClose/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/agenda",
+    "tela:/admin/oficina",
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/telemetria",
+    "tela:/admin/unidades"
+   ],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 23781
+  }
+ ]
+}

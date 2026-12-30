@@ -1,0 +1,38 @@
+{
+ "suite": "acessibilidade",
+ "arquivo": "scripts/e2e/accessibility.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T06:38:59.183Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "desligados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "Verificação automática de acessibilidade (axe, regras WCAG A e AA) nos dois temas e foco do diálogo",
+   "tipo": "visual",
+   "cobre": [],
+   "itens": [],
+   "jornada": null,
+   "perfil": "equipe e visitante",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "69 telas do painel, do aplicativo e públicas, em dois temas: 0 violação(ões)",
+    "o foco entra no diálogo, Esc fecha e o foco volta"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "acessibilidade/axe"
+  }
+ ]
+}

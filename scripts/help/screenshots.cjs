@@ -210,10 +210,19 @@ async function startEnv() {
   const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${SUPA_PORT}`, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_demo", HELP_DIST_DIR: ".next-help", NEXT_TELEMETRY_DISABLED: "1" };
   // Remove credenciais reais do processo de captura: nada sai para Supabase/Resend/Evolution de verdade.
   for (const k of ["SUPABASE_SECRET_KEY", "RESEND_API_KEY", "EVOLUTION_API_URL", "EVOLUTION_API_KEY", "ASAAS_ENCRYPTION_KEY", "SELSYN_API_KEY"]) delete env[k];
-  const dev = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "dev", "-p", String(APP_PORT)], { cwd: ROOT, env, stdio: ["ignore", "pipe", "pipe"] });
-  dev.stderr.on("data", (d) => process.env.HELP_DEBUG && process.stderr.write(d));
-  await waitForServer(`${BASE}/admin/login`);
-  return { supa, dev };
+  // O `next dev` às vezes nasce respondendo 404 a rotas internas que existem, e fica assim até reiniciar (medido: 3 em 40; `next start`: 0 em 60).
+  for (let attempt = 1; ; attempt++) {
+    const dev = spawn(process.execPath, [path.join(ROOT, "node_modules/next/dist/bin/next"), "dev", "-p", String(APP_PORT)], { cwd: ROOT, env, stdio: ["ignore", "pipe", "pipe"] });
+    dev.stderr.on("data", (d) => process.env.HELP_DEBUG && process.stderr.write(d));
+    await waitForServer(`${BASE}/admin/login`);
+    const missing = [];
+    for (const route of ["/admin/rentals/x", "/admin/ajuda/treinamentos", "/api/fipe/config"]) if ((await fetch(BASE + route, { redirect: "manual", headers: { cookie: "fe_demo=rotasul" } })).status === 404) missing.push(route); // sem o cookie, o desvio para o login esconderia a falta
+    if (!missing.length) return { supa, dev };
+    dev.kill();
+    if (attempt === 8) { supa.close(); throw new Error(`Rotas não encontradas em oito partidas: ${missing.join(", ")}`); }
+    console.warn(`• next dev nasceu sem ${missing.join(", ")}; reiniciando (tentativa ${attempt})`);
+    await new Promise((r) => setTimeout(r, 1500));
+  }
 }
 /** Rotas de rede do painel: nada sai da máquina; APIs do sistema recebem respostas de demonstração. */
 const adminRoutes = (route) => {

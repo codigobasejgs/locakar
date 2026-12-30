@@ -126,11 +126,12 @@ inTestOrg(async () => {
   assert.ok(read("src/app/api/tenant/receipts/route.ts").includes("settings.pix.enabled === false"), "PIX manual desligado recusa comprovante novo");
   assert.ok(!read("src/app/api/payments/receipt/route.ts").includes("pix.enabled"), "comprovante já enviado continua podendo ser aprovado");
   assert.ok(read("src/app/api/email/route.ts").includes("chargeSettings.pix.enabled === false"));
-  assert.ok(read("src/app/api/cron/alerts/route.ts").includes("settings.pix.enabled !== false"));
+  assert.ok(read("src/lib/server/alert-jobs.ts").includes("settings.pix.enabled !== false"));
   assert.ok(!read("src/app/api/webhooks/asaas/route.ts").includes("readyForCharges"), "webhook Asaas não depende de estar ativo");
   const summary = read("src/app/api/tenant/summary/route.ts");
-  assert.ok(summary.includes("x.paid || !pixOn ? null") && summary.includes("paymentMethods:"));
-  assert.ok(read("src/app/api/payments/methods/route.ts").includes("await requireStaff()"));
+  assert.ok(summary.includes("x.paid || x.disputed || !pixOn ? null") && summary.includes("paymentMethods:"));
+  const methods = read("src/app/api/payments/methods/route.ts"), post = methods.slice(methods.indexOf("export const POST"));
+  assert.ok(methods.includes("await requireStaff(permission)") && !methods.includes("requireStaff()") && post.includes('await staff("integrations")'), "trocar meio de pagamento pede permissão de integrações");
 
   console.log("✓ meios de pagamento ok\nASAAS | INFINITEPAY | PIX MANUAL | DISPONÍVEL PARA O CLIENTE\n" + report.join("\n"));
 }).catch((e) => {

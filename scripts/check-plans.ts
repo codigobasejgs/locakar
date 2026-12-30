@@ -1,6 +1,14 @@
 // Planos Frota Easy: preço exibido (promoção liga/desliga) e recursos liberados por plano.
 import assert from "node:assert/strict";
-import { daysToRenew, invoiceAmount, invoiceReference, parseInvoiceReference } from "../src/lib/platform-billing";
+import { daysToRenew, invoiceAmount, invoiceReference, parseInvoiceReference, platformAsaasConfig } from "../src/lib/platform-billing";
+
+// ---------- Asaas da plataforma (mensalidade): só variáveis de ambiente; chaves fictícias ----------
+assert.equal(platformAsaasConfig({}), null, "sem chave: mensalidade indisponível");
+assert.equal(platformAsaasConfig({ PLATFORM_ASAAS_API_KEY: "chave-sem-prefixo-oficial-123456" }), null, "prefixo desconhecido recusado");
+assert.equal(platformAsaasConfig({ PLATFORM_ASAAS_API_KEY: "$aact_hmlg_ficticia 123" }), null, "chave com espaço recusada");
+assert.deepEqual(platformAsaasConfig({ PLATFORM_ASAAS_API_KEY: " $aact_hmlg_ficticia_000 ", PLATFORM_ASAAS_WEBHOOK_TOKEN: "t".repeat(40) }), { environment: "sandbox", key: "$aact_hmlg_ficticia_000", webhookToken: "t".repeat(40) });
+assert.equal(platformAsaasConfig({ PLATFORM_ASAAS_API_KEY: "$aact_prod_ficticia_000" })?.environment, "production", "ambiente pelo prefixo");
+assert.equal(platformAsaasConfig({ PLATFORM_ASAAS_API_KEY: "$aact_prod_ficticia_000", PLATFORM_ASAAS_WEBHOOK_TOKEN: "curto" })?.webhookToken, null, "token de webhook curto não autentica");
 import { DEFAULT_PLANS, PLAN_FEATURES, planHasFeature, planPrice, promoDeadline, sellable } from "../src/lib/plans";
 
 const plan = (id: string) => DEFAULT_PLANS.find((p) => p.id === id)!;

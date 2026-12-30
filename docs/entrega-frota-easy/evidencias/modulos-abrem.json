@@ -1,0 +1,526 @@
+{
+ "suite": "modulos-abrem",
+ "arquivo": "scripts/e2e/smoke-modules.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T07:09:29.383Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "desligados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "Importar planilhas: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/importar"
+   ],
+   "itens": [
+    "07"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/importer"
+  },
+  {
+   "titulo": "Cotações: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/cotacoes"
+   ],
+   "itens": [
+    "08"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/quotes"
+  },
+  {
+   "titulo": "Agenda por horário: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/agenda"
+   ],
+   "itens": [
+    "09"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/scheduling"
+  },
+  {
+   "titulo": "Trocas e extensões: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/trocas"
+   ],
+   "itens": [
+    "11"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/swaps"
+  },
+  {
+   "titulo": "Empresas e condutores: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/empresas"
+   ],
+   "itens": [
+    "10"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/corporate"
+  },
+  {
+   "titulo": "Tarefas da equipe: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/tarefas"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/team_inbox"
+  },
+  {
+   "titulo": "Oficina programada: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/oficina"
+   ],
+   "itens": [
+    "16"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/predictive_maintenance"
+  },
+  {
+   "titulo": "Vistoria comparada: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/vistorias"
+   ],
+   "itens": [
+    "17"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/guided_inspection"
+  },
+  {
+   "titulo": "Cauções: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/caucoes"
+   ],
+   "itens": [
+    "12"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/deposits"
+  },
+  {
+   "titulo": "Conciliação: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/conciliacao"
+   ],
+   "itens": [
+    "13"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/reconciliation"
+  },
+  {
+   "titulo": "Pix Automático: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/pixautomatico"
+   ],
+   "itens": [
+    "14"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/auto_pix"
+  },
+  {
+   "titulo": "Margem e preço mínimo: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/margem"
+   ],
+   "itens": [
+    "18"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/margins"
+  },
+  {
+   "titulo": "Fechamento contábil: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/fechamento"
+   ],
+   "itens": [
+    "28"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/closing"
+  },
+  {
+   "titulo": "Proprietários e repasses: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/proprietarios"
+   ],
+   "itens": [
+    "27"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/owners"
+  },
+  {
+   "titulo": "Casos: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/juridico"
+   ],
+   "itens": [
+    "19"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/legal_cases"
+  },
+  {
+   "titulo": "Contestações e acordos: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/contestacoes"
+   ],
+   "itens": [
+    "23"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/disputes"
+  },
+  {
+   "titulo": "Multas com protocolo: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/autuacoes"
+   ],
+   "itens": [
+    "22"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/fine_protocol"
+  },
+  {
+   "titulo": "Cláusulas e aditivos: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/clausulas"
+   ],
+   "itens": [
+    "20"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/clause_review"
+  },
+  {
+   "titulo": "Assinatura GOV.BR: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/assinaturas"
+   ],
+   "itens": [
+    "21"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/external_signature"
+  },
+  {
+   "titulo": "Privacidade: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/privacidade"
+   ],
+   "itens": [
+    "24"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/privacy"
+  },
+  {
+   "titulo": "Unidades e pátios: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/unidades"
+   ],
+   "itens": [
+    "26"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/branches"
+  },
+  {
+   "titulo": "Alertas do rastreador: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/telemetria"
+   ],
+   "itens": [
+    "25"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/telemetry_exceptions"
+  },
+  {
+   "titulo": "Fontes públicas: abre com o recurso ligado e explica quando está desligado",
+   "tipo": "abre",
+   "cobre": [
+    "tela:/admin/fontes"
+   ],
+   "itens": [
+    "30"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "ligado: abriu com dados reais, sem erro no navegador",
+    "desligado: “Recurso desligado para a sua locadora”, fora do menu"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "abre/public_sources"
+  }
+ ]
+}

@@ -1,0 +1,254 @@
+{
+ "suite": "ajuda",
+ "arquivo": "scripts/e2e/ajuda.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:41:19.901Z",
+ "fim": "2026-12-30T06:42:36.231Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "ajuda/central",
+   "titulo": "Central de Ajuda da equipe: busca com e sem resposta, artigo, imagem, favorito, concluir, avaliar, trilhas, dúvidas, glossário, manual e artigo restrito",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/ajuda",
+    "tela:/admin/ajuda/artigo/[slug]",
+    "tela:/admin/ajuda/categoria/[slug]",
+    "tela:/admin/ajuda/faq",
+    "tela:/admin/ajuda/glossario",
+    "tela:/admin/ajuda/manual",
+    "tela:/admin/ajuda/treinamentos",
+    "tela:/admin/ajuda/treinamentos/[slug]",
+    "api:POST /api/help"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono e operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "busca sem resposta orienta; com resposta lista guias; CPF digitado na busca não é guardado",
+    "artigo abre com imagens ampliáveis; concluir e favoritar continuam depois de recarregar; avaliação grava artigo, resposta e comentário",
+    "trilha, categoria, dúvidas filtradas, glossário e manual com 44 tutoriais prontos para imprimir",
+    "operador não abre guia restrito (super-admin-gestao-plataforma)"
+   ],
+   "acoes": [
+    "acao:src/app/admin/ajuda/faq/page.tsx#FAQPage/Input.onChange/Filtrar perguntas frequentes",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/help/components/glossary.tsx#GlossaryPage/Input.onChange/Filtrar glossário",
+    "acao:src/help/components/home.tsx#HelpHomePage/Button.onClick/Limpar busca",
+    "acao:src/help/components/home.tsx#HelpHomePage/Input.onChange/Pesquisar na Central de Ajuda",
+    "acao:src/help/components/manual.tsx#ManualPage/Button.onClick/Imprimir ou salvar em PDF",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Concluído ✓ Marcar como concluído",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Enviar retorno",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Imprimir",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Não resolveu",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Sim, ajudou",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/isFav ? \"Remover dos favoritos\" : \"Salvar artigo nos favoritos\"",
+    "acao:src/help/components/ui.tsx#ArticleActions/input.onChange/O que faltou ou ficou confuso neste tutorial?",
+    "acao:src/help/components/ui.tsx#ScreenshotView/Button.onClick/Próxima →",
+    "acao:src/help/components/ui.tsx#ScreenshotView/Button.onClick/← Anterior",
+    "acao:src/help/components/ui.tsx#ScreenshotView/button.onClick/Ampliar imagem: …",
+    "acao:src/help/components/ui.tsx#ScreenshotView/button.onClick/zoom ? \"Reduzir imagem\" : \"Ampliar ponto da imagem\"",
+    "acao:src/help/components/ui.tsx#ScreenshotView/div.onKeyDown/cursor-zoom-out cursor-zoom-in Reduzir imagem Ampliar ponto da imagem "
+   ],
+   "telas": [
+    "tela:/admin/ajuda",
+    "tela:/admin/ajuda/artigo/[slug]",
+    "tela:/admin/ajuda/categoria/[slug]",
+    "tela:/admin/ajuda/faq",
+    "tela:/admin/ajuda/glossario",
+    "tela:/admin/ajuda/manual",
+    "tela:/admin/ajuda/treinamentos",
+    "tela:/admin/ajuda/treinamentos/[slug]"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     200
+    ],
+    "POST /api/help": [
+     204
+    ]
+   },
+   "ms": 31217
+  },
+  {
+   "id": "ajuda/locatario",
+   "titulo": "Ajuda pública do locatário: busca, artigo, trilhas, dúvidas, glossário, manual e nada da equipe",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/ajuda",
+    "tela:/ajuda/artigo/[slug]",
+    "tela:/ajuda/categoria/[slug]",
+    "tela:/ajuda/faq",
+    "tela:/ajuda/glossario",
+    "tela:/ajuda/manual",
+    "tela:/ajuda/treinamentos",
+    "tela:/ajuda/treinamentos/[slug]"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário sem login",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "busca, artigo e avaliação sem login; a avaliação não identifica ninguém",
+    "trilha, categoria, dúvidas, glossário e guia completo abrem no celular; guia da equipe não aparece para o locatário",
+    "evento de artigo inexistente é recusado"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/help/components/home.tsx#HelpHomePage/Input.onChange/Pesquisar na Central de Ajuda",
+    "acao:src/help/components/ui.tsx#ArticleActions/Button.onClick/Sim, ajudou"
+   ],
+   "telas": [
+    "tela:/ajuda",
+    "tela:/ajuda/artigo/[slug]",
+    "tela:/ajuda/categoria/[slug]",
+    "tela:/ajuda/faq",
+    "tela:/ajuda/glossario",
+    "tela:/ajuda/manual",
+    "tela:/ajuda/treinamentos",
+    "tela:/ajuda/treinamentos/[slug]"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "POST /api/help": [
+     204,
+     400
+    ]
+   },
+   "ms": 8139
+  },
+  {
+   "id": "ajuda/treinamento",
+   "titulo": "Ajuda na tela, busca por teclado, treinamento guiado, pausa, retomada, avaliação e assistente com e sem IA",
+   "tipo": "navegador",
+   "cobre": [
+    "api:GET /api/help/ask",
+    "api:POST /api/help/ask",
+    "tela:/admin"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "Ctrl+K pesquisa em qualquer tela, sem resultado leva à Central e com resultado abre o guia",
+    "treinamento pausa, retoma no mesmo passo, termina, recebe avaliação e não altera nenhum dado",
+    "sem IA o assistente não aparece; fora do ar mantém a pergunta; resposta vem com as fontes e nenhum dado da locadora sai no pedido"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/Button.onClick/Novo veículo",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/FormDialog.onOpenChange/crud.editing ? `Editar veículo · ${crud.editing.plate}` : \"Novo veícul",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onInteractOutside/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/help/components/assistant.tsx#HelpAssistant/form.onSubmit/{q} Perguntar",
+    "acao:src/help/components/assistant.tsx#HelpAssistant/input.onChange/Pergunta para o assistente",
+    "acao:src/help/components/contextual.tsx#ContextualHelpButton/Button.onClick/Abrir ajuda sobre esta página",
+    "acao:src/help/components/contextual.tsx#ContextualHelpButton/Button.onClick/Continuar treinamento",
+    "acao:src/help/components/contextual.tsx#ContextualHelpButton/Button.onClick/Tour rápido",
+    "acao:src/help/components/palette.tsx#HelpPalette/button.onClick/Abrir a Central de Ajuda",
+    "acao:src/help/components/palette.tsx#HelpPalette/input.onChange/Pesquisar na ajuda",
+    "acao:src/help/components/palette.tsx#HelpPalette/input.onKeyDown/Pesquisar na ajuda",
+    "acao:src/help/components/palette.tsx#HelpPalette/li.onClick/{a.title} {a.meta}",
+    "acao:src/help/components/palette.tsx#HelpPalette/li.onMouseEnter/{a.title} {a.meta}",
+    "acao:src/help/components/tour-dialogs.tsx#TourCompletion/Button.onClick/Não",
+    "acao:src/help/components/tour-dialogs.tsx#TourCompletion/Textarea.onChange/tour-feedback",
+    "acao:src/help/components/tour-dialogs.tsx#TourCompletion/form.onSubmit/O que ficou confuso? (opcional) {comment} Enviar avaliação",
+    "acao:src/help/components/tour-dialogs.tsx#TourExitPrompt/Button.onClick/Continuar agora",
+    "acao:src/help/components/tour-dialogs.tsx#TourExitPrompt/Button.onClick/Salvar e sair",
+    "acao:src/help/components/tour-provider.tsx#TourProvider/TourCompletion.onClose/sem rótulo",
+    "acao:src/help/components/tour-provider.tsx#TourProvider/TourCompletion.onRate/sem rótulo",
+    "acao:src/help/components/tour-provider.tsx#TourProvider/TourExitPrompt.onChoose/sem rótulo",
+    "acao:src/help/components/tour-provider.tsx#TourProvider/TourOverlay.onClose/sem rótulo",
+    "acao:src/help/components/tour-provider.tsx#TourProvider/TourOverlay.onNext/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin/ajuda",
+    "tela:/admin/ajuda/artigo/[slug]",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "GET /api/help/ask": [
+     200,
+     401
+    ],
+    "POST /api/help": [
+     204
+    ],
+    "POST /api/help/ask": [
+     200,
+     502
+    ]
+   },
+   "ms": 14156
+  },
+  {
+   "id": "ajuda/moldura",
+   "titulo": "Moldura do painel: avisos, pendências, instalar, tema, trocar de locadora, falha ao carregar, menu do celular e sair",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono em duas locadoras",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "aviso lido um a um, aviso abre a tela certa, pendências calculadas e fechar clicando fora",
+    "trocar de locadora troca os dados: o carro de uma não aparece na outra",
+    "falha ao carregar mostra o motivo e tenta de novo",
+    "menu do celular abre e fecha; sair encerra a sessão e o painel pede login"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/Button.onClick/Fechar menu",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/Topbar.onMenu/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#AlertsBell/Button.onClick/Notificações (… não lidas)",
+    "acao:src/components/admin/admin-shell.tsx#AlertsBell/button.onClick/{t.label} {t.n}",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/admin",
+    "tela:/admin/finance",
+    "tela:/admin/login",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "GET /api/payments/receipt": [
+     200
+    ]
+   },
+   "ms": 22478
+  }
+ ]
+}

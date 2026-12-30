@@ -1,0 +1,196 @@
+diff --git a/src/app/api/billing/route.ts b/src/app/api/billing/route.ts
+index 2f3eda0..02b55df 100644
+--- a/src/app/api/billing/route.ts
++++ b/src/app/api/billing/route.ts
+@@ -1,7 +1,7 @@
+ import { can } from "@/lib/permissions";
+ import { DEFAULT_PLANS, sellable, type PlanRow } from "@/lib/plans";
+ import { globalDb, scoped } from "@/lib/server/org-context";
+-import { billingProviders, createPlanInvoice, reconcileInfinitePayInvoice } from "@/lib/server/platform-billing";
++import { billingProviders, createPlanInvoice, reconcileInfinitePayInvoice, subscriptionPricing } from "@/lib/server/platform-billing";
+ import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
+ 
+ /**
+@@ -14,16 +14,19 @@ export const dynamic = "force-dynamic";
+ 
+ export const GET = scoped(async function GET() {
+   try {
+-    const { orgId } = await requireStaff("read");
++    const { orgId, status } = await requireStaff("read");
+     const g = globalDb();
+-    const [sub, plans, invoices, providers] = await Promise.all([
++    const [sub, plans, invoices, providers, pricing] = await Promise.all([
+       g.from("subscriptions").select("plan_id,trial_ends_at,current_period_end").eq("organization_id", orgId).maybeSingle(),
+-      g.from("plans").select("id,name,price_cents,promo_price_cents,promo_active,promo_label,promo_ends_at,highlight,sort,entitlements").eq("active", true),
++      g.from("plans").select("id,name,price_cents,promo_price_cents,promo_active,promo_label,promo_ends_at,promo_guarantee,highlight,sort,entitlements").eq("active", true),
+       g.from("platform_invoices").select("id,plan_id,amount_cents,provider,status,checkout_url,paid_at,period_end,created_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(12),
+       billingProviders().catch(() => ({ infinitepay: false, asaas: false })),
++      subscriptionPricing(orgId, status),
+     ]);
+     const list = sellable((plans.data as PlanRow[] | null) ?? []);
+-    return Response.json({ subscription: sub.data ?? null, plans: list.length ? list : DEFAULT_PLANS, invoices: invoices.data ?? [], providers }, { headers: { "Cache-Control": "private, no-store" } });
++    // A tela publicada mostra "De/Por": o preço contratado entra como o "por", sem prazo.
++    const shown = (list.length ? list : DEFAULT_PLANS).map((p) => { const r = pricing.price(p); return r?.status === "ok" && r.termsId ? { ...p, promo_active: r.cents < (p.price_cents ?? 0), promo_price_cents: r.cents, promo_ends_at: null, promo_label: r.text } : p; });
++    return Response.json({ subscription: sub.data ?? null, plans: shown, invoices: invoices.data ?? [], providers }, { headers: { "Cache-Control": "private, no-store" } });
+   } catch (e) {
+     return errorResponse(e);
+   }
+diff --git a/src/lib/plans.ts b/src/lib/plans.ts
+index 5aaab1f..a0890c8 100644
+--- a/src/lib/plans.ts
++++ b/src/lib/plans.ts
+@@ -35,6 +35,8 @@ export interface PlanRow {
+   promo_label: string | null;
+   /** Fim real da promoção (ISO). Depois dele o preço volta ao de tabela sozinho. null = sem prazo. */
+   promo_ends_at: string | null;
++  /** O que acontece com o preço promocional depois do prazo para quem já aderiu. Ausente = sem garantia. */
++  promo_guarantee?: "none" | "while_active" | "review";
+   highlight: boolean;
+   sort: number;
+   entitlements: { features?: Partial<Record<PlanFeature, boolean>>; [k: string]: unknown };
+diff --git a/src/lib/platform-billing.ts b/src/lib/platform-billing.ts
+index d2824bb..bd0f71a 100644
+--- a/src/lib/platform-billing.ts
++++ b/src/lib/platform-billing.ts
+@@ -22,3 +22,70 @@ export function invoiceAmount(plan: Pick<PlanRow, "price_cents" | "promo_price_c
+ export function daysToRenew(periodEnd: string | null, now = Date.now()) {
+   return periodEnd ? Math.ceil((Date.parse(periodEnd) - now) / 86_400_000) : null;
+ }
++
++/* ---------- Preço contratado ---------- */
++
++export interface SubscriptionTerms {
++  id: string;
++  version: number;
++  plan_id: string;
++  price_cents: number;
++  list_price_cents: number | null;
++  kind: "list" | "promo" | "custom";
++  guarantee: "none" | "while_active" | "review";
++  accepted_at: string;
++  status?: "active" | "superseded";
++}
++export interface SignupOffer {
++  at: string;
++  derived?: boolean;
++  plans?: Record<string, { price: number | null; promo: number | null; ends: string | null; guarantee: string }>;
++}
++type PricedPlan = Pick<PlanRow, "id" | "price_cents" | "promo_price_cents" | "promo_active" | "promo_ends_at" | "promo_label" | "promo_guarantee">;
++
++export type PriceReason = "contracted" | "contracted_review" | "promo" | "list";
++export type PriceResolution =
++  | { status: "ok"; cents: number; reason: PriceReason; listCents: number | null; kind: "list" | "promo" | "custom"; guarantee: "none" | "while_active" | "review"; validUntil: string | null; termsId: string | null; text: string }
++  | { status: "review"; reason: "signup_offer" | "returned_plan" | "reactivated"; text: string };
++
++const reais = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
++
++/**
++ * Preço do próximo ciclo. Ordem: condição contratada com garantia → oferta vigente agora → preço de tabela.
++ * Dúvida contratual nunca vira reajuste: ou mantém o valor pago (contracted_review) ou para e pede decisão (review).
++ */
++export function resolvePrice(p: { plan: PricedPlan; terms: SubscriptionTerms[]; signupOffer?: SignupOffer | null; orgStatus?: string; now?: number }): PriceResolution | null {
++  const now = p.now ?? Date.now();
++  const amount = invoiceAmount(p.plan, now);
++  if (amount == null) return null;
++  const active = p.terms.find((t) => (t.status ?? "active") === "active") ?? null;
++  const list = p.plan.price_cents;
++  const current = planPrice(p.plan, now);
++  const offer = (): PriceResolution => ({
++    status: "ok", cents: amount, reason: current.promo ? "promo" : "list", listCents: list, kind: current.promo ? "promo" : "list",
++    guarantee: current.promo ? (p.plan.promo_guarantee ?? "none") : "none", validUntil: current.promo ? (p.plan.promo_ends_at ?? null) : null, termsId: null,
++    text: current.promo ? `Oferta vigente. Preço de tabela: ${reais(list ?? amount)}.` : "Preço de tabela do plano.",
++  });
++
++  if (active && active.plan_id === p.plan.id && active.guarantee !== "none") {
++    // Oferta atual melhor que a contratada: vale a melhor.
++    if (amount < active.price_cents) return offer();
++    if (p.orgStatus === "cancelled") return { status: "review", reason: "reactivated", text: "A assinatura foi cancelada. Confirmamos o preço antes de gerar a cobrança." };
++    const promised = active.guarantee === "while_active";
++    return {
++      status: "ok", cents: active.price_cents, reason: promised ? "contracted" : "contracted_review", listCents: active.list_price_cents ?? list, kind: active.kind, guarantee: active.guarantee, validUntil: null, termsId: active.id,
++      text: promised ? "Preço mantido enquanto a assinatura estiver ativa." : "Preço mantido enquanto a condição da sua adesão é conferida.",
++    };
++  }
++  if (current.promo) return offer();
++  // Voltou a um plano em que já teve preço garantido.
++  if (p.terms.some((t) => t.status === "superseded" && t.plan_id === p.plan.id && t.guarantee !== "none" && t.price_cents < amount)) {
++    return { status: "review", reason: "returned_plan", text: "Você já teve um preço mantido neste plano. Confirmamos a condição antes de gerar a cobrança." };
++  }
++  // Cadastro durante a promoção, sem nenhum aceite registrado.
++  const seen = p.signupOffer?.plans?.[p.plan.id];
++  if (!p.terms.length && seen && seen.promo != null && seen.promo < amount && seen.guarantee !== "none" && seen.ends && Date.parse(seen.ends) <= now) {
++    return { status: "review", reason: "signup_offer", text: `Seu teste começou quando o plano custava ${reais(seen.promo)}. Confirmamos o preço antes de gerar a cobrança. Seu acesso continua.` };
++  }
++  return offer();
++}
+diff --git a/src/lib/server/platform-billing.ts b/src/lib/server/platform-billing.ts
+index 9120935..c4aad79 100644
+--- a/src/lib/server/platform-billing.ts
++++ b/src/lib/server/platform-billing.ts
+@@ -2,7 +2,7 @@ import "server-only";
+ import { randomBytes } from "node:crypto";
+ import { customerPayload, stateFromSnapshot, type PaymentSnapshot } from "@/lib/asaas";
+ import { checkoutPayload, decideCheckout, normalizeHandle } from "@/lib/infinitepay";
+-import { invoiceAmount, invoiceReference } from "@/lib/platform-billing";
++import { invoiceReference, resolvePrice, type PriceResolution, type SignupOffer, type SubscriptionTerms } from "@/lib/platform-billing";
+ import { PLATFORM } from "@/lib/platform";
+ import type { PlanRow } from "@/lib/plans";
+ import { asaasFetch, apiKeyFor, loadAsaasConfig, readyForCharges } from "./asaas";
+@@ -36,8 +36,21 @@ export async function billingProviders(): Promise<{ infinitepay: boolean; asaas:
+   });
+ }
+ 
++/** Condição contratada (todas as versões) e oferta do cadastro: base do preço de cada plano. */
++export async function subscriptionPricing(orgId: string, orgStatus: string | undefined) {
++  const g = globalDb();
++  const [terms, sub] = await Promise.all([
++    g.from("subscription_terms").select("id,version,plan_id,price_cents,list_price_cents,kind,guarantee,accepted_at,status").eq("organization_id", orgId).order("version", { ascending: false }),
++    g.from("subscriptions").select("signup_offer").eq("organization_id", orgId).maybeSingle(),
++  ]);
++  // Sem conseguir ler a condição contratada não se cobra: preço de tabela por engano seria reajuste indevido.
++  if (terms.error || sub.error) throw new HttpError(503, "Não foi possível confirmar o seu preço agora. Tente de novo em instantes.");
++  const list = (terms.data ?? []) as SubscriptionTerms[];
++  return { terms: list, price: (plan: PlanRow): PriceResolution | null => resolvePrice({ plan, terms: list, signupOffer: sub.data?.signup_offer as SignupOffer | null, orgStatus }) };
++}
++
+ async function planOf(planId: string): Promise<PlanRow> {
+-  const { data } = await globalDb().from("plans").select("id,name,price_cents,promo_price_cents,promo_active,promo_label,promo_ends_at,highlight,sort,entitlements,active").eq("id", planId).maybeSingle();
++  const { data } = await globalDb().from("plans").select("id,name,price_cents,promo_price_cents,promo_active,promo_label,promo_ends_at,promo_guarantee,highlight,sort,entitlements,active").eq("id", planId).maybeSingle();
+   if (!data || data.active === false) throw new HttpError(404, "Plano indisponível.");
+   return data as PlanRow;
+ }
+@@ -48,8 +61,10 @@ export async function createPlanInvoice(p: { orgId: string; planId: string; prov
+   const [plan, org] = await Promise.all([planOf(p.planId), loadOrg(p.orgId)]);
+   if (!org) throw new HttpError(404, "Locadora não encontrada.");
+   if (org.status === "cancelled") throw new HttpError(409, "Locadora cancelada. Fale com o suporte.");
+-  const amount = invoiceAmount(plan);
+-  if (amount == null) throw new HttpError(422, "Este plano não é cobrável.");
++  const price = (await subscriptionPricing(org.id, org.status)).price(plan);
++  if (!price) throw new HttpError(422, "Este plano não é cobrável.");
++  if (price.status === "review") throw new HttpError(409, price.text);
++  const amount = price.cents;
+ 
+   // Fatura em aberto igual (mesmo plano, valor e meio): reaproveita o link.
+   const { data: open } = await g
+@@ -69,7 +84,8 @@ export async function createPlanInvoice(p: { orgId: string; planId: string; prov
+   const token = randomBytes(24).toString("base64url");
+   const { data: inv, error } = await g
+     .from("platform_invoices")
+-    .insert({ organization_id: org.id, plan_id: plan.id, amount_cents: amount, provider: p.provider, webhook_token: token, created_by: p.userId })
++    .insert({ organization_id: org.id, plan_id: plan.id, amount_cents: amount, provider: p.provider, webhook_token: token, created_by: p.userId, terms_id: price.termsId,
++      price_snapshot: { cents: amount, currency: "BRL", cycle: "30_days", kind: price.kind, guarantee: price.guarantee, reason: price.reason, listCents: price.listCents, planName: plan.name, offerEndsAt: price.validUntil, text: price.text } })
+     .select("id")
+     .single();
+   if (error || !inv) throw new HttpError(500, "Não foi possível registrar a fatura.");
+diff --git a/src/lib/server/supabase.ts b/src/lib/server/supabase.ts
+index 0fbcd64..d538c8e 100644
+--- a/src/lib/server/supabase.ts
++++ b/src/lib/server/supabase.ts
+@@ -52,6 +52,7 @@ export async function requireStaff(permission?: Permission) {
+     userId,
+     orgId: membership.organization_id,
+     role: membership.role,
++    status: membership.status,
+     email: typeof data.claims.email === "string" ? data.claims.email : undefined,
+   };
+ }

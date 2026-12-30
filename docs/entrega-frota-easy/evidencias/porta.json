@@ -1,0 +1,2151 @@
+{
+ "suite": "porta",
+ "arquivo": "scripts/e2e/api-gates.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T06:42:47.599Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": null,
+  "banco": "Postgres real descartável",
+  "provedores": "desligados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "Porta de GET /api/asaas/charges",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/asaas/charges"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/asaas/charges"
+  },
+  {
+   "titulo": "Porta de POST /api/asaas/charges",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/asaas/charges"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/asaas/charges"
+  },
+  {
+   "titulo": "Porta de GET /api/asaas/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/asaas/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/asaas/config"
+  },
+  {
+   "titulo": "Porta de POST /api/asaas/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/asaas/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/asaas/config"
+  },
+  {
+   "titulo": "Porta de GET /api/billing",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/billing"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/billing"
+  },
+  {
+   "titulo": "Porta de POST /api/billing",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/billing"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/billing"
+  },
+  {
+   "titulo": "Porta de GET /api/casos/[id]/[kind]",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/casos/[id]/[kind]"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/casos/[id]/[kind]"
+  },
+  {
+   "titulo": "Porta de POST /api/contracts/resolve",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/contracts/resolve"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/contracts/resolve"
+  },
+  {
+   "titulo": "Porta de GET /api/contracts/templates",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/contracts/templates"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/contracts/templates"
+  },
+  {
+   "titulo": "Porta de POST /api/contracts/templates",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/contracts/templates"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/contracts/templates"
+  },
+  {
+   "titulo": "Porta de POST /api/contracts/[id]/external",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/contracts/[id]/external"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/contracts/[id]/external"
+  },
+  {
+   "titulo": "Porta de GET /api/contracts/[id]/signature",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/contracts/[id]/signature"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/contracts/[id]/signature"
+  },
+  {
+   "titulo": "Porta de POST /api/contracts/[id]/signature",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/contracts/[id]/signature"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/contracts/[id]/signature"
+  },
+  {
+   "titulo": "Porta de GET /api/copilot",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/copilot"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/copilot"
+  },
+  {
+   "titulo": "Porta de POST /api/copilot",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/copilot"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/copilot"
+  },
+  {
+   "titulo": "Porta de GET /api/cron/alerts",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/cron/alerts"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 401, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/cron/alerts"
+  },
+  {
+   "titulo": "Porta de GET /api/cron/fipe",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/cron/fipe"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 401, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/cron/fipe"
+  },
+  {
+   "titulo": "Porta de POST /api/email",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/email"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/email"
+  },
+  {
+   "titulo": "Porta de GET /api/fipe/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/fipe/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/fipe/config"
+  },
+  {
+   "titulo": "Porta de POST /api/fipe/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/fipe/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/fipe/config"
+  },
+  {
+   "titulo": "Porta de POST /api/fipe/query",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/fipe/query"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 409",
+    "pública: consulta autenticada no código"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/fipe/query"
+  },
+  {
+   "titulo": "Porta de GET /api/fipe/vehicles",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/fipe/vehicles"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 422, dono 422"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/fipe/vehicles"
+  },
+  {
+   "titulo": "Porta de POST /api/fipe/vehicles",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/fipe/vehicles"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/fipe/vehicles"
+  },
+  {
+   "titulo": "Porta de GET /api/help/ask",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/help/ask"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/help/ask"
+  },
+  {
+   "titulo": "Porta de POST /api/help/ask",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/help/ask"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/help/ask"
+  },
+  {
+   "titulo": "Porta de POST /api/help",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/help"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400",
+    "pública: eventos da ajuda"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/help"
+  },
+  {
+   "titulo": "Porta de GET /api/org",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/org"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/org"
+  },
+  {
+   "titulo": "Porta de POST /api/org",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/org"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/org"
+  },
+  {
+   "titulo": "Porta de GET /api/payments/gateways",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/payments/gateways"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/payments/gateways"
+  },
+  {
+   "titulo": "Porta de POST /api/payments/gateways",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/payments/gateways"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/payments/gateways"
+  },
+  {
+   "titulo": "Porta de GET /api/payments/infinitepay",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/payments/infinitepay"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 400, dono 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/payments/infinitepay"
+  },
+  {
+   "titulo": "Porta de POST /api/payments/infinitepay",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/payments/infinitepay"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/payments/infinitepay"
+  },
+  {
+   "titulo": "Porta de GET /api/payments/methods",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/payments/methods"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/payments/methods"
+  },
+  {
+   "titulo": "Porta de POST /api/payments/methods",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/payments/methods"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/payments/methods"
+  },
+  {
+   "titulo": "Porta de GET /api/payments/receipt",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/payments/receipt"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/payments/receipt"
+  },
+  {
+   "titulo": "Porta de POST /api/payments/receipt",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/payments/receipt"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/payments/receipt"
+  },
+  {
+   "titulo": "Porta de GET /api/platform/admin",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/platform/admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/platform/admin"
+  },
+  {
+   "titulo": "Porta de POST /api/platform/admin",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/platform/admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/platform/admin"
+  },
+  {
+   "titulo": "Porta de GET /api/platform/invite",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/platform/invite"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400, dono 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/platform/invite"
+  },
+  {
+   "titulo": "Porta de POST /api/platform/invite",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/platform/invite"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/platform/invite"
+  },
+  {
+   "titulo": "Porta de POST /api/platform/register",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/platform/register"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/platform/register"
+  },
+  {
+   "titulo": "Porta de GET /api/public/change",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/public/change"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 404, locatario 404, leitor 404, dono 404",
+    "pública: aditivo pelo código do link"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/public/change"
+  },
+  {
+   "titulo": "Porta de POST /api/public/change",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/public/change"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 422, locatario 422, leitor 422",
+    "pública: aditivo pelo código do link"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/public/change"
+  },
+  {
+   "titulo": "Porta de GET /api/public/org/[slug]",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/public/org/[slug]"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 200, locatario 200, leitor 200, dono 200",
+    "pública: marca da locadora"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/public/org/[slug]"
+  },
+  {
+   "titulo": "Porta de GET /api/public/quote",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/public/quote"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 404, locatario 404, leitor 404, dono 404",
+    "pública: cotação pelo site (com limite)"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/public/quote"
+  },
+  {
+   "titulo": "Porta de POST /api/public/quote",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/public/quote"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 404, locatario 404, leitor 404",
+    "pública: cotação pelo site (com limite)"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/public/quote"
+  },
+  {
+   "titulo": "Porta de GET /api/public-sources",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/public-sources"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/public-sources"
+  },
+  {
+   "titulo": "Porta de GET /api/push/client",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/push/client"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 200, locatario 200, leitor 200, dono 200",
+    "pública: aviso pelo código do contrato"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/push/client"
+  },
+  {
+   "titulo": "Porta de POST /api/push/client",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/push/client"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 409, locatario 409, leitor 409",
+    "pública: aviso pelo código do contrato"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/push/client"
+  },
+  {
+   "titulo": "Porta de GET /api/push",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/push"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 200, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/push"
+  },
+  {
+   "titulo": "Porta de POST /api/push",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/push"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 409"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/push"
+  },
+  {
+   "titulo": "Porta de POST /api/rentals/delete",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/rentals/delete"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/rentals/delete"
+  },
+  {
+   "titulo": "Porta de GET /api/selsyn/command",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/selsyn/command"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 409"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/selsyn/command"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/command",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/command"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/command"
+  },
+  {
+   "titulo": "Porta de GET /api/selsyn/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/selsyn/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 409"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/selsyn/config"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/config"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/diagnostic",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/diagnostic"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/diagnostic"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/fleet",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/fleet"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/fleet"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/link",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/link"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/link"
+  },
+  {
+   "titulo": "Porta de POST /api/selsyn/query/[operationId]",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/selsyn/query/[operationId]"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/selsyn/query/[operationId]"
+  },
+  {
+   "titulo": "Porta de GET /api/selsyn/status",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/selsyn/status"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/selsyn/status"
+  },
+  {
+   "titulo": "Porta de POST /api/sign",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/sign"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 422, locatario 422, leitor 422",
+    "pública: assinatura pelo código do link"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/sign"
+  },
+  {
+   "titulo": "Porta de GET /api/signature/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/signature/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/signature/config"
+  },
+  {
+   "titulo": "Porta de POST /api/signature/config",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/signature/config"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/signature/config"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/asaas",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/asaas"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 409, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/asaas"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/contracts",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/contracts"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/contracts"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/device",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/device"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/device"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/documents",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/documents"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/documents"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/documents",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/documents"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/documents"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/gateways",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/gateways"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 400, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/gateways"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/incidents",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/incidents"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/incidents"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/incidents",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/incidents"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/incidents"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/infinitepay",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/infinitepay"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 400, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/infinitepay"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/inspections",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/inspections"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/inspections"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/inspections",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/inspections"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/inspections"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/receipts",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/receipts"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/receipts"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/requests",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/requests"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/requests"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/requests",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/requests"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/requests"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/reservations",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/reservations"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/reservations"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/reservations",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/reservations"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 400, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/reservations"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/rights",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/rights"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/rights"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant/rights",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant/rights"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 422, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant/rights"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/summary",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/summary"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/summary"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant/vehicle",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant/vehicle"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 200, leitor 401, dono 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant/vehicle"
+  },
+  {
+   "titulo": "Porta de GET /api/tenant-admin",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/tenant-admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 400, dono 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/tenant-admin"
+  },
+  {
+   "titulo": "Porta de POST /api/tenant-admin",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/tenant-admin"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/tenant-admin"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/asaas",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/asaas"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 401, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/asaas"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/autentique",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/autentique"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/autentique"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/evolution",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/evolution"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 503, locatario 503, leitor 503"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/evolution"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/gateways/[provider]",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/gateways/[provider]"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 404, locatario 404, leitor 404"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/gateways/[provider]"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/infinitepay",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/infinitepay"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/infinitepay"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/platform-asaas",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/platform-asaas"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 401, leitor 401"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/platform-asaas"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/platform-billing",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/platform-billing"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 400, locatario 400, leitor 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/platform-billing"
+  },
+  {
+   "titulo": "Porta de GET /api/webhooks/whaileys",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/webhooks/whaileys"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 410, locatario 410, leitor 410, dono 410"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/webhooks/whaileys"
+  },
+  {
+   "titulo": "Porta de POST /api/webhooks/whaileys",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/webhooks/whaileys"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 410, locatario 410, leitor 410"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/webhooks/whaileys"
+  },
+  {
+   "titulo": "Porta de GET /api/whatsapp/evolution-test",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/whatsapp/evolution-test"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/whatsapp/evolution-test"
+  },
+  {
+   "titulo": "Porta de POST /api/whatsapp/evolution-test",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/whatsapp/evolution-test"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/whatsapp/evolution-test"
+  },
+  {
+   "titulo": "Porta de GET /api/whatsapp/inbox",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/whatsapp/inbox"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 400"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/whatsapp/inbox"
+  },
+  {
+   "titulo": "Porta de POST /api/whatsapp/inbox",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/whatsapp/inbox"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/whatsapp/inbox"
+  },
+  {
+   "titulo": "Porta de GET /api/whatsapp",
+   "tipo": "porta",
+   "cobre": [
+    "api:GET /api/whatsapp"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403, dono 200"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/GET /api/whatsapp"
+  },
+  {
+   "titulo": "Porta de POST /api/whatsapp",
+   "tipo": "porta",
+   "cobre": [
+    "api:POST /api/whatsapp"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "visitante, locatário, somente leitura e dono",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "visitante 401, locatario 403, leitor 403"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "porta/POST /api/whatsapp"
+  }
+ ]
+}

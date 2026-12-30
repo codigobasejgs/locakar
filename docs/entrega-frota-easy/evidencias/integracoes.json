@@ -1,0 +1,1070 @@
+{
+ "suite": "integracoes",
+ "arquivo": "scripts/e2e/integracoes.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:49:59.127Z",
+ "fim": "2026-12-30T06:53:00.438Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "integracoes/asaas-config",
+   "titulo": "Asaas: chave no formato errado, ambiente trocado, chave recusada, conexão, aviso registrado, trocar chave e quem não pode",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/settings",
+    "api:POST /api/asaas/config",
+    "api:POST /api/payments/methods"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono e operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "chave curta não salva; sem chave não liga; chave do outro ambiente: Esta chave é de Produção. Selecione o ambiente Produção.",
+    "chave gravada cifrada; a tela só mostra os 4 últimos caracteres",
+    "provedor recusa a chave: Não foi possível autenticar no Asaas. Confira a API Key.",
+    "conexão testada; aviso de pagamento registrado com endereço e senha próprios desta locadora (só o resumo da senha fica no banco)",
+    "multa de 150% recusada; preferências e chave de ligar gravam",
+    "operador não muda a integração (403)"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/PaymentMethodsSettings.onToggled/sem rótulo",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Button.onClick/Alterar chave",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Button.onClick/Cancelar",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Button.onClick/Salvando… Salvar chave",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Button.onClick/Salvando… Salvar configuração",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Button.onClick/Testando… Testar conexão",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Checkbox.onChange/Enviar WhatsApp ao gerar a cobrança",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Checkbox.onChange/Enviar e-mail ao gerar a cobrança",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Input.onChange/Padrão da conta",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/Input.onChange/••••••••••••••••",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/button.onClick/Copiar URL do webhook",
+    "acao:src/components/admin/asaas-settings.tsx#AsaasSettings/button.onClick/Sandbox (teste) Produção Sem chave",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/Button.onClick/Configurar",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/button.onClick/… …"
+   ],
+   "telas": [
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/asaas/config": [
+     200
+    ],
+    "GET /api/payments/gateways": [
+     200
+    ],
+    "GET /api/payments/infinitepay": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "POST /api/asaas/config": [
+     200,
+     403,
+     422
+    ],
+    "POST /api/payments/methods": [
+     200
+    ]
+   },
+   "ms": 18104
+  },
+  {
+   "id": "integracoes/asaas-cobranca",
+   "titulo": "Asaas: Pix, boleto, resposta incerta, aviso verdadeiro, repetido e falso, estorno, cancelamento e baixa simulada",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/asaas/charges",
+    "api:GET /api/asaas/charges",
+    "api:POST /api/webhooks/asaas",
+    "tela:/admin/pagamentos"
+   ],
+   "itens": [
+    "05"
+   ],
+   "jornada": null,
+   "perfil": "financeiro",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "resposta incerta: O Asaas não respondeu. Use “Atualizar status” em instantes para verificar se a cobrança foi criada. Segunda tentativa não cria outra: Já existe uma cobrança Asaas sendo gerada para esta parcela. Atualize o status em instantes.",
+    "conferido no provedor e liberado; Pix de R$ 650,00 com QR Code, copia e cola, link, WhatsApp e e-mail",
+    "aviso com senha errada: 401; aviso certo de pagamento que o provedor não confirma: nada é baixado",
+    "pago no provedor: parcela baixada uma vez; o mesmo aviso repetido não soma de novo",
+    "estorno no provedor reabre a parcela",
+    "boleto com linha digitável; pagamento de teste baixa a parcela",
+    "cancelar some no provedor e a parcela continua em aberto",
+    "baixa na mão encerra a cobrança aberta no provedor: o cliente não paga duas vezes"
+   ],
+   "acoes": [
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/AsaasChargeDialog.onChanged/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/AsaasChargeDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Buscar pagamento",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data final",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data inicial",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onAsaas/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onAsaasInvoice/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onAsaasReconcile/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onMore/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onSettle/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentSettleDialog.onSuccess/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/{o.label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Atualizando… Atualizar status",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Cancelar cobrança Asaas",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Copiar código Pix",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Copiar linha digitável",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Copiar link",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Enviar WhatsApp",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Enviar e-mail",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Gerando… Gerar cobrança",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Button.onClick/Simular pagamento (Sandbox)",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/ConfirmDialog.onConfirm/Cancelar cobrança?",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/Dialog.onOpenChange/charge ? \"Detalhes da cobrança\" : \"Cobrar cliente\"",
+    "acao:src/components/admin/asaas-charge-dialog.tsx#AsaasChargeDialog/button.onClick/sem rótulo",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Atualizar status Asaas Consulta a cobrança no Asaas e concilia Sem cob",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Obter Link da Fatura (Asaas) Copia o link da fatura para o cliente Ger",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Ver cobrança Asaas Pix, boleto, fatura, cancelamento e histórico",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Baixado Dar baixa",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Cobrar",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Mais",
+    "acao:src/components/admin/payment-settle-dialog.tsx#PaymentSettleDialog/form.onSubmit/Locatário {payment.clientName} Veículo {payment.vehicleName} ( {paymen",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/pagamentos"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "POST /api/asaas/charges": [
+     200,
+     409,
+     504
+    ],
+    "POST /api/push": [
+     200
+    ],
+    "POST /api/webhooks/asaas": [
+     200,
+     401
+    ]
+   },
+   "ms": 17510
+  },
+  {
+   "id": "integracoes/infinitepay",
+   "titulo": "InfinitePay: conta, link, aviso verdadeiro e falso, volta do cliente, aproximação no celular com confirmação e cancelar tentativa",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/admin/pagamentos/infinitepay",
+    "tela:/pagamento/infinitepay",
+    "api:POST /api/payments/infinitepay",
+    "api:POST /api/webhooks/infinitepay"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono e financeiro",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "conta gravada, meio ligado e endereço do aviso copiado",
+    "link criado, copiado, enviado e compartilhado; sem pagamento, verificar não baixa",
+    "aviso sem formato: 400; endereço falso não baixa; confirmado no provedor baixa uma vez, mesmo repetido",
+    "volta do cliente: o endereço não confirma nada sozinho; pago no provedor, confirma com a marca da locadora",
+    "aproximação: recusa aparece; aprovada fica aguardando a equipe conferir; confirmar baixa a parcela",
+    "tentativa cancelada fica no histórico e a parcela segue em aberto"
+   ],
+   "acoes": [
+    "acao:src/app/admin/pagamentos/infinitepay/page.tsx#InfiniteTapResultPage/Button.onClick/Confirmando… Confirmar e dar baixa na parcela",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/ChargeMethodDialog.onPick/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/InfinitePayDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Buscar pagamento",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data final",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data inicial",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onInfinitePay/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onMore/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/{o.label}",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/Button.onClick/Salvar alterações",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/InfinitePaySettingsFields.onChange/sem rótulo",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/PaymentMethodsSettings.onToggled/sem rótulo",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/charge-method-dialog.tsx#ChargeMethodDialog/button.onClick/{PAYMENT_METHODS[m].label}",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Abrindo InfinitePay… Iniciar pagamento por aproximação",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Compartilhar",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Copiar link",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Enviar WhatsApp",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Gerando link… Gerar link de pagamento",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Button.onClick/Verificar pagamento",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Dialog.onOpenChange/Pagamento InfinitePay",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Select.onChange/ip-inst",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/Select.onChange/ip-method",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/button.onClick/Cancelar tentativa",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/button.onClick/Verificar pagamento",
+    "acao:src/components/admin/infinitepay-dialog.tsx#InfinitePayDialog/button.onClick/{label}",
+    "acao:src/components/admin/infinitepay-settings.tsx#InfinitePaySettingsFields/Input.onChange/locakar",
+    "acao:src/components/admin/infinitepay-settings.tsx#InfinitePaySettingsFields/button.onClick/Copiar …",
+    "acao:src/components/admin/payment-actions-sheet.tsx#PaymentActionsSheet/button.onClick/Receber com InfinitePay Ative em Configurações → InfinitePay",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Cobrar",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Mais",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/button.onClick/… …",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/pagamentos",
+    "tela:/admin/pagamentos/infinitepay",
+    "tela:/admin/settings",
+    "tela:/pagamento/infinitepay"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/asaas/config": [
+     200
+    ],
+    "GET /api/payments/gateways": [
+     200
+    ],
+    "GET /api/payments/infinitepay": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "POST /api/payments/infinitepay": [
+     200
+    ],
+    "POST /api/payments/methods": [
+     200
+    ],
+    "POST /api/webhooks/infinitepay": [
+     200,
+     400
+    ]
+   },
+   "ms": 26119
+  },
+  {
+   "id": "integracoes/gateways",
+   "titulo": "Mercado Pago, PagBank e Pagar.me: conectar, credencial recusada, link, aviso assinado e falso, valor menor, cancelar e desligar com cobrança aberta",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/payments/gateways",
+    "api:POST /api/webhooks/gateways/[provider]",
+    "tela:/admin/settings"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono e financeiro",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "formato errado: O Access Token do Mercado Pago começa com APP_USR- (ou TEST- no ambiente de testes). Recusada pelo provedor: Mercado Pago: credencial recusada (401). Confira o Access Token e o ambiente.",
+    "três contas conectadas e ligadas; nenhuma credencial volta para a tela; endereço do Pagar.me trocado",
+    "Mercado Pago: aviso com assinatura falsa 401; verdadeiro baixa uma vez",
+    "PagBank: valor menor não quita e avisa; aviso assinado baixa",
+    "Pagar.me: endereço antigo recusado, novo baixa; desligar com cobrança aberta avisa antes e impede cobrança nova (409); cancelar mantém a parcela"
+   ],
+   "acoes": [
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/ChargeMethodDialog.onPick/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/GatewayChargeDialog.onClose/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Buscar pagamento",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data final",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/Input.onChange/Data inicial",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentActionsSheet.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/PaymentCard.onCharge/sem rótulo",
+    "acao:src/app/admin/pagamentos/page.tsx#PagamentosPage/button.onClick/{o.label}",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/PaymentMethodsSettings.onToggled/sem rótulo",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/charge-method-dialog.tsx#ChargeMethodDialog/button.onClick/{PAYMENT_METHODS[m].label}",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Button.onClick/Compartilhar",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Button.onClick/Copiar",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Button.onClick/Enviar WhatsApp",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Button.onClick/Gerando link… Gerar link de pagamento",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Button.onClick/Verificar pagamento",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/Dialog.onOpenChange/Cobrar com …",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/button.onClick/Cancelar cobrança",
+    "acao:src/components/admin/gateway-charge-dialog.tsx#GatewayChargeDialog/button.onClick/Verificar pagamento",
+    "acao:src/components/admin/gateways-settings.tsx#GatewayCard/Button.onClick/Testando…",
+    "acao:src/components/admin/gateways-settings.tsx#GatewayCard/Input.onChange/g.credentialLast4 && !envChanged ? \"••••••••\" : \"Cole aqui\"",
+    "acao:src/components/admin/gateways-settings.tsx#GatewayCard/Input.onChange/g.hasWebhookSecret ? \"••••••••\" : \"Cole aqui\"",
+    "acao:src/components/admin/gateways-settings.tsx#GatewayCard/button.onClick/Copiar URL do webhook",
+    "acao:src/components/admin/gateways-settings.tsx#GatewayCard/button.onClick/Gerar nova URL do webhook",
+    "acao:src/components/admin/gateways-settings.tsx#GatewaysSettings/GatewayCard.onSaved/sem rótulo",
+    "acao:src/components/admin/payment-card.tsx#PaymentCard/button.onClick/Cobrar",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/Button.onClick/Cancelar",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/Button.onClick/Desativar mesmo assim",
+    "acao:src/components/admin/payment-methods-settings.tsx#PaymentMethodsSettings/button.onClick/… …",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/pagamentos",
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/asaas/charges": [
+     200
+    ],
+    "GET /api/asaas/config": [
+     200
+    ],
+    "GET /api/payments/gateways": [
+     200
+    ],
+    "GET /api/payments/infinitepay": [
+     200
+    ],
+    "GET /api/payments/methods": [
+     200
+    ],
+    "POST /api/payments/gateways": [
+     200,
+     409,
+     422
+    ],
+    "POST /api/payments/methods": [
+     200
+    ],
+    "POST /api/webhooks/gateways/[provider]": [
+     200,
+     401
+    ]
+   },
+   "ms": 28873
+  },
+  {
+   "id": "integracoes/app-pagar",
+   "titulo": "Aplicativo do locatário: pagar com Pix e boleto do Asaas, InfinitePay e Mercado Pago, conferir e concluir",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/tenant/asaas",
+    "api:POST /api/tenant/infinitepay",
+    "api:POST /api/tenant/gateways",
+    "app:/locatario/pagamentos"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "Pix automático: copia e cola, conferir sem pagar não muda nada, pago no provedor confirma e fecha",
+    "boleto: linha digitável copiada e fatura do provedor",
+    "InfinitePay e Mercado Pago abrem o provedor; volta sem pagar avisa; pago confirma na hora",
+    "parcela de outro cliente: 404 nos três e nada é criado"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/AsaasPay.onPaid/sem rótulo",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/Concluir",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/cardBusy ? \"Abrindo pagamento...\" : \"Pagar com cartão (InfinitePay)\"",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/cardBusy ? \"Abrindo pagamento...\" : `Pagar com ${GATEWAY_LABEL[g]}`",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/cardBusy ? \"Verificando...\" : \"Já paguei — verificar pagamento\"",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/cardBusy ? \"Verificando...\" : \"Já paguei — verificar pagamento\"/2",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Button.onPress/i.proofStatus === \"rejected\" ? \"Pagar ou reenviar comprovante\" : asaas",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/Modal.onRequestClose/{styles.overlay} {styles.rowBetween} {styles.sheetTitle} Pagamento con",
+    "acao:apps/locatario/app/(tabs)/pagamentos.tsx#PagamentosScreen/TouchableOpacity.onPress/Fechar",
+    "acao:apps/locatario/components/domain/AsaasPay.tsx#AsaasPay/Button.onPress/busy === \"check\" ? \"Verificando...\" : \"Já paguei — verificar\"",
+    "acao:apps/locatario/components/domain/AsaasPay.tsx#AsaasPay/Button.onPress/busy === m ? \"Gerando...\" : LABEL[m] ?? m",
+    "acao:apps/locatario/components/domain/AsaasPay.tsx#AsaasPay/Button.onPress/charge.billingType === \"CREDIT_CARD\" || charge.billingType === \"UNDEFI",
+    "acao:apps/locatario/components/domain/AsaasPay.tsx#AsaasPay/Button.onPress/copied === \"line\" ? \"Linha copiada\" : \"Copiar linha digitável\"",
+    "acao:apps/locatario/components/domain/AsaasPay.tsx#AsaasPay/Button.onPress/copied === \"pix\" ? \"Código copiado\" : \"Copiar código Pix\""
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/login",
+    "app:/locatario/pagamentos"
+   ],
+   "apis": {
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "POST /api/tenant/asaas": [
+     200,
+     404
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/tenant/gateways": [
+     200,
+     404
+    ],
+    "POST /api/tenant/infinitepay": [
+     200,
+     404
+    ]
+   },
+   "ms": 9182
+  },
+  {
+   "id": "integracoes/autentique",
+   "titulo": "Autentique: token, conexão, segredo, contrato enviado sozinho, assinaturas, aviso falso, arquivo final, recusa e cancelamento",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/signature/config",
+    "api:POST /api/contracts/[id]/signature",
+    "api:GET /api/contracts/[id]/signature",
+    "api:POST /api/webhooks/autentique",
+    "api:POST /api/contracts/resolve",
+    "tela:/admin/rentals/[id]"
+   ],
+   "itens": [
+    "21"
+   ],
+   "jornada": null,
+   "perfil": "dono, operador e locatário",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "ativar antes da hora: Antes de ativar, salve o token, teste a conexão e configure o segredo do webhook. Token recusado: Token Autentique inválido ou expirado. Depois: conectado, segredo mostrado uma vez e tudo cifrado no banco",
+    "contrato gerado já segue para o locatário e a locadora, nesta ordem; link e lembrete funcionam",
+    "app abre a assinatura; aviso falso 401; verdadeiro marca parcial; repetido é ignorado; contrato só conclui com as duas assinaturas",
+    "as duas assinaturas concluem o contrato; o PDF final fica guardado com a mesma impressão digital e abre no painel e no app",
+    "recusa aparece; novo envio exige confirmação; cancelar bloqueia o documento no provedor",
+    "desativar mantém os processos; operador não muda a integração"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Button.onPress/Entrar",
+    "acao:apps/locatario/app/(auth)/login.tsx#LoginScreen/Input.onSubmitEditing/Senha",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Assinar contrato",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Continuar para a Autentique",
+    "acao:apps/locatario/components/domain/ContractSignature.tsx#ContractSignature/Button.onPress/Ver contrato assinado",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Button.onClick/Desativar novos envios",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Button.onClick/Salvando… Salvar e ativar",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Button.onClick/Salvando… Salvar segredo",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Button.onClick/Salvando… Salvar token",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Button.onClick/Testando… Testar conexão",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Input.onChange/autentique-company-email",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/Input.onChange/key.configured ? key.maskedToken ?? \"Token configurado\" : \"•••••••••••",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/button.onClick/Copiar URL do webhook",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/button.onClick/Copiar segredo",
+    "acao:src/components/admin/autentique-settings.tsx#AutentiqueSettings/button.onClick/Sandbox (teste) Produção Sem token",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/AutentiqueProcess.onChange/sem rótulo",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Gerar contrato",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/SendToAutentique.onSent/sem rótulo",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/Button.onClick/Baixar assinado",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/Button.onClick/Cancelar envio",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/Button.onClick/Consultando… Atualizar status",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/Button.onClick/Copiar link",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/Button.onClick/Reenviar lembrete",
+    "acao:src/components/admin/contract-signature.tsx#AutentiqueProcess/ConfirmDialog.onConfirm/Cancelar envio na Autentique?",
+    "acao:src/components/admin/contract-signature.tsx#SendToAutentique/Button.onClick/Enviando… Enviar para assinatura",
+    "acao:src/components/admin/contract-signature.tsx#SendToAutentique/Button.onClick/Enviar para assinatura",
+    "acao:src/components/admin/contract-signature.tsx#SendToAutentique/Button.onClick/Voltar",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/login",
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/contracts/[id]/signature": [
+     200
+    ],
+    "GET /api/copilot": [
+     200
+    ],
+    "GET /api/fipe/config": [
+     200
+    ],
+    "GET /api/public/org/[slug]": [
+     200
+    ],
+    "GET /api/selsyn/config": [
+     409
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/signature/config": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/summary": [
+     200
+    ],
+    "GET /api/whatsapp": [
+     200
+    ],
+    "GET /api/whatsapp/evolution-test": [
+     200
+    ],
+    "POST /api/contracts/[id]/signature": [
+     200
+    ],
+    "POST /api/contracts/resolve": [
+     200
+    ],
+    "POST /api/signature/config": [
+     200,
+     403,
+     409,
+     424
+    ],
+    "POST /api/tenant/contracts": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     200
+    ],
+    "POST /api/webhooks/autentique": [
+     200,
+     400,
+     401
+    ]
+   },
+   "ms": 17797
+  },
+  {
+   "id": "integracoes/modelos-contrato",
+   "titulo": "Modelos de contrato: arquivo errado, Word da locadora, leitura por IA simulada, revisão, contrato preenchido, excluir e IA fora",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/contracts/templates",
+    "api:GET /api/contracts/templates",
+    "tela:/admin/settings"
+   ],
+   "itens": [
+    "20"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "arquivo que não é PDF: Formato inválido. Apenas PDF e DOCX são suportados.",
+    "IA fora: Erro ao analisar contrato com IA: O serviço de IA não respondeu agora (HTTP 503). Tente de novo em alguns minutos.; com resposta, variável inventada vira campo manual e a correção da pessoa é a que vale",
+    "campo que não existe no sistema é perguntado antes; contrato sai do Word da locadora, com nome, placa e o que foi escrito",
+    "reanalisar, ver e excluir; contrato já emitido continua"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Button.onClick/Gerar contrato",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/Input.onChange/manual-…",
+    "acao:src/components/admin/contract-panel.tsx#ContractPanel/form.onSubmit/{busy} Cancelar {busy} Gerar contrato",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Button.onClick/Anexar modelo",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Button.onClick/Excluir",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Button.onClick/Reanalisar com IA",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Button.onClick/Revisar campos Ler e detectar com IA",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Button.onClick/Ver campos",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/ConfirmDialog.onConfirm/Excluir modelo de contrato?",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/ConfirmDialog.onOpenChange/Excluir modelo de contrato?",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Input.onChange/Ex: Contrato Semanal Padrão",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/MappingReviewDialog.onClose/sem rótulo",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/MappingReviewDialog.onSaved/sem rótulo",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/Select.onChange/tpl-type",
+    "acao:src/components/admin/contract-templates-manager.tsx#ContractTemplatesManager/input.onChange/sem rótulo",
+    "acao:src/components/admin/contract-templates-manager.tsx#MappingReviewDialog/Button.onClick/Salvando... Confirmar e aprovar modelo",
+    "acao:src/components/admin/contract-templates-manager.tsx#MappingReviewDialog/Select.onChange/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/rentals/[id]",
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/contracts/[id]/signature": [
+     200
+    ],
+    "GET /api/contracts/templates": [
+     200
+    ],
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "POST /api/contracts/resolve": [
+     200
+    ],
+    "POST /api/contracts/templates": [
+     200,
+     400,
+     500
+    ]
+   },
+   "ms": 9394
+  },
+  {
+   "id": "integracoes/fipe",
+   "titulo": "FIPE: só a plataforma configura, testar, fora do ar, vincular carro, atualizar, histórico, desvincular e rotina mensal",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/fipe/config",
+    "api:GET /api/fipe/config",
+    "api:POST /api/fipe/query",
+    "api:POST /api/fipe/vehicles",
+    "api:GET /api/fipe/vehicles",
+    "api:GET /api/cron/fipe",
+    "tela:/admin/vehicles"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "Super Admin e operador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "dono de locadora não configura (403); fora do ar: Serviço FIPE temporariamente indisponível.; token validado e trocado pelo modo público; ligada",
+    "carro ligado à versão certa por R$ 56.700,00; atualizar e histórico oficial gravam as leituras",
+    "desvincular tira o preço e guarda as leituras; rotina mensal sem senha 401, com senha atualiza 1 carro"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/app/admin/vehicles/page.tsx#VehiclesPage/VehicleFipePanel.onChanged/sem rótulo",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Visualizar",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/Button.onClick/Consultando… Consultar marcas",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/Button.onClick/Usar estes dados",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/SearchChoice.onChange/Ano modelo / combustível",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/SearchChoice.onChange/Marca",
+    "acao:src/components/admin/fipe-picker.tsx#FipePicker/SearchChoice.onChange/Modelo / versão FIPE",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Button.onClick/Salvar token",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Button.onClick/Testar conexão",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Button.onClick/Usar modo público",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Checkbox.onChange/Ativar integração FIPE",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Checkbox.onChange/Atualizar vínculos automaticamente na nova referência mensal",
+    "acao:src/components/admin/fipe-settings.tsx#FipeSettings/Input.onChange/fipe-token",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Alterar versão",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Atualizar FIPE",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Buscar na FIPE",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Consultar histórico oficial",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/Button.onClick/Desvincular FIPE",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/ConfirmDialog.onConfirm/Desvincular FIPE?",
+    "acao:src/components/admin/vehicle-fipe-panel.tsx#VehicleFipePanel/FipePicker.onUse/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onInteractOutside/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/search-choice.tsx#SearchChoice/button.onClick/{o.name}"
+   ],
+   "telas": [
+    "tela:/admin/settings",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "GET /api/copilot": [
+     200
+    ],
+    "GET /api/cron/fipe": [
+     200,
+     401
+    ],
+    "GET /api/fipe/config": [
+     200
+    ],
+    "GET /api/fipe/vehicles": [
+     200
+    ],
+    "GET /api/selsyn/config": [
+     409
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/signature/config": [
+     200
+    ],
+    "GET /api/whatsapp": [
+     200
+    ],
+    "GET /api/whatsapp/evolution-test": [
+     200
+    ],
+    "POST /api/fipe/config": [
+     200,
+     403,
+     422,
+     503
+    ],
+    "POST /api/fipe/query": [
+     200
+    ],
+    "POST /api/fipe/vehicles": [
+     200
+    ]
+   },
+   "ms": 12928
+  },
+  {
+   "id": "integracoes/whatsapp",
+   "titulo": "WhatsApp da locadora: servidor fora, QR Code, código de pareamento, teste, desconectar, botões por número e mensagem recebida",
+   "tipo": "navegador",
+   "cobre": [
+    "api:GET /api/whatsapp",
+    "api:POST /api/whatsapp",
+    "api:POST /api/whatsapp/evolution-test",
+    "api:POST /api/webhooks/evolution",
+    "api:GET /api/webhooks/whaileys",
+    "api:POST /api/webhooks/whaileys"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono e cliente",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "servidor fora oferece tentar de novo; desconectado mostra QR Code e código por número",
+    "mensagem de teste entregue uma vez; botões ligados só para o número escolhido e desligados de novo",
+    "mensagem com senha errada 401; certa aparece em Conversas uma vez, mesmo repetida; canal antigo responde desligado (410)",
+    "desconectar pede confirmação e já mostra o novo QR Code"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/evolution-test-settings.tsx#EvolutionTestSettings/Button.onClick/Desligar botões",
+    "acao:src/components/admin/evolution-test-settings.tsx#EvolutionTestSettings/Button.onClick/Ligar botões",
+    "acao:src/components/admin/evolution-test-settings.tsx#EvolutionTestSettings/Button.onClick/Restringir a número",
+    "acao:src/components/admin/evolution-test-settings.tsx#EvolutionTestSettings/Input.onChange/Celular de teste",
+    "acao:src/components/admin/evolution-test-settings.tsx#EvolutionTestSettings/button.onClick/Remover …",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Desconectar",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Enviar teste",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Gerar novo QR Code",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Gerar novo código Gerar código",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Reconectar (QR ou código)",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Button.onClick/Tentar novamente",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/ConfirmDialog.onConfirm/Desconectar para gerar novo QR Code / código?",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Input.onChange/Celular do WhatsApp que será conectado",
+    "acao:src/components/admin/whatsapp-connection.tsx#WhatsAppConnection/Input.onChange/wa-test",
+    "acao:src/components/admin/whatsapp-inbox.tsx#ProviderInbox/Button.onClick/Atualizar conversas",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Cancelar",
+    "acao:src/components/ui/dialog.tsx#ConfirmDialog/Button.onClick/Excluindo...",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/conversas",
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/copilot": [
+     200
+    ],
+    "GET /api/fipe/config": [
+     200
+    ],
+    "GET /api/selsyn/config": [
+     409
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/signature/config": [
+     200
+    ],
+    "GET /api/webhooks/whaileys": [
+     410
+    ],
+    "GET /api/whatsapp": [
+     200,
+     502
+    ],
+    "GET /api/whatsapp/evolution-test": [
+     200
+    ],
+    "GET /api/whatsapp/inbox": [
+     200
+    ],
+    "POST /api/webhooks/evolution": [
+     200,
+     401
+    ],
+    "POST /api/webhooks/whaileys": [
+     410
+    ],
+    "POST /api/whatsapp": [
+     200
+    ],
+    "POST /api/whatsapp/evolution-test": [
+     200
+    ]
+   },
+   "ms": 11749
+  },
+  {
+   "id": "integracoes/copiloto",
+   "titulo": "Copiloto e autoatendimento: telefones inválidos, salvar, simular como gestor e cliente, cartão de teste e resposta ao gestor",
+   "tipo": "navegador",
+   "cobre": [
+    "api:GET /api/copilot",
+    "api:POST /api/copilot",
+    "api:POST /api/webhooks/evolution"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "telefone inválido: Informe até 10 telefones válidos com DDD. limite fora: Limite de respostas por hora: entre 5 e 200. Depois grava nível, modo e gestor",
+    "simulador responde como gestor e como cliente sem gravar nem enviar nada",
+    "gestor autorizado recebe resposta (menu)",
+    "cliente em modo Botões recebe o menu; com uma pessoa atendendo, o robô se cala"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Button.onClick/Salvar Copiloto",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Button.onClick/Testar botões",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Checkbox.onChange/Autoatendimento de clientes no WhatsApp da locadora (pagar, locação, o",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Checkbox.onChange/Copiloto ativo (responde no WhatsApp)",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Input.onChange/cp-rate",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Select.onChange/cp-level",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Select.onChange/cp-mode",
+    "acao:src/components/admin/copilot-settings.tsx#CopilotSettings/Textarea.onChange/(11) 99999-9999",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/Button.onClick/Limpar",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/Input.onChange/Mensagem para o simulador",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/Input.onChange/Telefone do cliente para simular",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/Select.onChange/Simular como",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/button.onClick/{b.title}",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/form.onSubmit/{text} {busy} Enviar Áudio/foto/PDF {busy} Limpar",
+    "acao:src/components/admin/copilot-settings.tsx#Simulator/input.onChange/sem rótulo"
+   ],
+   "telas": [
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/copilot": [
+     200
+    ],
+    "GET /api/fipe/config": [
+     200
+    ],
+    "GET /api/selsyn/config": [
+     409
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/signature/config": [
+     200
+    ],
+    "GET /api/whatsapp": [
+     200
+    ],
+    "GET /api/whatsapp/evolution-test": [
+     200
+    ],
+    "POST /api/copilot": [
+     200,
+     400
+    ],
+    "POST /api/webhooks/evolution": [
+     200
+    ]
+   },
+   "ms": 11160
+  },
+  {
+   "id": "integracoes/notificacoes-navegador",
+   "titulo": "Notificações no navegador: ativar, teste, evento do painel, desativar e permissão negada",
+   "tipo": "navegador",
+   "cobre": [
+    "api:GET /api/push",
+    "api:POST /api/push"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "permissão negada não inscreve; permitida grava só este navegador",
+    "teste chega uma vez ao provedor simulado; gravar no painel não falha com as notificações ligadas",
+    "desativar apaga a inscrição"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/FormDialog.onSubmit/crud.editing ? \"Editar anotação\" : \"Nova anotação\"",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/admin/push-settings.tsx#PushSettings/Button.onClick/Ativar notificações",
+    "acao:src/components/admin/push-settings.tsx#PushSettings/Button.onClick/Desativar neste dispositivo",
+    "acao:src/components/admin/push-settings.tsx#PushSettings/Button.onClick/Enviar teste",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/notes",
+    "tela:/admin/settings"
+   ],
+   "apis": {
+    "GET /api/push": [
+     200
+    ],
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 8518
+  },
+  {
+   "id": "integracoes/rastreador-config",
+   "titulo": "Rastreador: diagnóstico, sessão do portal, código do aparelho, posição no cadastro e comandos desligados",
+   "tipo": "navegador",
+   "cobre": [
+    "api:POST /api/selsyn/diagnostic",
+    "api:GET /api/selsyn/config",
+    "api:POST /api/selsyn/config",
+    "api:GET /api/selsyn/command",
+    "api:POST /api/selsyn/command",
+    "api:POST /api/selsyn/query/[operationId]"
+   ],
+   "itens": [
+    "25"
+   ],
+   "jornada": null,
+   "perfil": "dono da locadora com rastreador",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "diagnóstico só lê e o relatório não leva a credencial",
+    "sessão exige a senha de quem está no painel; portal recusa e aceita; a senha do portal não é guardada",
+    "posição e aparelho no cadastro; comandos desligados no servidor ficam bloqueados na tela; nenhum comando saiu"
+   ],
+   "acoes": [
+    "acao:src/app/admin/settings/page.tsx#SettingsPage/button.onClick/{label}",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/data-table.tsx#DataTable/Button.onClick/Visualizar",
+    "acao:src/components/admin/data-table.tsx#DataTable/td.onClick/sem rótulo",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Button.onClick/Conectar / reconectar Rastreame",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Button.onClick/Confirmando…",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Button.onClick/Desconectar sessão",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Button.onClick/Voltar",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Input.onChange/selsyn-session-local-password",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Input.onChange/selsyn-session-login",
+    "acao:src/components/admin/selsyn-session-settings.tsx#SelsynSessionSettings/Input.onChange/selsyn-session-provider-password",
+    "acao:src/components/admin/selsyn-settings.tsx#SelsynSettings/button.onClick/Copiar relatório para suporte Selsyn",
+    "acao:src/components/admin/selsyn-settings.tsx#SelsynSettings/button.onClick/Diagnosticando acesso… Diagnosticar acesso Selsyn",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Button.onClick/Cadastrar IMEI",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Button.onClick/Confirmando…",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Button.onClick/Consultar execução do comando",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Input.onChange/imei-…",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Input.onChange/password-…",
+    "acao:src/components/admin/vehicle-lock-control.tsx#VehicleLockControl/Input.onChange/plate-…",
+    "acao:src/components/admin/vehicle-tracking-panel.tsx#VehicleTrackingPanel/Button.onClick/Consultando… Atualizar posição",
+    "acao:src/components/admin/vehicle-tracking-panel.tsx#VehicleTrackingPanel/VehicleLockControl.onDone/sem rótulo",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/settings",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "GET /api/copilot": [
+     200
+    ],
+    "GET /api/fipe/config": [
+     200
+    ],
+    "GET /api/fipe/vehicles": [
+     200
+    ],
+    "GET /api/selsyn/command": [
+     200
+    ],
+    "GET /api/selsyn/config": [
+     200
+    ],
+    "GET /api/selsyn/status": [
+     200
+    ],
+    "GET /api/signature/config": [
+     200
+    ],
+    "GET /api/whatsapp": [
+     200
+    ],
+    "GET /api/whatsapp/evolution-test": [
+     200
+    ],
+    "POST /api/selsyn/command": [
+     200,
+     400
+    ],
+    "POST /api/selsyn/config": [
+     200,
+     403,
+     424
+    ],
+    "POST /api/selsyn/diagnostic": [
+     200
+    ],
+    "POST /api/selsyn/query/[operationId]": [
+     200,
+     409
+    ]
+   },
+   "ms": 9377
+  }
+ ]
+}

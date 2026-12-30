@@ -1,0 +1,45 @@
+{
+ "suite": "app-demonstracao",
+ "arquivo": "scripts/e2e/tenant-app.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": null,
+ "fim": "2026-12-30T07:09:50.766Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "desligados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "titulo": "Aplicativo na demonstração: direitos, contestação e vistoria com foto que sobrevive à recarga",
+   "tipo": "navegador",
+   "cobre": [
+    "app:/locatario/direitos",
+    "app:/locatario/vistoria"
+   ],
+   "itens": [
+    "07",
+    "17"
+   ],
+   "jornada": null,
+   "perfil": "locatário da demonstração",
+   "legado": false,
+   "estado": "passou",
+   "observado": [
+    "contestar na demonstração avisa que nada é gravado",
+    "foto fica na área da conta, fora do cache público, e continua depois de recarregar",
+    "sem rolagem lateral em 360 e 768"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {},
+   "id": "app-demonstracao/direitos-vistoria"
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+ "suite": "existentes",
+ "arquivo": "scripts/e2e/legacy.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T06:56:10.058Z",
+ "fim": "2026-12-30T06:56:50.832Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "existentes/app-envios",
+   "titulo": "Aplicativo: documento, ocorrência e veículo, com pasta e locação alheias recusadas",
+   "tipo": "api",
+   "cobre": [
+    "api:GET /api/tenant/documents",
+    "api:POST /api/tenant/documents",
+    "api:POST /api/tenant/incidents",
+    "api:GET /api/tenant/vehicle"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "dois locatários",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "documento só entra na pasta da própria pessoa (422 fora dela); ocorrência reenviada não duplica; multa aparece só para o condutor"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {
+    "GET /api/tenant/documents": [
+     200
+    ],
+    "GET /api/tenant/vehicle": [
+     200
+    ],
+    "POST /api/tenant/device": [
+     422
+    ],
+    "POST /api/tenant/documents": [
+     200,
+     422
+    ],
+    "POST /api/tenant/incidents": [
+     200,
+     422
+    ]
+   },
+   "ms": 615
+  },
+  {
+   "id": "existentes/solicitacao",
+   "titulo": "Solicitação do aplicativo vira locação uma vez, com documentos e ocorrência tratados pela equipe",
+   "tipo": "api",
+   "cobre": [
+    "api:GET /api/tenant/requests",
+    "api:POST /api/tenant/requests",
+    "api:GET /api/tenant-admin",
+    "api:POST /api/tenant-admin"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário e dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "aprovar de novo devolve 409 e não cria outra locação; documento aprovado vai para o cadastro; ocorrência resolvida"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {
+    "GET /api/tenant-admin": [
+     200
+    ],
+    "GET /api/tenant/requests": [
+     200
+    ],
+    "POST /api/tenant-admin": [
+     200,
+     409
+    ],
+    "POST /api/tenant/requests": [
+     200
+    ]
+   },
+   "ms": 10907
+  },
+  {
+   "id": "existentes/assinatura",
+   "titulo": "Assinatura própria pelo link: CPF de outra pessoa, sem aceite, assinatura válida e repetição",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/assinar/[token]",
+    "api:POST /api/sign"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "locatário com o link",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "CPF diferente e falta de aceite recusados (422); assinado uma vez; a página mostra Contrato assinado"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/assinar/[token]"
+   ],
+   "apis": {
+    "GET /api/push/client": [
+     200
+    ],
+    "POST /api/sign": [
+     200,
+     422
+    ]
+   },
+   "ms": 1860
+  },
+  {
+   "id": "existentes/equipe",
+   "titulo": "Equipe pela API: convite, papel de dono recusado, revogação e exportação",
+   "tipo": "api",
+   "cobre": [
+    "api:POST /api/org"
+   ],
+   "itens": [
+    "06"
+   ],
+   "jornada": null,
+   "perfil": "dono",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "ninguém convida outro dono; convite revogado; exportação só com os dados da própria locadora"
+   ],
+   "acoes": [],
+   "telas": [],
+   "apis": {
+    "POST /api/org": [
+     200,
+     400
+    ]
+   },
+   "ms": 2823
+  },
+  {
+   "id": "existentes/publicas",
+   "titulo": "Páginas públicas, login e aplicativo na demonstração abrem no celular sem erro nem rolagem lateral",
+   "tipo": "abre",
+   "cobre": [],
+   "itens": [
+    "07"
+   ],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "14 páginas públicas e 12 telas do aplicativo abertas em 390 px; senha errada avisa; /contato leva ao WhatsApp"
+   ],
+   "acoes": [
+    "acao:src/app/admin/login/page.tsx#LoginPage/form.onSubmit/{error} {loading} Entrando... Entrar",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "app:/locatario/cadastro",
+    "app:/locatario/direitos",
+    "app:/locatario/documentos",
+    "app:/locatario/inicio",
+    "app:/locatario/locacao",
+    "app:/locatario/login",
+    "app:/locatario/multas",
+    "app:/locatario/ocorrencias",
+    "app:/locatario/pagamentos",
+    "app:/locatario/perfil",
+    "app:/locatario/privacidade",
+    "app:/locatario/reservas",
+    "app:/locatario/solicitar",
+    "app:/locatario/veiculo",
+    "tela:/",
+    "tela:/admin/login",
+    "tela:/ajuda",
+    "tela:/convite/[token]",
+    "tela:/demo",
+    "tela:/offline",
+    "tela:/pagamento/infinitepay",
+    "tela:/pagamento/retorno",
+    "tela:/plataforma",
+    "tela:/plataforma/cadastro",
+    "tela:/plataforma/privacidade",
+    "tela:/plataforma/termos"
+   ],
+   "apis": {
+    "GET /api/platform/invite": [
+     400
+    ],
+    "GET /api/public/org/[slug]": [
+     200
+    ]
+   },
+   "ms": 24299
+  }
+ ]
+}

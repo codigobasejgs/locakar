@@ -1,0 +1,267 @@
+{
+ "suite": "publico",
+ "arquivo": "scripts/e2e/publico.cjs",
+ "revisao": {
+  "commit": "decd2c8d579da5e6b08d79462e1ea983fa9dbe28",
+  "limpa": true
+ },
+ "inicio": "2026-12-30T07:07:22.050Z",
+ "fim": "2026-12-30T07:08:26.214Z",
+ "ambiente": {
+  "sistema": "win32 10.0.26300",
+  "node": "v26.13.0",
+  "navegador": "Chrome 157.0.8103.39",
+  "banco": "Postgres real descartável",
+  "provedores": "simulados"
+ },
+ "falhaGeral": null,
+ "cenarios": [
+  {
+   "id": "publico/inicio",
+   "titulo": "Página inicial: identidade por domínio, menu, frota, contato interceptado e caminhos de acesso",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "cada domínio abre a própria marca; endereço sem www e a página antiga redirecionam para o canônico",
+    "menu leva à frota; 8 contatos para o número da empresa; o clique foi interceptado antes de sair (https://wa.me/5519989615873?text…)",
+    "acessos ao painel e ao aplicativo; atalho de contato aponta para o WhatsApp"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/landing/header.tsx#Header/Button.onClick/open ? \"Fechar menu\" : \"Abrir menu\"",
+    "acao:src/components/landing/header.tsx#Header/a.onClick/{item.label} 0"
+   ],
+   "telas": [
+    "tela:/",
+    "tela:/admin/login"
+   ],
+   "apis": {},
+   "ms": 17004
+  },
+  {
+   "id": "publico/oferta",
+   "titulo": "Vitrine da plataforma: preços dentro do prazo, chamadas, dúvidas e condição de renovação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma"
+   ],
+   "itens": [
+    "02"
+   ],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "Completo de R$ 109,90 por R$ 79,90, economia de R$ 360,00 por ano, preço mantido enquanto a assinatura estiver ativa, prazo de 31 de dezembro",
+    "as três chamadas levam ao cadastro",
+    "em janeiro: quem aderiu com garantia renova por R$ 79,90; contratação nova sai por R$ 109,90"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/platform-landing/interactive.tsx#TrackedLink/Link.onClick/{children}",
+    "acao:src/components/platform-landing/interactive.tsx#TrackedLink/a.onClick/{children}"
+   ],
+   "telas": [
+    "tela:/plataforma",
+    "tela:/plataforma/cadastro"
+   ],
+   "apis": {},
+   "ms": 3431
+  },
+  {
+   "id": "publico/oferta-vencida",
+   "titulo": "Vitrine depois do prazo: preço de tabela, sem oferta, e página antiga se atualiza sem ciclo",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma"
+   ],
+   "itens": [
+    "02"
+   ],
+   "jornada": null,
+   "perfil": "visitante e Super Admin",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "relógio em 01/01/2027 com a página antiga: recarrega 2 vez(es) e para; o contador some",
+    "prazo vencido no servidor: R$ 109,90 e R$ 99,90, sem \"De/Por\", sem contador e sem promessa de economia"
+   ],
+   "acoes": [
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração"
+   ],
+   "telas": [
+    "tela:/plataforma"
+   ],
+   "apis": {
+    "POST /api/platform/admin": [
+     200
+    ]
+   },
+   "ms": 11106
+  },
+  {
+   "id": "publico/termos",
+   "titulo": "Termos e privacidade: versão, coerência com teste, cobrança e recursos, navegação",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/plataforma/termos",
+    "tela:/plataforma/privacidade"
+   ],
+   "itens": [
+    "02",
+    "22"
+   ],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "termos de 2 de outubro de 2026: 30 dias grátis, igual ao banco, e valor informado antes de cobrar",
+    "privacidade: os 180 dias dos sinais do aparelho e o armazenamento privado conferem com o banco",
+    "pontos da oferta e do produto que os textos publicados não mencionam (decisão do proprietário): preço mantido enquanto a assinatura estiver ativa; inteligência artificial como fornecedor"
+   ],
+   "acoes": [],
+   "telas": [
+    "tela:/plataforma/privacidade",
+    "tela:/plataforma/termos"
+   ],
+   "apis": {},
+   "ms": 1394
+  },
+  {
+   "id": "publico/demo",
+   "titulo": "Demonstração: duas locadoras, painel, Assinatura, aplicativo, sair e nenhum dado no banco",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/demo"
+   ],
+   "itens": [],
+   "jornada": null,
+   "perfil": "visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "painel de Rota Sul Locadora e de Via Express Locações, cada um com a própria marca",
+    "cadastro na demonstração fica no navegador; o banco não mudou",
+    "Assinatura mostra exemplo e não cria cobrança",
+    "aplicativo abre com a pessoa fictícia; sair volta para a demonstração",
+    "depois de sair, o painel volta a pedir login"
+   ],
+   "acoes": [
+    "acao:apps/locatario/app/(tabs)/perfil.tsx#PerfilScreen/Button.onPress/Sair da conta",
+    "acao:src/app/admin/assinatura/page.tsx#AssinaturaPage/Button.onClick/Pagar com {PROVIDER.asaas}",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/FormDialog.onSubmit/crud.editing ? \"Editar cliente\" : \"Novo cliente\"",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "app:/locatario/index",
+    "app:/locatario/inicio",
+    "app:/locatario/perfil",
+    "tela:/admin",
+    "tela:/admin/assinatura",
+    "tela:/admin/clients",
+    "tela:/admin/login",
+    "tela:/demo"
+   ],
+   "apis": {},
+   "ms": 12146
+  },
+  {
+   "id": "publico/sem-conexao",
+   "titulo": "Sem conexão: tela própria no painel, dados privados fora do armazenamento, retorno e rascunho preservado",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/offline"
+   ],
+   "itens": [
+    "15"
+   ],
+   "jornada": null,
+   "perfil": "equipe e visitante",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "internet cortada: o painel mostra a tela de sem conexão",
+    "43 arquivos guardados no aparelho, nenhum do painel nem com dado de cliente",
+    "a internet volta e a tela pedida abre sozinha",
+    "rascunho aberto sobrevive à queda e é gravado uma vez"
+   ],
+   "acoes": [
+    "acao:src/app/admin/clients/page.tsx#ClientsPage/Button.onClick/Novo cliente",
+    "acao:src/app/admin/expenses/page.tsx#ExpensesPage/Button.onClick/Nova despesa",
+    "acao:src/app/admin/fines/page.tsx#FinesPage/Button.onClick/Nova multa",
+    "acao:src/app/admin/maintenance/page.tsx#MaintenancePage/Button.onClick/Nova manutenção",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/Button.onClick/Nova anotação",
+    "acao:src/app/admin/notes/page.tsx#NotesPage/FormDialog.onSubmit/crud.editing ? \"Editar anotação\" : \"Nova anotação\"",
+    "acao:src/app/admin/rentals/page.tsx#RentalsPage/Button.onClick/Nova locação",
+    "acao:src/app/admin/reservations/page.tsx#ReservationsPage/Button.onClick/Nova reserva",
+    "acao:src/components/admin/admin-shell.tsx#AdminShell/button.onClick/Sair",
+    "acao:src/components/admin/admin-shell.tsx#Topbar/button.onClick/Sair da demonstração",
+    "acao:src/components/admin/crud-dialogs.tsx#FormDialog/form.onSubmit/{children}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onCloseAutoFocus/{title} {description} {title} {children} {footer}",
+    "acao:src/components/ui/dialog.tsx#Dialog/D.Content.onOpenAutoFocus/{title} {description} {title} {children} {footer}"
+   ],
+   "telas": [
+    "tela:/admin/clients",
+    "tela:/admin/notes",
+    "tela:/admin/vehicles"
+   ],
+   "apis": {
+    "POST /api/push": [
+     200
+    ]
+   },
+   "ms": 10385
+  },
+  {
+   "id": "publico/retorno-pagamento",
+   "titulo": "Retorno do pagamento: pendente, valor menor, confirmado, repetido, recusado e endereço forjado",
+   "tipo": "navegador",
+   "cobre": [
+    "tela:/pagamento/retorno"
+   ],
+   "itens": [
+    "03",
+    "11"
+   ],
+   "jornada": null,
+   "perfil": "locatário sem login",
+   "legado": true,
+   "estado": "passou",
+   "observado": [
+    "endereço diz aprovado, provedor diz pendente: não baixa",
+    "valor menor que o cobrado: não baixa e fica para conferência",
+    "confirmado pelo provedor: baixa R$ 650,00; abrir de novo três vezes não repete baixa nem e-mail",
+    "recusado não baixa; pagamento de outra cobrança não serve para esta",
+    "endereço vazio, inventado ou de provedor desconhecido: mensagem neutra, sem baixa e sem erro"
+   ],
+   "acoes": [],
+   "telas": [
+    "tela:/pagamento/retorno"
+   ],
+   "apis": {},
+   "ms": 8283
+  }
+ ]
+}

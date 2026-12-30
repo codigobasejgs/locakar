@@ -118,6 +118,9 @@ for (const icon of ["icon-192", "icon-512", "maskable-192", "maskable-512", "adm
   assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), "%PDF-");
   const { PDFDocument } = await import("pdf-lib");
   assert.equal((await PDFDocument.load(bytes)).getPageCount(), 2, "contrato + certificado");
+  // Marca: o documento é de quem emitiu; logo ilegível cai no nome em texto.
+  const other = await PDFDocument.load(await contractPdf({ id: "x1", rentalId: "r", status: "pending", token: "t", content: "CONTRATO", clientName: "F", clientCpf: "1" } as never, { name: "Laranja Rent", primary: "#f97316", contact: "laranja.test", logo: new Uint8Array([1, 2, 3]) }), { updateMetadata: false });
+  assert.deepEqual([other.getAuthor(), other.getProducer()], ["Laranja Rent", "Laranja Rent"]);
 }
 
 // Web Push: eventos de negócio, dedupe, preferências, resumo e dispositivos expirados
