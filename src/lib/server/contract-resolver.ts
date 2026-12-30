@@ -7,6 +7,8 @@ import type { Client, CompanyProfile, FleetVehicle, Rental } from "@/types";
 export interface ResolvedContractData {
   snapshot: Record<string, string>;
   missingRequired: string[];
+  /** Campos que só a pessoa sabe preencher: a tela pergunta e reenvia em `manualValues`. */
+  missingManual: { id: string; label: string }[];
 }
 
 /**
@@ -79,6 +81,7 @@ export function resolveContractVariables(args: {
 
   const snapshot: Record<string, string> = {};
   const missingRequired: string[] = [];
+  const missingManual: ResolvedContractData["missingManual"] = [];
   const target = new Map<string, string>();
   const put = (m: FieldMapping, value: string) => {
     // Mesmo trecho ("________") mapeado para dados diferentes: impossível saber qual lacuna é qual.
@@ -97,7 +100,9 @@ export function resolveContractVariables(args: {
       if (val !== undefined && val !== null && String(val).trim() !== "") {
         put(m, String(val));
       } else {
-        missingRequired.push(`Campo adicional: ${m.manualFieldLabel || m.originalText}`);
+        const label = m.manualFieldLabel || m.originalText;
+        missingRequired.push(`Campo adicional: ${label}`);
+        missingManual.push({ id: m.id, label });
       }
       continue;
     }
@@ -115,7 +120,7 @@ export function resolveContractVariables(args: {
     put(m, formatted);
   }
 
-  return { snapshot, missingRequired };
+  return { snapshot, missingRequired, missingManual };
 }
 
 /**

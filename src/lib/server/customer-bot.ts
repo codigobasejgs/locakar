@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
+import { allRows } from "@/lib/all-rows";
 import { billingOf, chargeFor, PERIOD_UNIT } from "@/lib/billing";
 import { chargeButtons, handleCustomer, type CustomerConfig, type CustomerPorts, type CustomerSession, type OpenInstallment } from "@/lib/customer-bot/flow";
 import { matchClients } from "@/lib/customer-bot/identify";
@@ -58,7 +59,8 @@ function ports(phone: string, dryRun: boolean): CustomerPorts {
   };
   return {
     async candidates() {
-      const { data } = await db.from("clients").select("id,name,phone,backup_phone,cpf,email").limit(5000);
+      const { data, error } = await allRows<Record<string, unknown>>(db.from("clients").select("id,name,phone,backup_phone,cpf,email").order("id"));
+      if (error) throw new Error("Cadastro indisponível.");
       return matchClients(phone, (data ?? []).map((c) => ({ id: c.id as string, name: c.name as string, phone: c.phone as string, backupPhone: c.backup_phone as string | null, cpf: c.cpf as string, email: (c.email as string | null) ?? null })));
     },
     async sendEmailOtp(clientId, email) {

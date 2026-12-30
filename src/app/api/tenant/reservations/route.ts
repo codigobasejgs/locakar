@@ -1,3 +1,4 @@
+import { carImage } from "@/lib/vehicle-image";
 import { addDays, formatDate, todaySP } from "@/lib/utils";
 import { notifyClientSubmission, notifyStaff, serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
@@ -37,7 +38,7 @@ export const GET = tenantRoute(async (_request, { db }) => {
       transmission: v.transmission,
       fuel: v.fuel,
       seats: v.seats,
-      image: v.image,
+      image: carImage(v.image),
       dailyRate: v.daily_rate,
       weeklyRate: v.weekly_rate,
     })),

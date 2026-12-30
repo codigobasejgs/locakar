@@ -3,17 +3,17 @@ import type { Collections } from "@/repositories/types";
 import type { CompanySettings, FleetVehicle, Rental } from "@/types";
 import { billingOf, lateCharges } from "./billing";
 import type { Tone } from "./constants";
-import { ROUTES } from "./constants";
+import { ROUTES, EXPENSE_CATEGORY } from "./constants";
 import { busyVehicleIds, vehicleState } from "./reservations";
 import { addDays, daysBetween, formatCurrency, formatDate, lastMonths, monthKey, monthLabel } from "./utils";
+import { cashFlow, cents, financeSummary, receiptBalance, rentalCash } from "./finance";
 
 const sum = (values: (number | undefined)[]) => values.reduce<number>((acc, v) => acc + (v ?? 0), 0);
 
 /* ---------- Locações ---------- */
 
-export const rentalReceived = (r: Rental) => sum(r.receipts.filter((x) => x.paid).map((x) => x.amount));
-export const rentalPending = (r: Rental, today: string) =>
-  sum(r.receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => x.amount));
+export const rentalReceived = (r: Rental) => rentalCash(r);
+export const rentalPending = (r: Rental, today: string) => sum(r.receipts.filter((x) => x.dueDate <= today).map(receiptBalance));
 /** Diárias do período; sem data final, conta até `today`. */
 export const rentalDays = (r: Rental, today: string) => Math.max(1, daysBetween(r.startDate, r.endDate ?? today) + 1);
 export const rentalKm = (r: Rental) => (r.kmStart != null && r.kmEnd != null ? r.kmEnd - r.kmStart : undefined);
@@ -23,28 +23,21 @@ export const rentalKm = (r: Rental) => (r.kmStart != null && r.kmEnd != null ? r
 export interface MonthPoint {
   month: string;
   label: string;
+  /** Parcelas pelo vencimento. */
+  previsto: number;
+  /** Caixa: dinheiro na data em que entrou ou saiu. */
   receitas: number;
   despesas: number;
   saldo: number;
   locacoes: number;
 }
 
-/** Receitas = recebimentos pagos; despesas = despesas pagas + manutenções realizadas. */
+/** Previsto pelo vencimento; receitas e despesas pelo caixa (lib/finance.ts). */
 export function monthlySeries(data: Collections, months: string[]): MonthPoint[] {
-  const base = new Map(months.map((m) => [m, { receitas: 0, despesas: 0, locacoes: 0 }]));
-  const add = (iso: string | undefined, field: "receitas" | "despesas" | "locacoes", value: number) => {
-    const bucket = iso ? base.get(monthKey(iso)) : undefined;
-    if (bucket) bucket[field] += value;
-  };
-  data.rentals.forEach((r) => {
-    if (r.status !== "cancelled") add(r.startDate, "locacoes", 1);
-    r.receipts.forEach((x) => x.paid && add(x.dueDate, "receitas", x.amount));
-  });
-  data.expenses.forEach((e) => e.paid && add(e.date, "despesas", e.amount));
-  data.maintenance.forEach((m) => m.status === "done" && add(m.date, "despesas", m.amount ?? 0));
   return months.map((month) => {
-    const b = base.get(month)!;
-    return { month, label: monthLabel(month), ...b, saldo: b.receitas - b.despesas };
+    const { previsto, receitas, despesas, saldo } = financeSummary(data, `${month}-01`, `${month}-31`);
+    const locacoes = data.rentals.filter((r) => r.status !== "cancelled" && monthKey(r.startDate) === month).length;
+    return { month, label: monthLabel(month), previsto, receitas, despesas, saldo, locacoes };
   });
 }
 
@@ -56,36 +49,22 @@ export function inPeriod(iso: string | undefined, from?: string, to?: string) {
 /* ---------- Totais financeiros ---------- */
 
 export function financeTotals(data: Collections, today: string, from?: string, to?: string) {
-  const receipts = data.rentals.flatMap((r) => r.receipts);
-  const receitas = sum(receipts.filter((x) => x.paid && inPeriod(x.dueDate, from, to)).map((x) => x.amount));
-  const despesasPagas = sum(data.expenses.filter((e) => e.paid && inPeriod(e.date, from, to)).map((e) => e.amount));
-  const manutencao = sum(
-    data.maintenance.filter((m) => m.status === "done" && inPeriod(m.date, from, to)).map((m) => m.amount),
-  );
-  const despesas = despesasPagas + manutencao;
   return {
-    receitas,
-    despesas,
-    saldo: receitas - despesas,
-    recebimentosPendentes: sum(receipts.filter((x) => !x.paid && !x.cancelled && x.dueDate <= today).map((x) => x.amount)),
+    ...financeSummary(data, from, to),
+    recebimentosPendentes: sum(data.rentals.filter((r) => r.status !== "cancelled").map((r) => rentalPending(r, today))),
     despesasPendentes: sum(data.expenses.filter((e) => !e.paid).map((e) => e.amount)),
   };
 }
 
-export function expensesByCategory(data: Collections, from?: string, to?: string) {
-  const inRange = data.expenses.filter((e) => inPeriod(e.date, from, to));
-  return [
-    { name: "Recorrentes", value: sum(inRange.filter((e) => e.category === "recurring").map((e) => e.amount)) },
-    { name: "Diversas", value: sum(inRange.filter((e) => e.category === "misc").map((e) => e.amount)) },
-    {
-      name: "Manutenção",
-      value: sum(data.maintenance.filter((m) => m.status === "done" && inPeriod(m.date, from, to)).map((m) => m.amount)),
-    },
-    {
-      name: "Multas pagas",
-      value: sum(data.fines.filter((f) => f.status === "paid" && inPeriod(f.paymentDate, from, to)).map((f) => f.amountPaid)),
-    },
-  ].filter((c) => c.value > 0);
+/** Despesas do caixa por categoria: a soma é sempre igual às despesas do período. */
+export function expensesByCategory(data: Pick<Collections, "expenses" | "maintenance" | "fines">, from?: string, to?: string) {
+  const category = new Map(data.expenses.map((e) => [e.id, EXPENSE_CATEGORY[e.category] ?? "Outras"]));
+  const totals = new Map<string, number>();
+  for (const x of cashFlow({ ...data, rentals: [] }, from, to)) {
+    const name = x.source === "maintenance" ? EXPENSE_CATEGORY.maintenance : x.source === "fine" ? "Multas pagas" : (category.get(x.id) ?? "Outras");
+    totals.set(name, (totals.get(name) ?? 0) - cents(x.amount));
+  }
+  return [...totals].map(([name, value]) => ({ name, value: value / 100 })).filter((c) => c.value > 0).sort((a, b) => b.value - a.value);
 }
 
 export const defaultMonths = () => lastMonths(6);
@@ -173,12 +152,18 @@ export interface ExecutiveTotals {
   rented: number;
   reserved: number;
   maintenanceVehicles: number;
+  /** Em uso: alugados ÷ frota não vendida. */
   occupancyRate: number;
+  /** Comprometidos: alugados + reservados ÷ frota não vendida. */
+  committedRate: number;
   activeRentals: number;
   openReservations: number;
   openMaintenance: number;
   openFines: number;
   faturamentoRecebido: number;
+  previsto: number;
+  estornos: number;
+  estimados: number;
   locacoesAVencer: number;
   valoresEmAtraso: number;
   multasValor: number;
@@ -197,13 +182,14 @@ export function dashboardExecutiveTotals(data: Collections, today: string, from?
   const reserved = count("reserved");
   const maintenanceVehicles = count("maintenance");
   const fleetTotal = activeVehicles.length;
-  const occupancyRate = fleetTotal ? Math.round(((rented + reserved) / fleetTotal) * 100) : 0;
+  const occupancyRate = fleetTotal ? Math.round((rented / fleetTotal) * 100) : 0;
+  const committedRate = fleetTotal ? Math.round(((rented + reserved) / fleetTotal) * 100) : 0;
   const activeRentals = data.rentals.filter((r) => r.status === "active" || r.status === "late").length;
   const openReservations = data.reservations.filter((r) => r.status === "pending" || r.status === "confirmed").length;
   const openMaintenance = data.maintenance.filter((m) => m.status !== "done").length;
   const openFines = data.fines.filter((f) => f.status !== "paid").length;
 
-  let faturamentoRecebido = 0;
+  const money = financeSummary(data, from, to);
   let locacoesAVencer = 0;
   let valoresEmAtraso = 0;
 
@@ -211,35 +197,16 @@ export function dashboardExecutiveTotals(data: Collections, today: string, from?
     if (r.status === "cancelled") continue;
     const billing = billingOf(r);
     for (const x of r.receipts) {
-      if (x.cancelled && !x.paid) continue;
-      const receiptDate = x.paidAt || x.dueDate;
-      if (x.paid) {
-        if (inPeriod(receiptDate, from, to)) {
-          faturamentoRecebido += x.amountPaid ?? x.amount;
-        }
-      } else {
-        if (x.dueDate < today) {
-          if (inPeriod(x.dueDate, from, to)) {
-            const ch = lateCharges(x.amount, x.dueDate, today, billing);
-            valoresEmAtraso += ch.total;
-          }
-        } else {
-          if (inPeriod(x.dueDate, from, to)) {
-            locacoesAVencer += x.amount;
-          }
-        }
-      }
+      const open = receiptBalance(x);
+      if (!open || !inPeriod(x.dueDate, from, to)) continue;
+      if (x.dueDate < today) valoresEmAtraso += lateCharges(open, x.dueDate, today, billing).total;
+      else locacoesAVencer += open;
     }
   }
 
   const multasValor = sum(
     data.fines.filter((f) => inPeriod(f.infractionDate, from, to) || inPeriod(f.dueDate, from, to)).map((f) => f.amount)
   );
-
-  const despesasPagas = sum(data.expenses.filter((e) => e.paid && inPeriod(e.date, from, to)).map((e) => e.amount));
-  const manutencaoPaga = sum(data.maintenance.filter((m) => m.status === "done" && inPeriod(m.date, from, to)).map((m) => m.amount));
-  const despesasTotal = despesasPagas + manutencaoPaga;
-  const lucroLiquido = faturamentoRecebido - despesasTotal;
 
   return {
     fleetInvested,
@@ -249,16 +216,20 @@ export function dashboardExecutiveTotals(data: Collections, today: string, from?
     reserved,
     maintenanceVehicles,
     occupancyRate,
+    committedRate,
     activeRentals,
     openReservations,
     openMaintenance,
     openFines,
-    faturamentoRecebido,
+    faturamentoRecebido: money.receitas,
+    previsto: money.previsto,
+    estornos: money.estornos,
+    estimados: money.estimados,
     locacoesAVencer,
     valoresEmAtraso,
     multasValor,
-    despesasTotal,
-    lucroLiquido,
+    despesasTotal: money.despesas,
+    lucroLiquido: money.saldo,
   };
 }
 
@@ -297,35 +268,23 @@ export function vehicle360(
   to?: string
 ): Vehicle360Data {
   const purchaseValue = vehicle.purchaseValue ?? 0;
-  const vehicleRentals = data.rentals.filter((r) => r.vehicleId === vehicle.id && r.status !== "cancelled");
+  const ofVehicle = {
+    rentals: data.rentals.filter((r) => r.vehicleId === vehicle.id),
+    expenses: data.expenses.filter((e) => e.vehicleId === vehicle.id),
+    maintenance: data.maintenance.filter((m) => m.vehicleId === vehicle.id),
+    fines: data.fines.filter((f) => f.vehicleId === vehicle.id),
+  };
+  const vehicleRentals = ofVehicle.rentals.filter((r) => r.status !== "cancelled");
   const clientName = (id: string) => data.clients.find((c) => c.id === id)?.name ?? "Cliente";
 
-  let faturamento = 0;
-  const rentalsSummary = vehicleRentals.map((r) => {
-    let rec = 0;
-    let pend = 0;
-    for (const x of r.receipts) {
-      if (x.cancelled && !x.paid) continue;
-      if (x.paid) {
-        if (inPeriod(x.paidAt || x.dueDate, from, to)) {
-          rec += x.amountPaid ?? x.amount;
-        }
-      } else {
-        if (inPeriod(x.dueDate, from, to)) {
-          pend += x.amount;
-        }
-      }
-    }
-    faturamento += rec;
-    return { rental: r, clientName: clientName(r.clientId), totalReceived: rec, totalPending: pend };
-  });
-
-  const vehicleExpenses = data.expenses.filter((e) => e.vehicleId === vehicle.id && e.paid && inPeriod(e.date, from, to));
-  const vehicleMaintenances = data.maintenance.filter((m) => m.vehicleId === vehicle.id);
-  const doneMaintenancesPeriod = vehicleMaintenances.filter((m) => m.status === "done" && inPeriod(m.date, from, to));
-
-  const custos = sum(vehicleExpenses.map((e) => e.amount)) + sum(doneMaintenancesPeriod.map((m) => m.amount));
-  const lucro = faturamento - custos;
+  const { receitas: faturamento, despesas: custos, saldo: lucro } = financeSummary(ofVehicle, from, to);
+  const rentalsSummary = vehicleRentals.map((r) => ({
+    rental: r,
+    clientName: clientName(r.clientId),
+    totalReceived: financeSummary({ rentals: [r], expenses: [], maintenance: [], fines: [] }, from, to).receitas,
+    totalPending: sum(r.receipts.filter((x) => inPeriod(x.dueDate, from, to)).map(receiptBalance)),
+  }));
+  const vehicleMaintenances = ofVehicle.maintenance;
   const roi = purchaseValue > 0 ? Math.round((lucro / purchaseValue) * 1000) / 10 : null;
 
   const activeRental = vehicleRentals.find((r) => r.status === "active" || r.status === "late") ?? null;
@@ -431,7 +390,7 @@ export function buildAlerts(data: Collections, settings: CompanySettings, today:
           id: `rec-${r.id}`,
           tone: "danger",
           title: `Recebimento em atraso · ${data.clients.find((c) => c.id === r.clientId)?.name ?? "Locatário"}`,
-          detail: `${late.length} semana(s) — ${formatCurrency(sum(late.map((x) => x.amount)))}`,
+          detail: `${late.length} parcela(s) — ${formatCurrency(sum(late.map(receiptBalance)))}`,
           href: `${ROUTES.rentals}/${r.id}`,
           date: late[0].dueDate,
         });
@@ -487,11 +446,17 @@ export function buildAlerts(data: Collections, settings: CompanySettings, today:
 
 /* ---------- CSV ---------- */
 
-export function downloadCSV(filename: string, header: string[], rows: (string | number | undefined)[][]) {
-  const escape = (v: string | number | undefined) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [header, ...rows].map((r) => r.map(escape).join(";")).join("\r\n");
+/** Texto que a planilha leria como fórmula ganha apóstrofo; número vai com vírgula decimal. */
+export function csvCell(v: string | number | undefined | null) {
+  const text = typeof v === "number" ? String(v).replace(".", ",") : String(v ?? "");
+  return `"${(typeof v !== "number" && /^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+}
+export const toCSV = (header: string[], rows: (string | number | undefined | null)[][]) => [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
+
+export function downloadCSV(filename: string, header: string[], rows: (string | number | undefined | null)[][]) {
+  const csv = toCSV(header, rows);
   const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: filename });
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

@@ -15,7 +15,7 @@ export const maxDuration = 60;
  */
 export const GET = scoped(async function GET() {
   try {
-    await requireStaff();
+    await requireStaff("read");
     const db = serviceDb();
     const { data: templates, error } = await db
       .from("contract_templates")
@@ -79,7 +79,7 @@ async function createTemplate(form: FormData, db: ReturnType<typeof serviceDb>) 
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    await requireStaff();
+    await requireStaff("settings");
     const db = serviceDb();
 
     // 1. Criar novo template a partir de upload (multipart)

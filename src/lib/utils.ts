@@ -127,35 +127,64 @@ export function isValidCPF(value: string) {
   return cpfCheckDigits(d.slice(0, 9)) === d.slice(9);
 }
 
+/**
+ * CNPJ numérico ou alfanumérico (IN RFB 2.229/2024): 12 caracteres A-Z/0-9 + 2 dígitos verificadores.
+ * Nunca use onlyDigits em CNPJ: tirar as letras cria outro documento.
+ */
+export const normalizeCNPJ = (value: string) => value.toUpperCase().replace(/[^0-9A-Z]/g, "");
+
+const CNPJ_RE = /^[0-9A-Z]{12}\d{2}$/;
+
 export function maskCNPJ(value: string) {
-  return onlyDigits(value)
-    .slice(0, 14)
-    .replace(/^(\d{2})(\d)/, "$1.$2")
-    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
-    .replace(/\.(\d{3})(\d)/, ".$1/$2")
-    .replace(/(\d{4})(\d)/, "$1-$2");
+  const raw = normalizeCNPJ(value);
+  // Os 2 últimos caracteres (dígitos verificadores) só aceitam números.
+  const d = raw.slice(0, 12) + raw.slice(12).replace(/\D/g, "").slice(0, 2);
+  return [d.slice(0, 2), d.slice(2, 5), d.slice(5, 8)].filter(Boolean).join(".") + (d.length > 8 ? `/${d.slice(8, 12)}` : "") + (d.length > 12 ? `-${d.slice(12)}` : "");
+}
+
+/** Dígitos verificadores pelo módulo 11 da Receita: valor do caractere = código ASCII − 48. */
+export function cnpjCheckDigits(base12: string) {
+  const digit = (base: string) => {
+    const sum = [...base].reduceRight((acc, ch, i) => acc + (ch.charCodeAt(0) - 48) * (2 + ((base.length - 1 - i) % 8)), 0);
+    const rest = sum % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+  const first = digit(base12);
+  return `${first}${digit(base12 + first)}`;
 }
 
 export function isValidCNPJ(value: string) {
-  const d = onlyDigits(value);
-  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
-  const calc = (slice: string, weights: number[]) => {
-    const sum = [...slice].reduce((acc, digit, idx) => acc + Number(digit) * weights[idx], 0);
-    const mod = sum % 11;
-    return mod < 2 ? 0 : 11 - mod;
-  };
-  const d1 = calc(d.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-  const d2 = calc(d.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
-  return `${d1}${d2}` === d.slice(12);
+  const d = normalizeCNPJ(value);
+  if (!CNPJ_RE.test(d) || /^(\d)\1{13}$/.test(d)) return false;
+  return cnpjCheckDigits(d.slice(0, 12)) === d.slice(12);
+}
+
+/** Forma única para comparar, buscar e guardar CPF ou CNPJ: sem pontuação e com letras maiúsculas. */
+export const normalizeDoc = (value?: string | null) => normalizeCNPJ(value ?? "");
+
+/** Tipo pelo formato (não confere os dígitos verificadores). null = incompleto ou desconhecido. */
+export function docKind(value?: string | null): "cpf" | "cnpj" | null {
+  const d = normalizeDoc(value);
+  return /^\d{11}$/.test(d) ? "cpf" : CNPJ_RE.test(d) ? "cnpj" : null;
+}
+
+/** CNPJ com letras: nem todo provedor externo confirma suporte. */
+export const isAlnumCNPJ = (value?: string | null) => docKind(value) === "cnpj" && /[A-Z]/.test(normalizeDoc(value));
+
+/** Campo que aceita os dois documentos: vira CNPJ quando há letra ou mais de 11 caracteres. */
+export function maskCpfCnpj(value: string) {
+  const d = normalizeDoc(value);
+  return d.length > 11 || /[A-Z]/.test(d) ? maskCNPJ(d) : maskCPF(d);
 }
 
 export const maskDoc = (v: string, type: "cpf" | "cnpj" = "cpf") => (type === "cnpj" ? maskCNPJ(v) : maskCPF(v));
-export const isValidDoc = (v: string, type: "cpf" | "cnpj" = "cpf") => (type === "cnpj" ? isValidCNPJ(v) : isValidCPF(v));
+/** CPF com letras é recusado (não vira outro número). */
+export const isValidDoc = (v: string, type: "cpf" | "cnpj" = "cpf") => (type === "cnpj" ? isValidCNPJ(v) : /^\d+$/.test(normalizeDoc(v)) && isValidCPF(v));
 
 export function hideDoc(doc: string, type: "cpf" | "cnpj" = "cpf") {
-  const d = onlyDigits(doc);
   if (type === "cnpj") {
-    return d.length === 14 ? `**.***.${d.slice(5, 8)}/${d.slice(8, 12)}-**` : "—";
+    const d = normalizeCNPJ(doc);
+    return CNPJ_RE.test(d) ? `**.***.${d.slice(5, 8)}/${d.slice(8, 12)}-**` : "—";
   }
   return hideCPF(doc);
 }

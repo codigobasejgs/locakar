@@ -58,6 +58,13 @@ export async function conversationMode(provider: Provider, jid: string): Promise
   return (data?.mode as Mode) ?? defaultMode(provider);
 }
 
+/** Última conferência antes de o robô enviar. Espera quem estiver assumindo a conversa neste instante (trava no banco). */
+export async function botMayReply(provider: Provider, jid: string): Promise<boolean> {
+  const { data, error } = await serviceDb().rpc("bot_may_reply", { p_org: requireOrg().org.id, p_provider: provider, p_jid: jid });
+  // Banco sem a função (versão anterior): vale a leitura simples do modo.
+  return error || typeof data !== "boolean" ? (await conversationMode(provider, jid)) !== "human" : data;
+}
+
 /* ---------- Evolution: leitura ao vivo ---------- */
 
 const evoInstance = () => encodeURIComponent(whatsAppInstance());

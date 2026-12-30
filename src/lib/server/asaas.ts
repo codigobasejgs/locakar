@@ -23,6 +23,7 @@ import { openReceipt } from "@/lib/server/infinitepay";
 import { notifyStaff, sendPushToClient } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
 import { audit } from "@/lib/server/tenant";
+import { refundReceipt, settleReceipt as settleCash } from "@/lib/finance";
 import { formatCurrency, formatDate, todaySP } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
@@ -402,7 +403,7 @@ async function settleReceipt(db: SupabaseClient, tx: AsaasTx, p: PaymentSnapshot
   const amount = paidCents / 100;
   if (rental && index >= 0 && !rental.receipts[index].paid) {
     const receipts = rental.receipts.map((r) =>
-      r.id === tx.receipt_id ? { ...r, paid: true, paidAt, amountPaid: amount, paymentMethod: method, notes: [r.notes, `Asaas ${p.id}`].filter(Boolean).join(" · "), settledBy: "Asaas" } : r,
+      r.id === tx.receipt_id ? settleCash(r, { at: paidAt, amount, method, notes: [r.notes, `Asaas ${p.id}`].filter(Boolean).join(" · "), by: "Asaas", ref: p.id }) : r,
     );
     await db.from("rentals").update({ receipts, updated_at: new Date().toISOString() }).eq("id", rental.id);
   }
@@ -440,7 +441,7 @@ async function reopenReceipt(db: SupabaseClient, tx: AsaasTx, reason: string) {
   if (rental) {
     const receipts = rental.receipts.map((r) =>
       r.id === tx.receipt_id && r.paid && r.settledBy === "Asaas"
-        ? { ...r, paid: false, paidAt: undefined, amountPaid: undefined, paymentMethod: undefined, settledBy: undefined, notes: [r.notes, `${reason} em ${formatDate(todaySP())} (pago antes: ${formatCurrency(r.amountPaid ?? r.amount)})`].filter(Boolean).join(" · ") }
+        ? refundReceipt(r, { at: todaySP(), ref: tx.id, note: `${reason} em ${formatDate(todaySP())} (pago antes: ${formatCurrency(r.amountPaid ?? r.amount)})` })
         : r,
     );
     await db.from("rentals").update({ receipts, updated_at: new Date().toISOString() }).eq("id", rental.id);

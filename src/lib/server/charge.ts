@@ -20,6 +20,7 @@ export async function sendCharge(
   args: { rental: Rental; receipt: Receipt; client: Client; vehicle?: FleetVehicle; settings: CompanySettings; today: string; replyTo?: string; clientUrl?: string; alertKeys?: string[] },
 ) {
   const { rental, receipt, client, vehicle, settings, today } = args;
+  if (receipt.disputed) throw new Error("Esta parcela está em contestação: a cobrança fica pausada até a decisão.");
   if (!pixState(settings.pix).enabled) throw new Error("PIX QR Code está desativado em Configurações → Meios de pagamento.");
   if (!isPixReady(settings.pix)) throw new Error("Cadastre a chave PIX em Configurações → PIX para cobranças.");
   const charge = chargeFor(rental, receipt.id, settings.pix, today);
@@ -105,6 +106,10 @@ export async function sendCharge(
     // Código sozinho numa mensagem: o cliente toca e copia inteiro.
     await sendWhatsApp(db, { kind: "charge", phone: client.phone, rentalId: rental.id, text: code });
     sent.push(`WhatsApp ${client.phone}`);
+  } else if (wa.uncertain) {
+    // Pode ter chegado: conta como enviado para não cobrar duas vezes, com aviso para conferência.
+    sent.push(`WhatsApp ${client.phone} (sem confirmação)`);
+    errors.push(`WhatsApp: ${wa.error}`);
   } else if (wa.error !== "WhatsApp não configurado.") errors.push(`WhatsApp: ${wa.error}`);
   }
 

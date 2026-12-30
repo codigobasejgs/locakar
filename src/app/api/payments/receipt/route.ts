@@ -1,3 +1,4 @@
+import { DAILY_WORK } from "@/lib/permissions";
 import { releaseChargeIfSettled } from "@/lib/server/asaas";
 import { emailLayout, sendEmail } from "@/lib/server/email";
 import { sendPushToClient, serviceDb } from "@/lib/server/push";
@@ -6,6 +7,7 @@ import { formatCurrency, formatDate, todaySP } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
 import { brand, scoped } from "@/lib/server/org-context";
+import { settleReceipt } from "@/lib/finance";
 
 /**
  * Comprovantes enviados pelo App do Locatário. Somente equipe.
@@ -17,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = scoped(async function GET() {
   try {
-    const { supabase } = await requireStaff();
+    const { supabase } = await requireStaff("read");
     const { data, error } = await supabase
       .from("payment_receipts")
       .select("id,rental_id,receipt_id,client_id,amount,payment_date,proof_url,status,created_at")
@@ -58,7 +60,7 @@ export const GET = scoped(async function GET() {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const { supabase } = await requireStaff();
+    const { supabase } = await requireStaff(DAILY_WORK);
     const { data: claims } = await supabase.auth.getClaims();
     const reviewer = claims!.claims.sub as string;
     const body = (await request.json().catch(() => ({}))) as { action?: string; receiptId?: string; rejectionReason?: string };
@@ -93,7 +95,7 @@ export const POST = scoped(async function POST(request: Request) {
 
     if (body.action === "approve") {
       if (rental && index >= 0) {
-        const receipts = rental.receipts.map((r) => (r.id === proof.receipt_id ? { ...r, paid: true, paidAt: todaySP(), amountPaid: amount, paymentMethod: `Pix · comprovante aprovado (${brand().name})`, settledBy: "Pix manual" } : r));
+        const receipts = rental.receipts.map((r) => (r.id === proof.receipt_id ? settleReceipt(r, { at: todaySP(), amount, method: `Pix · comprovante aprovado (${brand().name})`, by: "Pix manual", ref: proof.id }) : r));
         await db.from("rentals").update({ receipts, updated_at: now }).eq("id", rental.id);
         await releaseChargeIfSettled(db, rental.id, proof.receipt_id, { type: "staff", id: reviewer }, "comprovante aprovado");
       }

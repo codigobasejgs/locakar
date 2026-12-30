@@ -118,7 +118,8 @@ ${variableKeys.join(", ")}
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    throw new Error(`Falha na análise da IA (HTTP ${res.status}): ${errText.slice(0, 200)}`);
+    console.error("[contract-ai] provedor recusou", res.status, errText.slice(0, 200));
+    throw new Error(res.status === 401 || res.status === 403 ? "A chave de IA foi recusada. Avise o suporte da plataforma." : `O serviço de IA não respondeu agora (HTTP ${res.status}). Tente de novo em alguns minutos.`);
   }
 
   const result = await res.json();

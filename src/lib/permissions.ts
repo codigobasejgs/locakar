@@ -17,6 +17,9 @@ const MATRIX: Record<OrgRole, Permission[]> = {
 
 export const can = (role: OrgRole | undefined, p: Permission) => Boolean(role && MATRIX[role]?.includes(p));
 
+/** Trabalho do dia (cobrar, baixar, aprovar pedido): operação ou financeiro. Somente leitura fica de fora. */
+export const DAILY_WORK: Permission[] = ["operate", "finance"];
+
 export const ROLE_LABEL: Record<OrgRole, string> = {
   owner: "Proprietário",
   admin: "Administrador",

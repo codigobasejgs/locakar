@@ -1,3 +1,4 @@
+import { docKind, isAlnumCNPJ, normalizeDoc } from "./utils";
 /**
  * Gateways de link de pagamento (Mercado Pago, PagBank, Pagar.me/Stone) — regras puras, sem rede.
  * Cada cobrança é uma tentativa em payment_transactions (id = referência enviada ao gateway).
@@ -68,7 +69,8 @@ export interface LinkInput {
 }
 
 const digits = (v?: string | null) => (v ?? "").replace(/\D/g, "");
-const cpfOk = (v?: string | null) => digits(v).length === 11 || digits(v).length === 14;
+/** Só documento numérico segue: PagBank e Pagar.me não confirmam CNPJ com letras (o pagador preenche no checkout). */
+const numericDoc = (v?: string | null) => (docKind(v) && !isAlnumCNPJ(v) ? normalizeDoc(v) : "");
 const phoneParts = (v?: string | null) => {
   let d = digits(v);
   if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
@@ -101,12 +103,12 @@ export function mercadoPagoPreference(i: LinkInput) {
 export function pagBankCheckout(i: LinkInput) {
   check(i);
   const phone = phoneParts(i.customer.phone);
-  const full = Boolean(i.customer.name && i.customer.email && cpfOk(i.customer.cpf) && phone);
+  const full = Boolean(i.customer.name && i.customer.email && numericDoc(i.customer.cpf) && phone);
   return {
     reference_id: i.txId,
     expiration_date: i.expiresAt,
     customer_modifiable: true,
-    ...(full ? { customer: { name: i.customer.name!.slice(0, 120), email: i.customer.email, tax_id: digits(i.customer.cpf), phone: { country: "+55", area: phone!.area, number: phone!.number } } } : {}),
+    ...(full ? { customer: { name: i.customer.name!.slice(0, 120), email: i.customer.email, tax_id: numericDoc(i.customer.cpf), phone: { country: "+55", area: phone!.area, number: phone!.number } } } : {}),
     items: [{ reference_id: i.txId, name: i.title.slice(0, 100), quantity: 1, unit_amount: i.cents }],
     payment_methods: [{ type: "PIX" }, { type: "CREDIT_CARD" }, { type: "BOLETO" }],
     redirect_url: i.returnUrl,
@@ -119,7 +121,7 @@ export function pagBankCheckout(i: LinkInput) {
 /** Pagar.me: link de um pedido só (max_paid_sessions = 1); order_code = id da tentativa. */
 export function pagarmeLink(i: LinkInput) {
   check(i);
-  const doc = digits(i.customer.cpf);
+  const doc = numericDoc(i.customer.cpf);
   return {
     is_building: false,
     type: "order",

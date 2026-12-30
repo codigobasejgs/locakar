@@ -1,10 +1,11 @@
+import { DAILY_WORK } from "@/lib/permissions";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { COMPANY } from "@/lib/company";
 import { FUEL_LABEL } from "@/lib/contract";
 import { PLATFORM } from "@/lib/platform";
 import { contractPdf, inspectionPdf } from "@/lib/pdf";
 import { emailLayout, sendEmail } from "@/lib/server/email";
 import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
+import { pdfIssuer } from "@/lib/server/org-logo";
 import { plainText } from "@/lib/push-events";
 import { sendCharge } from "@/lib/server/charge";
 import { loadSettings, sendPushToClient, serviceDb } from "@/lib/server/push";
@@ -54,7 +55,8 @@ export const maxDuration = 60;
 // Links do sistema (assinatura, app) usam o endereço da plataforma; o rodapé do WhatsApp segue com a locadora.
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || PLATFORM.siteUrl).replace(/\/+$/, "");
 const first = (name: string) => name.split(" ")[0];
-const WA_FOOTER = `\n\n_${COMPANY.name} · ${COMPANY.site}_`;
+/** Rodapé com a locadora DONA da mensagem, nunca com a marca de outra. */
+const waFooter = () => { const b = brand(); return `\n\n_${b.name}${b.site ? ` · ${b.site.replace(/^https?:\/\//, "")}` : ""}_`; };
 
 async function deliver(db: SupabaseClient, m: Message, replyTo?: string) {
   const sent: string[] = [];
@@ -69,7 +71,7 @@ async function deliver(db: SupabaseClient, m: Message, replyTo?: string) {
   }
   const waBase = { kind: m.kind, phone: m.client.phone, rentalId: m.rentalId, fineId: m.fineId, contractId: m.contractId };
   const [firstDoc, ...moreDocs] = m.attachments ?? [];
-  const wa = await sendWhatsApp(db, { ...waBase, text: m.whatsapp + WA_FOOTER, document: firstDoc });
+  const wa = await sendWhatsApp(db, { ...waBase, text: m.whatsapp + waFooter(), document: firstDoc });
   if (wa.ok) for (const document of moreDocs) await sendWhatsApp(db, { ...waBase, text: document.filename.startsWith("contrato") ? "📄 Contrato assinado" : "📄 Documento", document });
   if (wa.ok) sent.push(`WhatsApp ${m.client.phone}`);
   else if (wa.error !== "WhatsApp não configurado.") errors.push(`WhatsApp: ${wa.error}`);
@@ -90,7 +92,7 @@ async function deliver(db: SupabaseClient, m: Message, replyTo?: string) {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const { supabase } = await requireStaff();
+    const { supabase } = await requireStaff(DAILY_WORK);
     const body = (await request.json()) as Body;
 
     const one = async <T,>(table: string, id: string) => {
@@ -122,7 +124,7 @@ export const POST = scoped(async function POST(request: Request) {
           intro: `Se você recebeu esta mensagem, o envio de e-mails da ${brand().name} está funcionando.`,
           rows: [["Enviado em", new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" })]],
         }),
-      });
+      }).catch((e: Error) => { throw new HttpError(422, e.message); }); // o motivo do provedor é o que resolve o problema
       return Response.json({ ok: true, to });
     }
 
@@ -143,7 +145,7 @@ export const POST = scoped(async function POST(request: Request) {
       const client = await one<Client>("clients", rental.clientId);
       const url = `${siteUrl()}/assinar/${contract.token}`;
       const until = formatDate(contract.expiresAt?.slice(0, 10));
-      return respond({
+      return await respond({
         kind: "contract_signature",
         client: { ...client, email: contract.clientEmail ?? client.email },
         clientUrl: `/assinar/${contract.token}`,
@@ -170,19 +172,19 @@ export const POST = scoped(async function POST(request: Request) {
       const attachments = [
         {
           filename: `${delivery ? "termo-de-entrega" : "termo-de-devolucao"}-${vehicle.plate}.pdf`,
-          content: await inspectionPdf(body.kind, inspection, { clientName: client.name, vehicle: vehicle.name, plate: vehicle.plate }),
+          content: await inspectionPdf(body.kind, inspection, { clientName: client.name, vehicle: vehicle.name, plate: vehicle.plate }, await pdfIssuer()),
         },
       ];
       if (delivery) {
         const { data } = await supabase.from("contracts").select("*").eq("rental_id", rental.id).eq("status", "signed").order("signed_at", { ascending: false }).limit(1);
         if (data?.[0]) {
           const contract = fromRow<Contract>(data[0]);
-          attachments.push({ filename: `contrato-locakar-${contract.id.slice(0, 8)}.pdf`, content: await contractPdf(contract) });
+          attachments.push({ filename: `contrato-${contract.id.slice(0, 8)}.pdf`, content: await contractPdf(contract, await pdfIssuer()) });
         }
       }
       const at = new Date(inspection.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo" });
       const damages = inspection.items.filter((i) => !i.ok).length;
-      return respond({
+      return await respond({
         kind: body.kind,
         client,
         rentalId: rental.id,
@@ -248,7 +250,7 @@ export const POST = scoped(async function POST(request: Request) {
       const client = await one<Client>("clients", rental.clientId);
       const vehicle = await one<FleetVehicle>("vehicles", rental.vehicleId);
       const week = rental.receipts.indexOf(receipt) + 1;
-      return respond({
+      return await respond({
         kind: "receipt",
         client,
         rentalId: rental.id,
@@ -273,7 +275,7 @@ export const POST = scoped(async function POST(request: Request) {
       if (!fine.clientId) throw new HttpError(422, "A multa não está vinculada a um locatário.");
       const client = await one<Client>("clients", fine.clientId);
       const vehicle = await one<FleetVehicle>("vehicles", fine.vehicleId);
-      return respond({
+      return await respond({
         kind: "fine",
         client,
         fineId: fine.id,
@@ -315,7 +317,7 @@ export const POST = scoped(async function POST(request: Request) {
       const client = await one<Client>("clients", reservation.clientId);
       const vehicle = await one<FleetVehicle>("vehicles", reservation.vehicleId);
       const statusLabel = reservation.status === "confirmed" ? "confirmada" : reservation.status === "cancelled" ? "cancelada" : "registrada";
-      return respond({
+      return await respond({
         kind: "reservation",
         client,
         subject: `Reserva ${statusLabel} — ${vehicle.name} — ${brand().name}`,
@@ -342,7 +344,7 @@ export const POST = scoped(async function POST(request: Request) {
       if (!data?.[0]) throw new HttpError(422, "Este veículo não está com nenhum cliente no momento.");
       const rental = fromRow<Rental>(data[0]);
       const client = await one<Client>("clients", rental.clientId);
-      return respond({
+      return await respond({
         kind: "maintenance",
         client,
         rentalId: rental.id,

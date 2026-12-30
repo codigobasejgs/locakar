@@ -1,6 +1,7 @@
 import { DEFAULT_INFINITEPAY } from "./infinitepay";
 import type {
   CompanySettings,
+  DesignationStatus,
   ExpenseCategory,
   FineStatus,
   MaintenanceStatus,
@@ -24,6 +25,7 @@ export const ROUTES = {
   expenses: "/admin/expenses",
   maintenance: "/admin/maintenance",
   fines: "/admin/fines",
+  drivers: "/admin/condutores",
   notes: "/admin/notes",
   finance: "/admin/finance",
   payments: "/admin/pagamentos",
@@ -82,6 +84,14 @@ export const FINE_STATUS: StatusMap<FineStatus> = {
   contested: { label: "Contestada", tone: "brand" },
 };
 
+export const DESIGNATION_STATUS: StatusMap<DesignationStatus> = {
+  pending: { label: "Pendente", tone: "warning" },
+  requested: { label: "Solicitada", tone: "info" },
+  approved: { label: "Regular", tone: "success" },
+  rejected: { label: "Recusada", tone: "danger" },
+  ended: { label: "Encerrada", tone: "neutral" },
+};
+
 export const MAINTENANCE_STATUS: StatusMap<MaintenanceStatus> = {
   scheduled: { label: "Agendada", tone: "info" },
   pending: { label: "Pendente", tone: "warning" },
@@ -102,8 +112,17 @@ export const PAYMENT_STATE: StatusMap<PaymentState> = {
 };
 
 export const EXPENSE_CATEGORY: Record<ExpenseCategory, string> = {
+  maintenance: "Manutenção",
+  parts: "Peças e pneus",
+  fuel: "Combustível",
+  insurance: "Seguro",
+  taxes: "IPVA e impostos",
+  documents: "Documentação",
+  cleaning: "Lavagem",
+  tracking: "Rastreador",
   recurring: "Recorrentes",
   misc: "Diversas",
+  other: "Outras",
 };
 
 /* ---------- Listas de opções (validações da planilha) ---------- */
@@ -161,6 +180,9 @@ export const DEFAULT_SETTINGS: CompanySettings = {
   notifyFines: true,
   notifyMaintenance: true,
   notifyReceipts: true,
+  fineDueDays: 7,
+  fineReminderDay: 5,
+  maintenanceNoticeDays: 5,
   push: { enabled: true, categories: {} },
   alerts: { email: "", phone: "", daily: true, instant: true },
   pix: { key: "", keyType: "cnpj", name: "", city: "" },

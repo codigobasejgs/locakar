@@ -26,18 +26,20 @@ export async function serverSupabase() {
 /**
  * Garante que quem chama é da equipe de uma locadora e fixa a locadora da requisição (setOrg).
  * Locadora e papel vêm do banco (memberships + locadora ativa), nunca do request.
- * `permission`: exige a permissão do papel (ex.: "settings" só dono/administrador).
+ * `permission`: exige a permissão do papel (ex.: "settings" só dono/administrador). Lista = basta uma delas.
+ * Rota que GRAVA sempre informa a permissão: o cliente de serviço ignora o RLS e o papel só é conferido aqui.
  * Locadora suspensa/cancelada: só leitura.
  */
-export async function requireStaff(permission?: Permission) {
+export async function requireStaff(permission?: Permission | Permission[]) {
   const supabase = await serverSupabase();
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims?.sub) throw new HttpError(401, "Sessão expirada. Entre novamente.");
   const { data: m, error } = await supabase.rpc("current_membership");
   const membership = m as { organization_id: string; role: OrgRole; status: OrgStatus } | null;
   if (error || !membership?.organization_id) throw new HttpError(403, "Sem permissão.");
-  if (permission && !can(membership.role, permission)) throw new HttpError(403, "Seu perfil não tem permissão para esta ação.");
-  if (permission && permission !== "read" && (membership.status === "suspended" || membership.status === "cancelled")) {
+  const needs = permission ? [permission].flat() : [];
+  if (needs.length && !needs.some((p) => can(membership.role, p))) throw new HttpError(403, "Seu perfil não tem permissão para esta ação.");
+  if (needs.some((p) => p !== "read") && (membership.status === "suspended" || membership.status === "cancelled")) {
     throw new HttpError(402, "Locadora suspensa. Regularize a assinatura para voltar a operar.");
   }
   const userId = data.claims.sub as string;
@@ -52,6 +54,7 @@ export async function requireStaff(permission?: Permission) {
     userId,
     orgId: membership.organization_id,
     role: membership.role,
+    status: membership.status,
     email: typeof data.claims.email === "string" ? data.claims.email : undefined,
   };
 }

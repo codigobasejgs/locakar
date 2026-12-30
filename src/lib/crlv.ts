@@ -79,8 +79,12 @@ export function crlvLayoutText(items: CrlvTextItem[]): string {
 
 export const crlvFields = (parsed: Partial<ParsedCrlv>) => Object.entries(parsed).filter(([k,v]) => k !== "rawText" && k !== "name" && v !== undefined && v !== "").map(([k]) => k);
 
-/** PDF textual via PDF.js; fotos/PDF escaneado via OCR local. Documentos nunca saem do navegador. */
-export async function parseCrlvPdf(file: File | ArrayBuffer | Uint8Array, options: { signal?: AbortSignal; onProgress?: (message: string) => void } = {}): Promise<ParsedCrlv> {
+interface ReadOptions { signal?: AbortSignal; onProgress?: (message: string) => void }
+/**
+ * Texto do documento: PDF textual via PDF.js; foto ou PDF escaneado via OCR local. Documentos nunca saem do navegador.
+ * `enough` diz se o texto da página já serve; quando não serve, a página passa pelo OCR.
+ */
+export async function documentText(file: File | ArrayBuffer | Uint8Array, enough: (text: string) => boolean, options: ReadOptions = {}): Promise<string> {
   const bytes = file instanceof Uint8Array ? file : typeof File !== "undefined" && file instanceof File ? new Uint8Array(await file.arrayBuffer()) : new Uint8Array(file as ArrayBuffer);
   if (!bytes.length || bytes.length > 15 * 1024 * 1024) throw new Error("Selecione um PDF, JPG ou PNG de até 15 MB.");
   const pdf = new TextDecoder().decode(bytes.slice(0,5)) === "%PDF-";
@@ -115,8 +119,8 @@ export async function parseCrlvPdf(file: File | ArrayBuffer | Uint8Array, option
           check(); const page = await doc.getPage(n); const content = await page.getTextContent();
           const positioned = content.items.filter((i): i is typeof i & CrlvTextItem => "str" in i && "transform" in i);
           const layoutText = crlvLayoutText(positioned);
-          const pageText = crlvFields(parseCrlvText(layoutText)).length >= 2 ? layoutText : positioned.map(i => i.str).join("\n");
-          if (crlvFields(parseCrlvText(pageText)).length >= 2) text += "\n" + pageText;
+          const pageText = enough(layoutText) ? layoutText : positioned.map(i => i.str).join("\n");
+          if (enough(pageText)) text += "\n" + pageText;
           else {
             const viewport = page.getViewport({ scale: 1.8 });
             if (viewport.width * viewport.height > 12_000_000) throw new Error("Página muito grande para leitura segura.");
@@ -127,8 +131,12 @@ export async function parseCrlvPdf(file: File | ArrayBuffer | Uint8Array, option
         }
       } finally { options.signal?.removeEventListener("abort", stop); await task.destroy(); }
     } else text = await recognize(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: png ? "image/png" : "image/jpeg" }));
-    check(); const parsed = parseCrlvText(text);
-    if (!crlvFields(parsed).length) throw new Error("Não foi possível identificar campos do CRLV. Use uma imagem legível ou preencha manualmente.");
-    return { ...parsed, rawText: "" }; // Texto integral não persiste nem vai a logs.
+    check(); return text;
   } finally { window.clearTimeout(deadline); options.signal?.removeEventListener("abort", abort); await ocr?.terminate().catch(() => {}); }
+}
+
+export async function parseCrlvPdf(file: File | ArrayBuffer | Uint8Array, options: ReadOptions = {}): Promise<ParsedCrlv> {
+  const parsed = parseCrlvText(await documentText(file, (t) => crlvFields(parseCrlvText(t)).length >= 2, options));
+  if (!crlvFields(parsed).length) throw new Error("Não foi possível identificar campos do CRLV. Use uma imagem legível ou preencha manualmente.");
+  return { ...parsed, rawText: "" }; // Texto integral não persiste nem vai a logs.
 }

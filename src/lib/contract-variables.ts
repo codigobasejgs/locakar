@@ -2,7 +2,7 @@
  * Catálogo estrito de variáveis LOCAKAR para preenchimento de contratos.
  * A IA pode sugerir somente as variáveis listadas aqui; qualquer outra é rejeitada.
  */
-import { formatCurrency, formatDate, formatNumber, maskCEP, maskCNPJ, maskCPF, maskPhone, maskPlate } from "./utils";
+import { formatCurrency, formatDate, formatNumber, maskCEP, maskCPF, maskPhone, maskPlate, maskCpfCnpj } from "./utils";
 
 export interface ContractVariableDef {
   key: string;
@@ -56,7 +56,7 @@ export const CONTRACT_VARIABLES: Record<string, ContractVariableDef> = {
   // Empresa
   "company.name": { key: "company.name", label: "Razão social da locadora", group: "Empresa", description: "Nome jurídico da locadora", required: true },
   // Locador pessoa física informa CPF no mesmo campo: 11 dígitos formata como CPF.
-  "company.document": { key: "company.document", label: "CPF/CNPJ da locadora", group: "Empresa", description: "CPF ou CNPJ da locadora", required: true, formatter: (v) => (String(v ?? "").replace(/\D/g, "").length === 11 ? maskCPF : maskCNPJ)(String(v ?? "")) },
+  "company.document": { key: "company.document", label: "CPF/CNPJ da locadora", group: "Empresa", description: "CPF ou CNPJ da locadora", required: true, formatter: (v) => maskCpfCnpj(String(v ?? "")) },
   "company.address": { key: "company.address", label: "Endereço da locadora", group: "Empresa", description: "Sede da empresa", required: true },
   "company.signerName": { key: "company.signerName", label: "Representante legal", group: "Empresa", description: "Nome do responsável que assina", required: true },
   "company.city": { key: "company.city", label: "Cidade da locadora / Foro", group: "Empresa", description: "Comarca de foro eleita", required: true },

@@ -21,9 +21,12 @@ export function busyVehicleIds(rentals: readonly { id?: string; vehicleId: strin
   return new Set(rentals.filter((r) => r.id !== exceptRentalId && isOngoing(r.status)).map((r) => r.vehicleId));
 }
 
-/** Clientes com locação em curso (mesma regra dos veículos): somem do seletor de nova locação. */
-export function busyClientIds(rentals: readonly { id?: string; clientId: string; status?: string }[], exceptRentalId?: string) {
-  return new Set(rentals.filter((r) => r.id !== exceptRentalId && isOngoing(r.status)).map((r) => r.clientId));
+/**
+ * Clientes com locação em curso (mesma regra dos veículos): somem do seletor de nova locação.
+ * `companies`: empresas pagadoras (módulo Empresas ligado) podem ter vários carros ao mesmo tempo.
+ */
+export function busyClientIds(rentals: readonly { id?: string; clientId: string; status?: string }[], exceptRentalId?: string, companies?: ReadonlySet<string>) {
+  return new Set(rentals.filter((r) => r.id !== exceptRentalId && isOngoing(r.status) && !companies?.has(r.clientId)).map((r) => r.clientId));
 }
 
 /**

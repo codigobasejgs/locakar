@@ -1,3 +1,4 @@
+import { carImage } from "@/lib/vehicle-image";
 import { addDays, formatCurrency, formatDate, todaySP } from "@/lib/utils";
 import { notifyClientSubmission, notifyStaff, serviceDb } from "@/lib/server/push";
 import { HttpError } from "@/lib/server/supabase";
@@ -35,7 +36,7 @@ export const GET = tenantRoute(async (_request, { db, clientId }) => {
         vehicleId: r.vehicle_id,
         vehicleName: v?.name ?? "Veículo",
         vehicleCategory: v?.category ?? "—",
-        vehicleImage: v?.image ?? null,
+        vehicleImage: v ? carImage(v.image) : null,
         startDate: r.start_date,
         endDate: r.end_date,
         planType: r.plan_type,
@@ -95,6 +96,10 @@ export const POST = tenantRoute(async (request, { db, clientId, ip }) => {
   // Busca o veículo escolhido
   const { data: vehicle } = await admin.from("vehicles").select("id,name,daily_rate,weekly_rate,status").eq("id", vehicleId).maybeSingle();
   if (!vehicle || vehicle.status === "sold") throw new HttpError(404, "Veículo não encontrado ou indisponível.");
+
+  // Reenvio do mesmo pedido (toque duplo, resposta perdida): devolve o que já existe em vez de criar outro.
+  const { data: same } = await admin.from("rental_requests").select("id").eq("client_id", clientId).eq("vehicle_id", vehicleId).eq("start_date", startDate).eq("end_date", endDate).eq("status", "pending").limit(1).maybeSingle();
+  if (same) return { ok: true, id: same.id, duplicate: true };
 
   // Checa se já existe solicitação pendente do mesmo cliente
   const { count } = await admin.from("rental_requests").select("id", { count: "exact", head: true }).eq("client_id", clientId).eq("status", "pending");

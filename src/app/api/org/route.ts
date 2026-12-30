@@ -5,6 +5,7 @@ import { INVITABLE_ROLES, type Permission } from "@/lib/permissions";
 import { globalDb, loadOrg, scoped, siteUrl } from "@/lib/server/org-context";
 import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
 import type { OrgBranding, OrgRole, OrgTexts } from "@/types";
+import { normalizeDoc } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -28,16 +29,18 @@ function checkImage(bytes: Uint8Array): "png" | "jpg" | "webp" {
 
 export const GET = scoped(async function GET() {
   try {
-    const { orgId, role } = await requireStaff("read");
+    const { orgId, role, supabase } = await requireStaff("read");
     const org = await loadOrg(orgId);
     if (!org) throw new HttpError(404, "Locadora não encontrada.");
     const db = globalDb();
-    const [{ data: members }, { data: invites }, { data: sub }] = await Promise.all([
+    const [{ data: members }, { data: invites }, { data: sub }, { data: people }] = await Promise.all([
       db.from("memberships").select("user_id, role, created_at").eq("organization_id", orgId),
       db.from("organization_invites").select("id, email, role, created_at, expires_at, accepted_at, revoked_at").eq("organization_id", orgId).order("created_at", { ascending: false }).limit(20),
       db.from("subscriptions").select("plan_id, trial_ends_at, current_period_end, plans(name, entitlements)").eq("organization_id", orgId).maybeSingle(),
+      supabase.rpc("team_members"),
     ]);
-    return Response.json({ org, role, members: members ?? [], invites: invites ?? [], subscription: sub ?? null });
+    const emails = new Map(((people ?? []) as { user_id: string; email: string }[]).map((p) => [p.user_id, p.email]));
+    return Response.json({ org, role, members: (members ?? []).map((m) => ({ ...m, email: emails.get(m.user_id as string) ?? null })), invites: invites ?? [], subscription: sub ?? null });
   } catch (e) {
     return errorResponse(e);
   }
@@ -75,7 +78,7 @@ export const POST = scoped(async function POST(request: Request) {
       const patch = {
         name: String(body.name || "").trim().slice(0, 80),
         legal_name: body.legalName ? String(body.legalName).trim().slice(0, 120) : null,
-        document: body.document ? String(body.document).replace(/\D/g, "").slice(0, 14) : null,
+        document: body.document ? normalizeDoc(String(body.document)).slice(0, 14) : null,
         email: body.email ? String(body.email).trim().slice(0, 100) : null,
         phone: body.phone ? String(body.phone).replace(/\D/g, "").slice(0, 15) : null,
         whatsapp: body.whatsapp ? String(body.whatsapp).replace(/\D/g, "").slice(0, 15) : null,
@@ -151,8 +154,9 @@ export const POST = scoped(async function POST(request: Request) {
       await requireStaff("team" as Permission);
       const targetUser = String(body.userId || "");
       if (targetUser === userId) throw new HttpError(400, "Você não pode remover seu próprio acesso.");
-      const { error } = await db.from("memberships").delete().eq("organization_id", orgId).eq("user_id", targetUser);
-      if (error) throw new HttpError(500, error.message);
+      const { data: gone, error } = await db.from("memberships").delete().eq("organization_id", orgId).eq("user_id", targetUser).neq("role", "owner").select("user_id");
+      if (error) throw new HttpError(500, "Não foi possível remover agora. Tente de novo.");
+      if (!gone?.length) throw new HttpError(409, "Este acesso não pode ser removido: é o proprietário ou já saiu da equipe.");
       return Response.json({ ok: true });
     }
 
@@ -161,8 +165,15 @@ export const POST = scoped(async function POST(request: Request) {
       const tables = ["vehicles", "clients", "rentals", "reservations", "expenses", "maintenance", "fines", "notes", "contracts", "settings"];
       const dump: Record<string, unknown> = { exported_at: new Date().toISOString(), organization_id: orgId };
       for (const t of tables) {
-        const { data } = await db.from(t).select("*").eq("organization_id", orgId);
-        dump[t] = data ?? [];
+        // O banco devolve no máximo 1.000 linhas por consulta: segue até o fim. Falha interrompe em vez de entregar cópia incompleta.
+        const rows: unknown[] = [], key = t === "settings" ? "organization_id" : "id";
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await db.from(t).select("*").eq("organization_id", orgId).order(key).range(from, from + 999);
+          if (error) throw new HttpError(503, "Não foi possível reunir todos os dados agora. Tente de novo em instantes.");
+          rows.push(...(data ?? []));
+          if ((data ?? []).length < 1000) break;
+        }
+        dump[t] = rows;
       }
       return Response.json({ ok: true, dump });
     }

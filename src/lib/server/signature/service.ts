@@ -1,4 +1,5 @@
 import "server-only";
+import { pdfIssuer } from "@/lib/server/org-logo";
 import { createHash } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { contractPdf } from "@/lib/pdf";
@@ -156,7 +157,7 @@ export async function contractFile(db: SupabaseClient, contract: Contract): Prom
   // Locadora com modelo próprio: contrato antigo, gerado com o texto do sistema, não vai para assinatura.
   const { count } = await db.from("contract_templates").select("id", { count: "exact", head: true });
   if (count) throw new HttpError(409, "Este contrato foi gerado com o texto padrão do sistema, não com o modelo da locadora. Cancele-o e gere um novo contrato.");
-  return { bytes: await contractPdf(contract, { name: brand().name, legalName: brand().legalName }), ext: "pdf", contentType: "application/pdf" };
+  return { bytes: await contractPdf(contract, await pdfIssuer()), ext: "pdf", contentType: "application/pdf" };
 }
 
 export async function sendContract(contractId: string, actorId: string, ip: string | null, providerOverride?: SignatureProvider) {

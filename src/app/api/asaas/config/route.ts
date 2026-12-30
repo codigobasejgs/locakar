@@ -1,3 +1,4 @@
+import type { Permission } from "@/lib/permissions";
 import { ASAAS_METHODS, last4, validateApiKey, type AsaasEnvironment } from "@/lib/asaas";
 import { encryptSecret, hasMasterKey, newWebhookToken, tokenHash } from "@/lib/server/asaas-crypto";
 import { ASAAS_WEBHOOK_EVENTS, AsaasError, apiKeyFor, asaasFetch, envCols, loadAsaasConfig, publicConfig, webhookUrl } from "@/lib/server/asaas";
@@ -14,8 +15,8 @@ import { brand, scoped } from "@/lib/server/org-context";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-async function staff() {
-  const { supabase } = await requireStaff();
+async function staff(permission: Permission | Permission[]) {
+  const { supabase } = await requireStaff(permission);
   const { data } = await supabase.auth.getClaims();
   return data!.claims.sub as string;
 }
@@ -33,7 +34,7 @@ const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
 export const GET = scoped(async function GET() {
   try {
-    await staff();
+    await staff("read");
     const db = serviceDb();
     return Response.json(publicConfig(await loadAsaasConfig(db)), noStore);
   } catch (e) {
@@ -43,7 +44,7 @@ export const GET = scoped(async function GET() {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const operator = await staff();
+    const operator = await staff("integrations");
     const ip = clientIp(request);
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const db = serviceDb();

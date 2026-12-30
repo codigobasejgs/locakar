@@ -8,7 +8,7 @@ import { hasPlanFeature } from "@/lib/server/plan";
 import { notifyStaff, serviceDb } from "@/lib/server/push";
 import { isWhatsAppEnabled, whatsAppInstance } from "@/lib/server/whatsapp";
 import { replyWithAi } from "@/lib/server/whatsapp-ai";
-import { evolutionMedia, recordMessage, sendEvolutionCard, sendText, updateConversation, verifyEvolutionHook } from "@/lib/server/whatsapp-inbox";
+import { botMayReply, evolutionMedia, recordMessage, sendEvolutionCard, sendText, updateConversation, verifyEvolutionHook } from "@/lib/server/whatsapp-inbox";
 import { isEvolutionButtonsActive, isHumanRequest, type CardLike } from "@/lib/whatsapp/evolution-cards";
 
 /** Passa a conversa para a equipe: modo Humano (robô pausado), aviso no sino e confirmação ao cliente. */
@@ -77,14 +77,16 @@ export const POST = scoped(async function POST(request: Request) {
 
       const saved = await recordMessage({ provider: "evolution", key: m.key, message: m.message, pushName: m.pushName, timestamp: m.messageTimestamp });
       if (!saved || m.key.fromMe || saved.mode === "human" || !cfg?.customer_bot_enabled || route?.to !== "customer") continue;
-      const send = async (text: string) => { await sendText("evolution", jid, text); };
+      // Conferido no instante do envio: se alguém assumiu a conversa enquanto a resposta era preparada, o robô se cala.
+      const send = async (text: string) => { if (await botMayReply("evolution", jid)) await sendText("evolution", jid, text); };
+      const sendAsHandOff = async (text: string) => { await sendText("evolution", jid, text); };
       const { data: s } = await db.from("customer_bot_sessions").select("data").eq("phone", route.phone).maybeSingle();
       const sessionData = (s?.data as { opts?: unknown } | null) ?? null;
       const numbered = Array.isArray(sessionData?.opts) ? (sessionData.opts as string[]) : [];
       const ev = parseMessage(m.message, numbered);
       if (ev.kind === "ignored") continue;
       if (isHumanRequest(ev)) {
-        jobs.push(() => handOffToHuman(jid, route.phone, m.pushName ?? null, (card) => send(card.text)));
+        jobs.push(() => handOffToHuman(jid, route.phone, m.pushName ?? null, (card) => sendAsHandOff(card.text)));
         continue;
       }
       const native = isEvolutionButtonsActive(cfg.evolution_interactive, cfg.evolution_test_phones, saved.phone ?? route.phone);
@@ -93,7 +95,7 @@ export const POST = scoped(async function POST(request: Request) {
       } else if (saved.mode === "buttons" || saved.mode === "ai") {
         jobs.push(async () => {
           const media = ev.kind === "image" || ev.kind === "document" ? await evolutionMedia(m.key!, m.message, m.message?.base64) : undefined;
-          await runCustomerBot(ev, route.phone, cfg, { media, emailOtp: true, evolutionHandoff: native, transport: (card) => sendEvolutionCard(jid, card, native).then(() => undefined) });
+          await runCustomerBot(ev, route.phone, cfg, { media, emailOtp: true, evolutionHandoff: native, transport: async (card) => { if (await botMayReply("evolution", jid)) await sendEvolutionCard(jid, card, native); } });
         });
       }
     }

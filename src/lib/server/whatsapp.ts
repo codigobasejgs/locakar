@@ -49,7 +49,7 @@ export interface OutgoingWhatsApp {
  * Envia texto e registra no mesmo histórico dos e-mails (email_log, destino "whatsapp:<número>").
  * Não lança erro: WhatsApp é canal complementar e não deve bloquear a operação principal.
  */
-export async function sendWhatsApp(db: SupabaseClient, msg: OutgoingWhatsApp): Promise<{ ok: boolean; error?: string }> {
+export async function sendWhatsApp(db: SupabaseClient, msg: OutgoingWhatsApp): Promise<{ ok: boolean; error?: string; /** Sem resposta do servidor: pode ter chegado. Não repetir sozinho. */ uncertain?: boolean }> {
   if (!isWhatsAppEnabled()) return { ok: false, error: "WhatsApp não configurado." };
   const number = toWhatsAppNumber(msg.phone);
   if (!number) return { ok: false, error: "Telefone do cliente inválido para WhatsApp." };
@@ -58,6 +58,7 @@ export async function sendWhatsApp(db: SupabaseClient, msg: OutgoingWhatsApp): P
   const instance = whatsAppInstance();
   let error: string | undefined;
   let providerId: string | undefined;
+  let uncertain = false;
   try {
     const doc = msg.document ?? msg.image;
     const media = msg.document
@@ -83,7 +84,8 @@ export async function sendWhatsApp(db: SupabaseClient, msg: OutgoingWhatsApp): P
         : typeof detail === "string" ? detail : JSON.stringify(detail).slice(0, 200);
     } else providerId = json?.key?.id;
   } catch (e) {
-    error = (e as Error).name === "TimeoutError" ? "Servidor do WhatsApp não respondeu." : (e as Error).message;
+    uncertain = (e as Error).name === "TimeoutError";
+    error = uncertain ? "Servidor do WhatsApp não respondeu." : (e as Error).message;
   }
 
   await db.from("email_log").insert({
@@ -98,5 +100,5 @@ export async function sendWhatsApp(db: SupabaseClient, msg: OutgoingWhatsApp): P
     status: error ? "failed" : "sent",
     error: error ?? null,
   });
-  return error ? { ok: false, error } : { ok: true };
+  return error ? { ok: false, error, ...(uncertain ? { uncertain } : {}) } : { ok: true };
 }

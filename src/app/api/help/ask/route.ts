@@ -1,6 +1,6 @@
 import "server-only";
 import { articles } from "@/help";
-import { canReadArticle } from "@/help/access";
+import { canReadArticle, featureAvailable } from "@/help/access";
 import { ASSISTANT_INSTRUCTIONS, NOT_FOUND, articleContext } from "@/help/assistant";
 import { searchArticles } from "@/help/search";
 import { geminiText } from "@/lib/ai-output";
@@ -54,7 +54,7 @@ async function aiConfig() {
 /** GET: o assistente está disponível para esta locadora? */
 export const GET = scoped(async function GET() {
   try {
-    await requireStaff();
+    await requireStaff("read");
     return Response.json({ enabled: Boolean(await aiConfig()) });
   } catch (e) {
     return errorResponse(e);
@@ -63,7 +63,7 @@ export const GET = scoped(async function GET() {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const { role, orgId } = await requireStaff();
+    const { role, orgId } = await requireStaff("read");
     const { data: allowed } = await globalDb().rpc("hit_rate_limit", { p_key: `help-ask:${orgId}`, p_max: 30, p_window: "10 minutes" });
     if (!allowed) throw new HttpError(429, "Muitas perguntas seguidas. Aguarde alguns minutos.");
 
@@ -71,8 +71,9 @@ export const POST = scoped(async function POST(request: Request) {
     const question = String(body.question ?? "").replace(/\s+/g, " ").trim().slice(0, 300);
     if (question.length < 4) throw new HttpError(400, "Escreva sua dúvida.");
 
-    const access: HelpAccess = { audience: "admin", role, platformAdmin: false };
-    const found = searchArticles(articles.filter((a) => canReadArticle(a, access)), question).slice(0, 3).map((r) => r.article);
+    const { data: on } = await globalDb().from("org_modules").select("module").eq("organization_id", orgId).eq("enabled", true);
+    const access: HelpAccess = { audience: "admin", role, platformAdmin: false, modules: Object.fromEntries((on ?? []).map((m) => [`mod:${m.module}`, true])) };
+    const found = searchArticles(articles.filter((a) => canReadArticle(a, access) && featureAvailable(a, access)), question).slice(0, 3).map((r) => r.article);
     const sources = found.map((a) => ({ slug: a.slug, title: a.title }));
     if (!found.length) return Response.json({ answer: NOT_FOUND, sources: [] });
 

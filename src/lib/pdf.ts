@@ -2,11 +2,8 @@
  * PDFs oficiais enviados ao cliente (e-mail e WhatsApp): contrato assinado e termos de vistoria.
  * Gerados no servidor com pdf-lib (JS puro, sem navegador). Fontes padrão do PDF: acentos do português OK.
  */
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import type { Contract, Inspection } from "@/types";
-import { COMPANY } from "./company";
 import { FUEL_LABEL } from "./contract";
 import { formatCurrency, formatNumber } from "./utils";
 
@@ -34,35 +31,34 @@ const when = (iso?: string) =>
 const clean = (s: string) =>
   s.replace(/[  \t]/g, " ").replace(/[^\n\x20-\x7E\xA0-\xFF–—‘’“”•…]/g, "");
 
-let logo: Promise<Uint8Array | null> | undefined;
-const logoBytes = () =>
-  (logo ??= readFile(path.join(process.cwd(), "public/logos/locakar-logo-light.png")).then(
-    (b) => new Uint8Array(b),
-    () => null, // sem o arquivo, o cabeçalho usa o nome em texto
-  ));
-
 const pngFromDataUrl = (src?: string) =>
   src?.startsWith("data:image/png;base64,") ? Buffer.from(src.slice("data:image/png;base64,".length), "base64") : null;
 
 export interface PdfCompany {
   name: string;
   legalName?: string;
+  /** Cor da faixa do cabeçalho (#rrggbb). */
+  primary?: string;
+  /** Site e telefone, no rodapé. */
+  contact?: string;
+  /** Logo em PNG. Ausente = nome em texto. Nunca usar o de outra locadora. */
+  logo?: Uint8Array | null;
 }
 
-async function writer(opts: { title: string; subtitle: string; badge?: string; footer: string; author?: string }) {
+async function writer(opts: { title: string; subtitle: string; badge?: string; footer: string; by: PdfCompany }) {
   const doc = await PDFDocument.create();
   doc.setTitle(opts.title);
-  doc.setAuthor(opts.author || COMPANY.name);
-  doc.setCreator(opts.author || COMPANY.name);
-  doc.setProducer(opts.author || COMPANY.name);
+  doc.setAuthor(opts.by.name);
+  doc.setCreator(opts.by.name);
+  doc.setProducer(opts.by.name);
   doc.setLanguage("pt-BR");
   const f = {
     r: await doc.embedFont(StandardFonts.Helvetica),
     b: await doc.embedFont(StandardFonts.HelveticaBold),
     m: await doc.embedFont(StandardFonts.Courier),
   };
-  const bytes = await logoBytes();
-  const logoImg: PDFImage | null = bytes ? await doc.embedPng(bytes) : null;
+  const logoImg: PDFImage | null = opts.by.logo ? await doc.embedPng(opts.by.logo).catch(() => null) : null;
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(opts.by.primary ?? ""), stripe = hex ? rgb(parseInt(hex[1], 16) / 255, parseInt(hex[2], 16) / 255, parseInt(hex[3], 16) / 255) : C.brand, onStripe = hex && 0.299 * stripe.red + 0.587 * stripe.green + 0.114 * stripe.blue > 0.6 ? C.black : C.white;
   let page!: PDFPage;
   let y = 0;
 
@@ -73,19 +69,25 @@ async function writer(opts: { title: string; subtitle: string; badge?: string; f
     const top = A4[1];
     const H = 80;
     page.drawRectangle({ x: 0, y: top - H, width: A4[0], height: H, color: C.black });
-    page.drawRectangle({ x: 0, y: top - H - 3, width: A4[0], height: 3, color: C.brand });
+    page.drawRectangle({ x: 0, y: top - H - 3, width: A4[0], height: 3, color: stripe });
     if (logoImg) {
       const s = logoImg.scaleToFit(112, 56);
       page.drawImage(logoImg, { x: M, y: top - H / 2 - s.height / 2, ...s });
-    } else page.drawText(COMPANY.name, { x: M, y: top - H / 2 - 7, size: 20, font: f.b, color: C.white });
+    } else {
+      // Nome longo não invade o título do documento.
+      let name = clean(opts.by.name), size = 20;
+      while (size > 11 && f.b.widthOfTextAtSize(name, size) > 230) size--;
+      while (name.length > 4 && f.b.widthOfTextAtSize(name, size) > 230) name = `${name.slice(0, -2).trimEnd()}…`;
+      page.drawText(name, { x: M, y: top - H / 2 - 7, size, font: f.b, color: C.white });
+    }
     const title = clean(opts.title);
     const sub = clean(opts.subtitle);
     page.drawText(title, { x: right(title, f.b, 13), y: top - 32, size: 13, font: f.b, color: C.white });
     page.drawText(sub, { x: right(sub, f.r, 8.5), y: top - 47, size: 8.5, font: f.r, color: C.light });
     if (opts.badge) {
       const bw = f.b.widthOfTextAtSize(opts.badge, 7) + 14;
-      page.drawRectangle({ x: M + W - bw, y: top - 68, width: bw, height: 14, color: C.brand });
-      page.drawText(opts.badge, { x: M + W - bw + 7, y: top - 63.5, size: 7, font: f.b, color: C.white });
+      page.drawRectangle({ x: M + W - bw, y: top - 68, width: bw, height: 14, color: stripe });
+      page.drawText(opts.badge, { x: M + W - bw + 7, y: top - 63.5, size: 7, font: f.b, color: onStripe });
     }
     y = top - H - 28;
   };
@@ -139,7 +141,7 @@ async function writer(opts: { title: string; subtitle: string; badge?: string; f
   const section = (title: string) => {
     ensure(48);
     y -= 6;
-    page.drawRectangle({ x: M, y: y - 13, width: 3, height: 13, color: C.brand });
+    page.drawRectangle({ x: M, y: y - 13, width: 3, height: 13, color: stripe });
     page.drawText(clean(title), { x: M + 10, y: y - 10.5, size: 10.5, font: f.b, color: C.ink });
     y -= 20;
     page.drawLine({ start: { x: M, y }, end: { x: M + W, y }, thickness: 0.6, color: C.line });
@@ -194,7 +196,7 @@ async function writer(opts: { title: string; subtitle: string; badge?: string; f
       page.drawLine({ start: { x, y: y - 66 }, end: { x: x + colW, y: y - 66 }, thickness: 0.8, color: C.ink });
       const name = clean(s.name);
       page.drawText(name, { x: center(name, f.b, 9.5, x), y: y - 80, size: 9.5, font: f.b, color: C.ink });
-      page.drawText(s.role, { x: center(s.role, f.b, 7, x), y: y - 92, size: 7, font: f.b, color: C.brand });
+      page.drawText(s.role, { x: center(s.role, f.b, 7, x), y: y - 92, size: 7, font: f.b, color: C.muted });
       const note = clean(s.note);
       page.drawText(note, { x: center(note, f.r, 7.5, x), y: y - 103, size: 7.5, font: f.r, color: C.muted });
     }
@@ -203,13 +205,16 @@ async function writer(opts: { title: string; subtitle: string; badge?: string; f
 
   const finish = async () => {
     const pages = doc.getPages();
-    const footer = clean(opts.footer);
+    // Identificador e hash ocupam a linha inteira: o rodapé quebra em vez de sair da folha.
+    const footer = wrap(opts.footer, f.m, 6.2, W);
+    let owner = clean([opts.by.name, opts.by.contact].filter(Boolean).join(" · "));
+    while (owner.length > 4 && f.r.widthOfTextAtSize(owner, 7.5) > W - 80) owner = `${owner.slice(0, -2).trimEnd()}…`;
     pages.forEach((p, i) => {
       p.drawLine({ start: { x: M, y: 46 }, end: { x: M + W, y: 46 }, thickness: 0.6, color: C.line });
-      p.drawText(clean(`${COMPANY.name} · ${COMPANY.site} · WhatsApp ${COMPANY.whatsapp.display}`), { x: M, y: 34, size: 7.5, font: f.r, color: C.muted });
+      p.drawText(owner, { x: M, y: 34, size: 7.5, font: f.r, color: C.muted });
       const n = `Página ${i + 1} de ${pages.length}`;
       p.drawText(n, { x: right(n, f.r, 7.5), y: 34, size: 7.5, font: f.r, color: C.muted });
-      p.drawText(footer, { x: M, y: 23, size: 6.2, font: f.m, color: C.muted });
+      footer.forEach((l, k) => p.drawText(l, { x: M, y: 24 - k * 8, size: 6.2, font: f.m, color: C.muted }));
     });
     return doc.save();
   };
@@ -219,15 +224,14 @@ async function writer(opts: { title: string; subtitle: string; badge?: string; f
 }
 
 /** Contrato com as assinaturas e, se assinado, o certificado de assinatura eletrônica na última página. */
-export async function contractPdf(c: Contract, co?: PdfCompany): Promise<Uint8Array> {
+export async function contractPdf(c: Contract, co: PdfCompany = { name: "Locadora" }): Promise<Uint8Array> {
   const signed = c.status === "signed";
-  const orgName = co?.name || COMPANY.name;
   const w = await writer({
     title: "Contrato de locação de veículo",
     subtitle: `Documento nº ${c.id.slice(0, 8).toUpperCase()} · emitido em ${when(c.issuedAt)}`,
     badge: signed ? "ASSINADO ELETRONICAMENTE" : undefined,
-    footer: `Documento ${c.id} · ${orgName} · SHA-256 ${c.contentHash ?? "—"}`,
-    author: orgName,
+    footer: `Documento ${c.id} · ${co.name} · SHA-256 ${c.contentHash ?? "—"}`,
+    by: co,
   });
 
   // O texto do contrato vem de buildContractText: títulos em caixa alta, "Rótulo: valor" e cláusulas numeradas.
@@ -276,7 +280,7 @@ export async function contractPdf(c: Contract, co?: PdfCompany): Promise<Uint8Ar
     w.addPage();
     w.heading(
       "Certificado de assinatura eletrônica",
-      `Registro técnico da assinatura deste contrato, gerado automaticamente pela plataforma para ${orgName} no momento da assinatura.`,
+      `Registro técnico da assinatura deste contrato, gerado automaticamente pela plataforma para ${co.name} no momento da assinatura.`,
     );
     w.section("Assinatura");
     w.row("Documento", `Contrato de locação nº ${c.id.slice(0, 8).toUpperCase()}`);
@@ -294,7 +298,7 @@ export async function contractPdf(c: Contract, co?: PdfCompany): Promise<Uint8Ar
     for (const item of [
       "Link pessoal e intransferível enviado ao e-mail e/ou WhatsApp cadastrados do locatário.",
       "Confirmação do CPF do locatário, conferido com o CPF registrado no contrato.",
-      `Selfie capturada ao vivo pela câmera no ato da assinatura (arquivada com a ${orgName}).`,
+      `Selfie capturada ao vivo pela câmera no ato da assinatura (arquivada com a ${co.name}).`,
       "Assinatura manuscrita desenhada na tela e aceite expresso de todas as cláusulas.",
       "Registro de data, hora, endereço IP e dispositivo utilizados.",
     ])
@@ -316,12 +320,13 @@ export async function contractPdf(c: Contract, co?: PdfCompany): Promise<Uint8Ar
   return w.finish();
 }
 
-export async function inspectionPdf(kind: "delivery" | "return", i: Inspection, meta: { clientName: string; vehicle: string; plate: string }) {
+export async function inspectionPdf(kind: "delivery" | "return", i: Inspection, meta: { clientName: string; vehicle: string; plate: string }, co: PdfCompany = { name: "Locadora" }) {
   const delivery = kind === "delivery";
   const w = await writer({
     title: delivery ? "Termo de entrega do veículo" : "Termo de devolução do veículo",
     subtitle: `${delivery ? "Vistoria de saída (check-out)" : "Vistoria de retorno (check-in)"} · ${when(i.at)}`,
     footer: `Vistoria ${delivery ? "de entrega" : "de devolução"} · ${meta.plate} · ${when(i.at)}`,
+    by: co,
   });
   w.section("Dados da vistoria");
   w.fields([
@@ -343,7 +348,7 @@ export async function inspectionPdf(kind: "delivery" | "return", i: Inspection, 
     w.para(i.notes);
   }
   await w.signatures([
-    { name: i.staffName, role: "RESPONSÁVEL LOCAKAR", note: when(i.at) },
+    { name: i.staffName, role: "RESPONSÁVEL PELA LOCADORA", note: when(i.at) },
     { image: i.clientSignature, name: i.clientName, role: "LOCATÁRIO", note: `Assinado em ${when(i.at)}` },
   ]);
   return w.finish();

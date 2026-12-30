@@ -2,7 +2,13 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { globalDb, scoped } from "@/lib/server/org-context";
 import { HttpError, errorResponse, serverSupabase } from "@/lib/server/supabase";
+import { resolvePrice, type SignupOffer, type SubscriptionTerms } from "@/lib/platform-billing";
+import type { PlanRow } from "@/lib/plans";
+import { PLAN_COLS } from "@/lib/server/platform-billing";
 import type { OrgRole } from "@/types";
+import { normalizeDoc } from "@/lib/utils";
+import { COST_KINDS, platformEconomics, type EconCost, type EconInvoice, type EconOrg } from "@/lib/books";
+import { isModuleKey } from "@/lib/modules";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +25,7 @@ async function requireSuperAdmin() {
   if (!userId) throw new HttpError(401, "Sessão expirada.");
   const { data: ok } = await supabase.rpc("is_platform_admin");
   if (!ok) throw new HttpError(403, "Acesso restrito ao Super Admin da plataforma.");
-  return { userId, db: globalDb() };
+  return { userId, db: globalDb(), session: supabase };
 }
 
 const fail = (error: { message: string } | null) => {
@@ -27,10 +33,61 @@ const fail = (error: { message: string } | null) => {
 };
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
+/** Condição de preço de cada locadora e o que precisa de decisão. Só leitura: nada é reajustado aqui. */
+async function priceReview(db: ReturnType<typeof globalDb>) {
+  const [orgs, subs, terms, plans, dup] = await Promise.all([
+    db.from("organizations").select("id,name,slug,status,created_at"),
+    db.from("subscriptions").select("organization_id,plan_id,trial_ends_at,current_period_end,signup_offer"),
+    db.from("subscription_terms").select("id,organization_id,version,plan_id,price_cents,list_price_cents,kind,guarantee,accepted_at,status,source"),
+    db.from("plans").select(PLAN_COLS),
+    db.from("platform_invoices").select("organization_id").eq("exception", "cycle_already_paid"),
+  ]);
+  for (const r of [orgs, subs, terms, plans, dup]) fail(r.error);
+  const plan = new Map((plans.data as unknown as PlanRow[]).map((p) => [p.id, p]));
+  const sub = new Map((subs.data ?? []).map((s) => [s.organization_id as string, s]));
+  const best = [...plan.values()].find((p) => p.highlight) ?? null;
+  return (orgs.data ?? []).map((o) => {
+    const s = sub.get(o.id as string);
+    const own = ((terms.data ?? []) as (SubscriptionTerms & { organization_id: string; source: string })[]).filter((t) => t.organization_id === o.id);
+    // Em teste ainda não há plano pago: avalia o plano em destaque, que é o oferecido.
+    const target = plan.get(s?.plan_id as string)?.price_cents != null ? plan.get(s!.plan_id as string)! : best;
+    const next = target ? resolvePrice({ plan: target, terms: own, signupOffer: s?.signup_offer as SignupOffer | null, orgStatus: o.status as string }) : null;
+    const active = own.find((t) => t.status === "active") ?? null;
+    return { id: o.id, name: o.name, status: o.status, planId: target?.id ?? null, terms: active, next, duplicates: (dup.data ?? []).filter((d) => d.organization_id === o.id).length, needsDecision: next?.status === "review" || active?.guarantee === "review" };
+  });
+}
+
+/** Economia da plataforma (item 29): preço contratado, faturas, custos informados e fila. Só leitura. */
+async function economics(db: ReturnType<typeof globalDb>, session: Awaited<ReturnType<typeof serverSupabase>>, month: string) {
+  const [orgs, subs, terms, invoices, costs, usage, queue] = await Promise.all([
+    db.from("organizations").select("id,name,status,created_at,is_internal").order("name"), db.from("subscriptions").select("organization_id,plan_id,trial_ends_at,current_period_end"),
+    db.from("subscription_terms").select("organization_id,price_cents").eq("status", "active"), db.from("platform_invoices").select("organization_id,plan_id,amount_cents,status,applied,created_at,paid_at").limit(20000),
+    db.from("platform_costs").select("id,month,kind,organization_id,cents,source").eq("month", `${month}-01`).order("created_at"), db.rpc("platform_overview"), session.rpc("platform_jobs_overview"),
+  ]);
+  for (const r of [orgs, subs, terms, invoices, costs, usage]) fail(r.error);
+  const by = <T extends { organization_id: unknown }>(rows: T[] | null, id: unknown) => rows?.find((r) => r.organization_id === id);
+  const list = (orgs.data ?? []).map((o) => { const s = by(subs.data, o.id); return { ...o, plan_id: s?.plan_id ?? null, trial_ends_at: s?.trial_ends_at ?? null, current_period_end: s?.current_period_end ?? null, price_cents: by(terms.data, o.id)?.price_cents ?? null } as EconOrg; });
+  return { econ: platformEconomics(list, (invoices.data ?? []) as EconInvoice[], (costs.data ?? []) as EconCost[], month), costs: costs.data ?? [], queue: queue.error ? null : queue.data, orgs: list.map((o) => ({ id: o.id, name: o.name, is_internal: Boolean(o.is_internal), vehicles: Number(((usage.data ?? []) as { id: string; vehicles: number }[]).find((u) => u.id === o.id)?.vehicles ?? 0) })) };
+}
+
 export const GET = scoped(async function GET(request: Request) {
   try {
-    const { db, userId } = await requireSuperAdmin();
-    const orgId = new URL(request.url).searchParams.get("org");
+    const { db, userId, session } = await requireSuperAdmin();
+    const params = new URL(request.url).searchParams;
+    const orgId = params.get("org");
+    if (params.get("view") === "price_review") return Response.json({ rows: await priceReview(db) });
+
+    if (params.get("view") === "economics") {
+      const month = params.get("month") ?? "";
+      if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) throw new HttpError(400, "Mês inválido.");
+      return Response.json(await economics(db, session, month));
+    }
+    if (params.get("view") === "modules") {
+      if (!UUID.test(orgId ?? "")) throw new HttpError(400, "Locadora inválida.");
+      const { data, error } = await db.from("org_modules").select("module").eq("organization_id", orgId!).eq("enabled", true);
+      fail(error);
+      return Response.json({ modules: (data ?? []).map((m) => m.module) });
+    }
 
     // Detalhe de uma locadora: equipe com e-mail.
     if (orgId) {
@@ -42,7 +99,7 @@ export const GET = scoped(async function GET(request: Request) {
 
     const [overview, plans, admins, config, audit, help] = await Promise.all([
       db.rpc("platform_overview"),
-      db.from("plans").select("id, name, active, entitlements, price_cents, promo_price_cents, promo_active, promo_label, promo_ends_at, highlight, sort").order("sort"),
+      db.from("plans").select("id, name, active, entitlements, price_cents, promo_price_cents, promo_active, promo_label, promo_ends_at, promo_guarantee, highlight, sort").order("sort"),
       db.rpc("platform_admin_list"),
       db.from("platform_config").select("trial_days, grace_days").eq("id", 1).maybeSingle(),
       db.from("platform_audit").select("id, actor_id, action, organization_id, details, created_at").order("created_at", { ascending: false }).limit(50),
@@ -66,7 +123,7 @@ export const GET = scoped(async function GET(request: Request) {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const { db, userId } = await requireSuperAdmin();
+    const { db, userId, session } = await requireSuperAdmin();
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const action = String(body.action || "");
     const orgId = String(body.organizationId || "");
@@ -85,6 +142,35 @@ export const POST = scoped(async function POST(request: Request) {
     };
 
     switch (action) {
+      // Pela sessão da pessoa: o banco confere de novo se é Super Admin, exige motivo e grava a auditoria.
+      case "module": {
+        needOrg();
+        if (!isModuleKey(body.module)) throw new HttpError(400, "Recurso inválido.");
+        fail((await session.rpc("set_org_module", { p_org: orgId, p_module: body.module, p_enabled: body.enabled === true, p_reason: str(body.reason, 300) })).error);
+        break;
+      }
+      case "internal": {
+        needOrg();
+        fail((await db.from("organizations").update({ is_internal: body.internal === true, updated_at: now }).eq("id", orgId)).error);
+        await log({ internal: body.internal === true });
+        break;
+      }
+      case "cost_add": {
+        const month = str(body.month, 7), cents = Number(body.cents), source = str(body.source, 200), kind = str(body.kind, 20);
+        if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(month) || !Number.isInteger(cents) || cents < 0 || cents > 1_000_000_000 || source.length < 3 || !(kind in COST_KINDS)) throw new HttpError(400, "Confira mês, tipo, valor e origem do custo.");
+        if (orgId) needOrg();
+        fail((await db.from("platform_costs").insert({ month: `${month}-01`, kind, organization_id: orgId || null, cents, source, created_by: userId })).error);
+        await log({ month, kind, cents, source });
+        break;
+      }
+      case "cost_remove": {
+        const cost = String(body.id ?? "");
+        if (!UUID.test(cost)) throw new HttpError(400, "Custo inválido.");
+        const { data: gone, error } = await db.from("platform_costs").delete().eq("id", cost).select("month,kind,cents,source");
+        fail(error);
+        if (gone?.length) await log(gone[0], null);
+        break;
+      }
       case "status": {
         needOrg();
         const status = String(body.status);
@@ -110,16 +196,25 @@ export const POST = scoped(async function POST(request: Request) {
         if (Number.isNaN(price) || Number.isNaN(promo)) throw new HttpError(400, "Valores em centavos, de 0 a 100.000,00.");
         const promoActive = Boolean(body.promoActive);
         if (promoActive && (promo == null || price == null || promo >= price)) throw new HttpError(400, "Promoção ativa exige preço promocional menor que o de tabela.");
+        const guarantee = String(body.promoGuarantee ?? "none");
+        if (!["none", "while_active", "review"].includes(guarantee)) throw new HttpError(400, "Condição de continuidade inválida.");
         const endsRaw = str(body.promoEndsAt, 40);
         const ends = endsRaw ? new Date(endsRaw) : null;
         if (ends && Number.isNaN(ends.getTime())) throw new HttpError(400, "Data de fim da promoção inválida.");
-        const patch = { price_cents: price, promo_price_cents: promo, promo_active: promoActive, promo_label: str(body.promoLabel, 60) || null, promo_ends_at: ends?.toISOString() ?? null };
+        const patch = { price_cents: price, promo_price_cents: promo, promo_active: promoActive, promo_label: str(body.promoLabel, 60) || null, promo_ends_at: ends?.toISOString() ?? null, ...(body.promoGuarantee === undefined ? {} : { promo_guarantee: guarantee }) };
         const { data: updated, error } = await db.from("plans").update(patch).eq("id", planId).select("id");
         fail(error);
         if (!updated?.length) throw new HttpError(404, "Plano não encontrado.");
         await log({ planId, ...patch }, null);
         revalidatePath("/plataforma");
         break;
+      }
+      case "decide_terms": {
+        // Caso em revisão (ou condição negociada): registra nova versão com motivo. Faturas antigas não mudam.
+        needOrg();
+        const { data, error } = await db.rpc("decide_subscription_terms", { p_org: orgId, p_actor: userId, p_plan: String(body.planId ?? ""), p_price: Number(body.priceCents), p_guarantee: String(body.guarantee ?? ""), p_reason: str(body.reason, 400) });
+        fail(error);
+        return Response.json({ ok: true, termsId: data });
       }
       case "extend_trial": {
         needOrg();
@@ -145,7 +240,7 @@ export const POST = scoped(async function POST(request: Request) {
         if (!SLUG.test(slug)) throw new HttpError(400, "Endereço: 3 a 40 letras minúsculas, números e hífens.");
         patch.slug = slug;
         for (const k of ["legal_name", "email", "phone", "whatsapp"] as const) patch[k] = str(body[k], 120) || null;
-        patch.document = str(body.document, 20).replace(/\D/g, "") || null;
+        patch.document = normalizeDoc(str(body.document, 20)) || null;
         const { error } = await db.from("organizations").update(patch).eq("id", orgId);
         if (error?.code === "23505") throw new HttpError(409, "Este endereço já está em uso.");
         fail(error);

@@ -2,16 +2,22 @@
  * Documentos imprimíveis (HTML autocontido): contrato assinado e termos de vistoria.
  * Uso interno do painel (impressão). Para o cliente (e-mail/WhatsApp) os documentos saem em PDF: ver lib/pdf.ts.
  */
-import type { CompanyProfile, Contract, Inspection } from "@/types";
-import { COMPANY } from "./company";
+import type { CompanyProfile, Contract, Inspection, Organization } from "@/types";
 import { FUEL_LABEL } from "./contract";
-import { formatCurrency, formatDate, formatNumber } from "./utils";
+import { formatCurrency, formatDate, formatNumber, maskPhone } from "./utils";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const when = (iso?: string) => (iso ? new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—");
 const img = (src?: string) => (src?.startsWith("data:image/png;base64,") ? `<img src="${src}" alt="assinatura" style="height:70px;max-width:260px">` : "");
 
-function page(title: string, body: string) {
+/** Locadora dona do documento: nome e contato dela no cabeçalho, nunca os de outra. */
+export interface DocIssuer { name: string; contact: string }
+export const docIssuer = (org: Organization | null | undefined): DocIssuer => ({
+  name: org?.branding?.displayName || org?.name || "Locadora",
+  contact: [org?.website?.replace(/^https?:\/\//, ""), (org?.whatsapp || org?.phone) && `WhatsApp ${maskPhone((org.whatsapp || org.phone)!.replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, ""))}`].filter(Boolean).join(" · "),
+});
+
+function page(title: string, body: string, by: DocIssuer) {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>body{font-family:Arial,Helvetica,sans-serif;color:#18181b;max-width:760px;margin:24px auto;padding:0 20px;line-height:1.5}
 h1{font-size:20px;margin:0 0 4px}pre{white-space:pre-wrap;font-family:inherit;font-size:13px}
@@ -19,15 +25,15 @@ h1{font-size:20px;margin:0 0 4px}pre{white-space:pre-wrap;font-family:inherit;fo
 .sig{display:flex;gap:24px;flex-wrap:wrap}.sig>div{flex:1;min-width:240px;border-top:1px solid #18181b;padding-top:6px;margin-top:40px}
 table{width:100%;border-collapse:collapse;font-size:13px}td{padding:5px 0;border-bottom:1px solid #f4f4f5}
 @media print{body{margin:0}}</style></head><body>
-<p class="muted">${esc(COMPANY.name)} · ${esc(COMPANY.site)} · WhatsApp ${esc(COMPANY.whatsapp.display)}</p>${body}</body></html>`;
+<p class="muted">${esc(by.name)}${by.contact ? ` · ${esc(by.contact)}` : ""}</p>${body}</body></html>`;
 }
 
 /** `withSelfie`: só para uso interno da equipe (impressão pelo painel). E-mails nunca levam a foto. */
-export function contractDocument(c: Contract, { withSelfie = false }: { withSelfie?: boolean } = {}) {
+export function contractDocument(c: Contract, by: DocIssuer, { withSelfie = false }: { withSelfie?: boolean } = {}) {
   const signed = c.status === "signed";
   const selfie = c.selfie?.startsWith("data:image/jpeg;base64,") ? c.selfie : undefined;
   return page(
-    "Contrato de locação — LOCAKAR",
+    `Contrato de locação — ${by.name}`,
     `<pre>${esc(c.content)}</pre>
 <div class="sig">
   <div>${img(c.companySignature)}<br><strong>${esc(c.companySigner ?? "LOCADORA")}</strong><br><span class="muted">LOCADORA · emitido em ${when(c.issuedAt)}</span></div>
@@ -37,20 +43,21 @@ export function contractDocument(c: Contract, { withSelfie = false }: { withSelf
   <strong>Registro de assinatura eletrônica</strong><br>
   Situação: ${signed ? "ASSINADO" : c.status === "cancelled" ? "CANCELADO" : "AGUARDANDO ASSINATURA"}<br>
   ${signed ? `Assinado por ${esc(c.signedName ?? "")} (CPF ${esc(c.signedCpf ?? "")}) em ${when(c.signedAt)} · IP ${esc(c.signedIp ?? "—")}<br>` : ""}
-  ${signed ? `Identidade confirmada por CPF e selfie capturada ao vivo no ato da assinatura${withSelfie && selfie ? "" : " (arquivada com a LOCAKAR)"}.<br>` : ""}
+  ${signed ? `Identidade confirmada por CPF e selfie capturada ao vivo no ato da assinatura${withSelfie && selfie ? "" : " (arquivada com a ${esc(by.name)})"}.<br>` : ""}
   ${withSelfie && selfie ? `<img src="${selfie}" alt="selfie do assinante" style="height:120px;border-radius:8px;margin:6px 0"><br>` : ""}
   Código de integridade do conteúdo (SHA-256): ${esc(c.contentHash ?? "—")}
 </div>`,
+    by,
   );
 }
 
-export function inspectionDocument(kind: "delivery" | "return", i: Inspection, meta: { clientName: string; vehicle: string; plate: string }) {
+export function inspectionDocument(kind: "delivery" | "return", i: Inspection, meta: { clientName: string; vehicle: string; plate: string }, by: DocIssuer) {
   const title = kind === "delivery" ? "Termo de entrega do veículo (check-out)" : "Termo de devolução do veículo (check-in)";
   const items = i.items
     .map((it) => `<tr><td>${esc(it.label)}</td><td style="text-align:right">${it.ok ? "OK" : "COM AVARIA"}${it.note ? ` — ${esc(it.note)}` : ""}</td></tr>`)
     .join("");
   return page(
-    `${title} — LOCAKAR`,
+    `${title} — ${by.name}`,
     `<h1>${esc(title)}</h1>
 <table>
 <tr><td>Locatário</td><td style="text-align:right">${esc(meta.clientName)}</td></tr>
@@ -64,14 +71,16 @@ ${i.extraCharges ? `<tr><td>Valores adicionais</td><td style="text-align:right">
 ${i.damages ? `<div class="box"><strong>Avarias registradas</strong><br>${esc(i.damages)}</div>` : ""}
 ${i.notes ? `<div class="box"><strong>Observações</strong><br>${esc(i.notes)}</div>` : ""}
 <div class="sig">
-  <div><br><strong>${esc(i.staffName)}</strong><br><span class="muted">Responsável LOCAKAR</span></div>
+  <div><br><strong>${esc(i.staffName)}</strong><br><span class="muted">Responsável pela ${esc(by.name)}</span></div>
   <div>${img(i.clientSignature)}<br><strong>${esc(i.clientName)}</strong><br><span class="muted">Locatário · assinado em ${when(i.at)}</span></div>
 </div>`,
+    by,
   );
 }
 
 export function paymentReceiptDocument(params: {
   company: CompanyProfile;
+  issuer: DocIssuer;
   receiptNumber: string;
   clientName: string;
   clientDoc: string;
@@ -85,9 +94,9 @@ export function paymentReceiptDocument(params: {
   notes?: string;
   issuedAt?: string;
 }) {
-  const { company, receiptNumber, clientName, clientDoc, vehicleName, vehiclePlate, rentalId, description, amount, paymentDate, paymentMethod, notes, issuedAt } = params;
+  const { company, issuer: by, receiptNumber, clientName, clientDoc, vehicleName, vehiclePlate, rentalId, description, amount, paymentDate, paymentMethod, notes, issuedAt } = params;
   return page(
-    `Recibo de Pagamento — LOCAKAR #${receiptNumber}`,
+    `Recibo de Pagamento — ${by.name} #${receiptNumber}`,
     `<h1>RECIBO DE PAGAMENTO</h1>
 <p class="muted">Nº ${esc(receiptNumber)} · Emitido em ${when(issuedAt || new Date().toISOString())}</p>
 <div class="box">
@@ -105,8 +114,8 @@ export function paymentReceiptDocument(params: {
 <div class="sig">
   <div>
     ${company.signerSignature ? img(company.signerSignature) : ""}<br>
-    <strong>${esc(company.signerName || company.legalName || "LOCAKAR LOCADORA")}</strong><br>
-    <span class="muted">${esc(company.legalName || "LOCAKAR")} · CNPJ ${esc(company.cnpj || "—")}<br>${esc(company.address || "")}</span>
+    <strong>${esc(company.signerName || company.legalName || by.name)}</strong><br>
+    <span class="muted">${esc(company.legalName || by.name)} · CNPJ ${esc(company.cnpj || "—")}<br>${esc(company.address || "")}</span>
   </div>
   <div>
     <br>
@@ -114,5 +123,6 @@ export function paymentReceiptDocument(params: {
     <span class="muted">Locatário / Pagador</span>
   </div>
 </div>`,
+    by,
   );
 }

@@ -6,6 +6,7 @@
 import type { Collections } from "@/repositories/types";
 import type { CompanySettings } from "@/types";
 import { ROUTES } from "./constants";
+import { MAINTENANCE_TYPE_LABEL, currentDriverId, fineContractDeadline, fineSettings, fineStage, nextMaintenanceDate, supersededMaintenance } from "./fleet-rules";
 import { addDays, daysBetween, formatCurrency, formatDate } from "./utils";
 
 export type AlertGroup = "fine" | "receipt" | "receipt_due" | "expense" | "maintenance" | "cnh" | "documents" | "contract" | "return" | "reservation";
@@ -31,7 +32,7 @@ export interface Notice {
   adminText: string;
   /** Tela do painel onde o alerta é resolvido (notificação push abre aqui). */
   href: string;
-  /** Cliente que recebe o aviso (ausente = só a empresa, ex.: manutenção, IPVA). */
+  /** Cliente que recebe o aviso (ausente = só a empresa, ex.: IPVA; manutenção vai ao motorista da locação em curso). */
   clientId?: string;
   clientText?: string;
 }
@@ -47,6 +48,7 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
   const clientName = (id?: string) => data.clients.find((c) => c.id === id)?.name ?? "cliente";
   const plate = (id: string) => data.vehicles.find((v) => v.id === id)?.plate ?? "";
   const out: Notice[] = [];
+  const fineCfg = fineSettings(settings);
 
   if (settings.notifyFines) {
     for (const f of data.fines) {
@@ -63,6 +65,29 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
           clientText: `Precisamos que você confirme a identificação do condutor da multa ${f.noticeNumber} (${f.description}) até ${formatDate(f.driverIdDeadline)}.`,
         });
       }
+      // Prazo contratual (data da notificação + N dias): lembrete no dia D, aviso no prazo e cobrança a cada REMIND_DAYS depois.
+      const stage = fineStage(f, today, fineCfg);
+      if (stage !== "none") {
+        const deadline = f.contractDeadline ?? fineContractDeadline(f.noticeDate!, fineCfg.due);
+        const what = `a multa ${f.noticeNumber} (${f.description}), no valor de ${formatCurrency(f.amount)}`;
+        out.push({
+          // Chave por etapa: cada etapa sai uma vez; depois do prazo repete a cada REMIND_DAYS (bloco de dias).
+          key: stage === "late" ? `fine-late:${f.id}:${Math.floor(daysBetween(deadline, today) / REMIND_DAYS)}` : `fine-${stage}:${f.id}`,
+          group: "fine",
+          href: ROUTES.fines,
+          urgent: stage !== "reminder",
+          adminText: `${stage === "reminder" ? "Multa: prazo contratual chegando" : stage === "deadline" ? "Multa: prazo contratual termina hoje" : "Multa NÃO paga após o prazo"} · ${plate(f.vehicleId)} · ${clientName(f.clientId)} · ${formatCurrency(f.amount)} · prazo ${formatDate(deadline)}`,
+          clientId: f.clientId,
+          clientText:
+            stage === "reminder"
+              ? `Lembrete: o prazo contratual para pagar ${what} termina em ${formatDate(deadline)}.`
+              : stage === "deadline"
+                ? `Hoje (${formatDate(deadline)}) termina o prazo contratual para pagar ${what}. O descumprimento do prazo poderá resultar no recolhimento do veículo por quebra contratual.`
+                : `O prazo contratual para pagar ${what} terminou em ${formatDate(deadline)}. Regularize o pagamento para evitar o recolhimento do veículo por quebra contratual.`,
+        });
+        continue; // com prazo contratual, o lembrete genérico de vencimento não é enviado (evita mensagem dupla)
+      }
+      if (f.noticeDate) continue; // ainda antes do dia do lembrete
       if (within(f.dueDate)) {
         const past = f.dueDate < today;
         out.push({
@@ -125,14 +150,37 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
   }
 
   if (settings.notifyMaintenance) {
+    const ahead = Math.min(60, Math.max(0, Math.round(settings.maintenanceNoticeDays ?? 5)));
     for (const m of data.maintenance) {
-      if (m.status === "done" || !within(m.date)) continue;
+      // Agendada/pendente: aviso à locadora como antes.
+      if (m.status !== "done") {
+        if (!within(m.date)) continue;
+        out.push({
+          key: `maintenance:${m.id}`,
+          group: "maintenance",
+          href: ROUTES.maintenance,
+          urgent: m.date < today,
+          adminText: `Manutenção · ${plate(m.vehicleId)} · ${m.description} · ${formatDate(m.date)}${m.date < today ? " (atrasada)" : ""}`,
+        });
+        continue;
+      }
+      // Realizada com próxima previsão: perto da data, pergunta ao motorista se já fez e avisa a locadora.
+      const next = nextMaintenanceDate(m);
+      if (!next || next > addDays(today, ahead) || supersededMaintenance(m, data.maintenance)) continue;
+      const label = MAINTENANCE_TYPE_LABEL[m.type ?? "other"];
+      const late = next < today;
+      const driver = currentDriverId(data, m.vehicleId);
       out.push({
-        key: `maintenance:${m.id}`,
+        // Antes da data: um aviso; depois: repete a cada REMIND_DAYS até registrarem a nova manutenção.
+        key: late ? `maintenance-next:${m.id}:late:${Math.floor(daysBetween(next, today) / REMIND_DAYS)}` : `maintenance-next:${m.id}`,
         group: "maintenance",
         href: ROUTES.maintenance,
-        urgent: m.date < today,
-        adminText: `Manutenção · ${plate(m.vehicleId)} · ${m.description} · ${formatDate(m.date)}${m.date < today ? " (atrasada)" : ""}`,
+        urgent: late,
+        adminText: `${late ? "Manutenção vencida" : "Manutenção próxima"} · ${plate(m.vehicleId)} · ${label} · prevista para ${formatDate(next)}${driver ? ` · motorista ${clientName(driver)}` : ""}`,
+        clientId: driver,
+        clientText: driver
+          ? `${late ? "Passou" : "Está chegando"} a data prevista (${formatDate(next)}) para ${label.toLowerCase()} do veículo ${plate(m.vehicleId)}. Você já fez? Responda esta mensagem para nos avisar.`
+          : undefined,
       });
     }
   }
@@ -177,7 +225,7 @@ export function buildNotices(data: Collections, settings: CompanySettings, today
       urgent: days >= 7,
       adminText: `Contrato sem assinatura há ${days} dia(s) · ${c.clientName}`,
       clientId: rental?.clientId,
-      clientText: "Seu contrato de locação ainda aguarda assinatura. Use o link enviado no e-mail anterior ou fale com a LOCAKAR para receber um novo.",
+      clientText: "Seu contrato de locação ainda aguarda assinatura. Use o link enviado no e-mail anterior ou fale com a locadora para receber um novo.",
     });
   }
 

@@ -1,3 +1,4 @@
+import { DAILY_WORK } from "@/lib/permissions";
 import { FipeError, type FipeInput } from "@/lib/fipe";
 import { fipeErrorResponse, readFipeBody, saveFipeVehicle } from "@/lib/server/fipe";
 import { serviceDb } from "@/lib/server/push";
@@ -8,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 export const GET = scoped(async function GET(request: Request) {
  try {
-  await requireStaff(); const id = new URL(request.url).searchParams.get("vehicleId");
+  await requireStaff("read"); const id = new URL(request.url).searchParams.get("vehicleId");
   if (!id || id.length > 100) throw new FipeError("FIPE_INVALID_INPUT", "Veículo inválido.");
   const db = serviceDb();
   const [{ data: vehicle }, { data: history }] = await Promise.all([
@@ -21,7 +22,7 @@ export const GET = scoped(async function GET(request: Request) {
 });
 export const POST = scoped(async function POST(request: Request) {
  try {
-  const { supabase } = await requireStaff(); const { data: claims } = await supabase.auth.getClaims();
+  const { supabase } = await requireStaff(DAILY_WORK); const { data: claims } = await supabase.auth.getClaims();
   const b = await readFipeBody(request), actorId = claims!.claims.sub as string, db = serviceDb();
   if (typeof b.vehicleId !== "string" || b.vehicleId.length > 100) throw new FipeError("FIPE_INVALID_INPUT", "Veículo inválido.");
   const { data: v } = await db.from("vehicles").select("id,fipe").eq("id", b.vehicleId).maybeSingle();

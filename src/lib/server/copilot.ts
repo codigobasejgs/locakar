@@ -44,7 +44,7 @@ export async function loadCopilotConfig(): Promise<CopilotConfig> {
   if (data) return data as CopilotConfig;
   const fresh = { enabled: false, mode: "hybrid", level: 1, admin_phones: [], instance_key: instanceKeyFor(org) };
   await db.from("copilot_config").upsert(fresh, { onConflict: "organization_id", ignoreDuplicates: true });
-  return { organization_id: org, connected_jid: null, connected_lid: null, ...fresh } as CopilotConfig;
+  return { organization_id: org, connected_jid: null, connected_lid: null, evolution_interactive: false, evolution_test_phones: [], ...fresh } as CopilotConfig;
 }
 
 async function loadData(): Promise<FlowData> {

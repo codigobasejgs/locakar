@@ -55,6 +55,14 @@ export interface FleetVehicle extends Vehicle {
   licensingMonth?: string;
   licensingStatus: PaymentState;
   notes?: string;
+  /** Módulos opcionais: pátio, grupo de cotação e dados da margem real. */
+  unitId?: string;
+  groupId?: string;
+  inServiceOn?: string;
+  soldOn?: string;
+  soldValue?: number;
+  residualValue?: number;
+  usefulMonths?: number;
 }
 
 export type DocType = "cpf" | "cnpj";
@@ -119,6 +127,21 @@ export interface Receipt {
   cancelledAt?: string;
   cancelReason?: string;
   settledBy?: string;
+  /** Contestação aberta: nenhum canal cobra esta parcela até a decisão. */
+  disputed?: boolean;
+  /** Histórico de dinheiro: só existe depois de pagamento parcial ou estorno (ver lib/finance.ts). */
+  cash?: CashEntry[];
+}
+
+/** Movimento de caixa de uma parcela. Estorno é negativo e tem a data em que aconteceu. */
+export interface CashEntry {
+  id: string;
+  at: string;
+  amount: number;
+  kind: "payment" | "refund";
+  method?: string;
+  /** Identificação no provedor (evita contar o mesmo aviso duas vezes). */
+  ref?: string;
 }
 
 export type BillingPeriod = "daily" | "weekly" | "biweekly" | "monthly" | "quarterly" | "semiannual" | "annual";
@@ -160,6 +183,12 @@ export interface Rental {
   vehicleId: string;
   contractType: string;
   contractTemplateId?: string;
+  /** Módulos de unidades e empresas (opcionais). */
+  unitId?: string;
+  returnUnitId?: string;
+  payerClientId?: string;
+  costCenterId?: string;
+  prepMinutes?: number;
   startDate: string;
   startTime?: string;
   /** Ausente = sem data final: vale até o dono finalizar a locação. */
@@ -211,13 +240,20 @@ export interface Reservation {
   clientId: string;
   vehicleId: string;
   startDate: string;
+  /** Só com a agenda por horário ligada. Sem hora = dia inteiro (regra antiga). */
+  startTime?: string;
   endDate: string;
+  endTime?: string;
+  unitId?: string;
+  returnUnitId?: string;
+  prepMinutes?: number;
+  quoteId?: string;
   status: ReservationStatus;
   contractTemplateId?: string;
   notes?: string;
 }
 
-export type ExpenseCategory = "recurring" | "misc";
+export type ExpenseCategory = "recurring" | "misc" | "maintenance" | "fuel" | "insurance" | "taxes" | "documents" | "cleaning" | "parts" | "tracking" | "other";
 
 export interface Expense {
   id: string;
@@ -230,21 +266,52 @@ export interface Expense {
   paymentMethod?: string;
   category: ExpenseCategory;
   notes?: string;
+  /** Manutenção a que esta nota pertence: as duas contam como um custo só. */
+  maintenanceId?: string;
+  /** Comprovante/nota no bucket privado "comprovantes" ({org}/expenses/{id}/arquivo). */
+  receiptPath?: string;
+  unitId?: string;
+  costCenterId?: string;
 }
 
 export type MaintenanceStatus = "scheduled" | "pending" | "done";
+export type MaintenanceType = "oil" | "belt" | "tires" | "brakes" | "revision" | "other";
 
 export interface Maintenance {
   id: string;
   date: string;
   vehicleId: string;
   description: string;
+  /** Ausente em registros antigos = "other". */
+  type?: MaintenanceType;
   currentKm?: number;
   nextKm?: number;
+  /** Próxima previsão em dias (ex.: troca de óleo a cada 45 dias) e a data calculada. */
+  nextIntervalDays?: number;
+  nextDate?: string;
   supplier?: string;
   amount?: number;
   status: MaintenanceStatus;
   notes?: string;
+  receiptPath?: string;
+  /** Parada na agenda (módulo Oficina programada). */
+  blockFrom?: string;
+  blockTo?: string;
+  blockStatus?: "proposed" | "approved" | "cancelled";
+}
+
+/** Indicação de principal condutor (Detran/Senatran) por veículo. Encerrada = histórico. */
+export type DesignationStatus = "pending" | "requested" | "approved" | "rejected" | "ended";
+export interface DriverDesignation {
+  id: string;
+  vehicleId: string;
+  clientId?: string;
+  status: DesignationStatus;
+  designatedAt?: string;
+  pendingNotes?: string;
+  protocol?: string;
+  endedAt?: string;
+  createdAt?: string;
 }
 
 export type FineStatus = "pending" | "identify" | "paid" | "overdue" | "contested";
@@ -256,6 +323,10 @@ export interface Fine {
   vehicleId: string;
   noticeNumber: string;
   infractionDate: string;
+  infractionTime?: string;
+  agency?: string;
+  place?: string;
+  rentalId?: string;
   driverIdDeadline?: string;
   discountDeadline?: string;
   description: string;
@@ -263,8 +334,14 @@ export interface Fine {
   amount: number;
   paymentDate?: string;
   amountPaid?: number;
+  /** Quem pagou ao órgão. Só a multa paga pela locadora é despesa. */
+  paidBy?: "company" | "client";
   status: FineStatus;
   notes?: string;
+  /** Data em que a notificação chegou à locadora e prazo contratual para o motorista pagar (notificação + N dias). */
+  noticeDate?: string;
+  contractDeadline?: string;
+  receiptPath?: string;
 }
 
 export interface Note {
@@ -417,6 +494,10 @@ export interface CompanySettings {
   notifyFines: boolean;
   notifyMaintenance: boolean;
   notifyReceipts: boolean;
+  /** Prazo contratual da multa (dias após a notificação), dia do lembrete e antecedência do aviso de manutenção. */
+  fineDueDays?: number;
+  fineReminderDay?: number;
+  maintenanceNoticeDays?: number;
 }
 
 /* ---------- Multiempresa (SaaS) ---------- */

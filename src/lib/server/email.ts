@@ -33,6 +33,8 @@ export interface OutgoingEmail {
   fineId?: string;
   contractId?: string;
   alertKeys?: string[];
+  /** O provedor descarta a repetição do mesmo envio por 24 horas. */
+  idempotencyKey?: string;
 }
 
 /** Envia pelo Resend e registra em email_log (sucesso ou falha). */
@@ -47,7 +49,7 @@ export async function sendEmail(db: SupabaseClient, mail: OutgoingEmail) {
       html: mail.html,
       replyTo: mail.replyTo || brand().email || undefined,
       attachments: mail.attachments?.map((a) => ({ filename: a.filename, content: Buffer.from(a.content), contentId: a.contentId })),
-    });
+    }, mail.idempotencyKey ? { idempotencyKey: mail.idempotencyKey } : undefined);
     if (err) error = err.message;
     providerId = data?.id;
   } catch (e) {

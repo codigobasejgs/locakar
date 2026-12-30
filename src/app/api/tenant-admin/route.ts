@@ -1,3 +1,4 @@
+import { DAILY_WORK } from "@/lib/permissions";
 import { RISK_FACTOR_LABEL, riskLevel } from "@/lib/antifraud";
 import { advanceReceipts } from "@/lib/billing";
 import { buildContractText } from "@/lib/contract";
@@ -39,7 +40,7 @@ async function names(db: Sb, ids: string[]) {
 
 export const GET = scoped(async function GET(request: Request) {
   try {
-    const { supabase: db } = await requireStaff();
+    const { supabase: db } = await requireStaff("read");
     const url = new URL(request.url);
     const view = url.searchParams.get("view");
 
@@ -239,7 +240,7 @@ export const GET = scoped(async function GET(request: Request) {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const { supabase: db } = await requireStaff();
+    const { supabase: db } = await requireStaff(DAILY_WORK);
     const { data: claims } = await db.auth.getClaims();
     const reviewer = claims!.claims.sub as string;
     const ip = clientIp(request);

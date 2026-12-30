@@ -1,3 +1,5 @@
+import { DEFAULT_SETTINGS } from "@/lib/constants";
+import { mergeSettings } from "@/repositories/types";
 import { serviceDb } from "@/lib/server/push";
 import { HttpError, errorResponse, requireStaff } from "@/lib/server/supabase";
 import { renderContractContent, resolveContractVariables } from "@/lib/server/contract-resolver";
@@ -16,7 +18,7 @@ export const maxDuration = 30;
  */
 export const POST = scoped(async function POST(request: Request) {
   try {
-    await requireStaff();
+    await requireStaff("read");
     const body = await request.json();
     const { rentalId, templateId, manualValues } = body;
     if (!rentalId) throw new HttpError(400, "Locação não informada.");
@@ -31,7 +33,8 @@ export const POST = scoped(async function POST(request: Request) {
 
     if (!rentalRow) throw new HttpError(404, "Locação não encontrada.");
     const rental = fromRow<Rental>(rentalRow);
-    const company = (settingsRow?.data?.company ?? {}) as CompanyProfile;
+    // Configuração salva antes de um campo existir: completa com o padrão em vez de falhar.
+    const company: CompanyProfile = mergeSettings(DEFAULT_SETTINGS, settingsRow?.data).company;
 
     const [{ data: clientRow }, { data: vehicleRow }] = await Promise.all([
       db.from("clients").select("*").eq("id", rental.clientId).maybeSingle(),
@@ -77,7 +80,7 @@ export const POST = scoped(async function POST(request: Request) {
     }
 
     // 4. Resolve as variáveis usando o mapping aprovado
-    const { snapshot, missingRequired } = resolveContractVariables({
+    const { snapshot, missingRequired, missingManual } = resolveContractVariables({
       rental,
       client,
       vehicle,
@@ -87,7 +90,7 @@ export const POST = scoped(async function POST(request: Request) {
     });
 
     const base = { hasTemplate: true, templateId: template.id, templateName: template.name, templateVersion: template.current_version, snapshot, manualFields: template.manual_fields ?? [] };
-    if (missingRequired.length) return Response.json({ ...base, content: "", missingRequired });
+    if (missingRequired.length) return Response.json({ ...base, content: "", missingRequired, missingManual });
 
     // Modelo da locadora em Word: o próprio arquivo é preenchido. O texto salvo no contrato é o do DOCX preenchido.
     if (template.file_type === "docx") {

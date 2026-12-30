@@ -62,7 +62,7 @@ export function brandTokens(b: { primary?: string; secondary?: string; accent?: 
     "--theme-brand": primary,
     "--theme-brand-deep": secondary,
     "--theme-magenta": accent,
-    "--theme-brand-soft": ensureContrast(theme === "dark" ? shade(accent, 0.35) : accent, SURFACES[theme]),
+    "--theme-brand-soft": ensureContrast(theme === "dark" ? shade(accent, 0.35) : accent, SURFACES[theme], 5.6), // folga: o tom também aparece sobre fundo tingido
     "--theme-on-brand": onColor(primary),
   } as Record<string, string>;
 }

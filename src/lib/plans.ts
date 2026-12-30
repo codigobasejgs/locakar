@@ -35,6 +35,8 @@ export interface PlanRow {
   promo_label: string | null;
   /** Fim real da promoção (ISO). Depois dele o preço volta ao de tabela sozinho. null = sem prazo. */
   promo_ends_at: string | null;
+  /** O que acontece com o preço promocional depois do prazo para quem já aderiu. Ausente = sem garantia. */
+  promo_guarantee?: "none" | "while_active" | "review";
   highlight: boolean;
   sort: number;
   entitlements: { features?: Partial<Record<PlanFeature, boolean>>; [k: string]: unknown };
@@ -48,11 +50,11 @@ export const LAUNCH_ENDS = "2026-12-31T23:59:59-03:00";
 export const DEFAULT_PLANS: PlanRow[] = [
   { id: "essencial", name: "Essencial", price_cents: 7990, promo_price_cents: 7990, promo_active: false, promo_label: null, promo_ends_at: null, highlight: false, sort: 1, entitlements: { features: features([]) } },
   {
-    id: "profissional", name: "Profissional", price_cents: 9990, promo_price_cents: 7990, promo_active: true, promo_label: "Por tempo limitado", promo_ends_at: LAUNCH_ENDS, highlight: false, sort: 2,
+    id: "profissional", name: "Profissional", price_cents: 9990, promo_price_cents: 7990, promo_active: true, promo_label: "Por tempo limitado", promo_ends_at: LAUNCH_ENDS, promo_guarantee: "review", highlight: false, sort: 2,
     entitlements: { features: features(["whatsapp_buttons", "smart_contracts", "periodic_checkin"]) },
   },
   {
-    id: "completo", name: "Completo", price_cents: 10990, promo_price_cents: 7990, promo_active: true, promo_label: "Oferta de lançamento • Por tempo limitado", promo_ends_at: LAUNCH_ENDS, highlight: true, sort: 3,
+    id: "completo", name: "Completo", price_cents: 10990, promo_price_cents: 7990, promo_active: true, promo_label: "Oferta de lançamento • Por tempo limitado", promo_ends_at: LAUNCH_ENDS, promo_guarantee: "while_active", highlight: true, sort: 3,
     entitlements: { features: features([...PLAN_FEATURES]) },
   },
 ];

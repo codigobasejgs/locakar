@@ -7,9 +7,10 @@ import { dashboardExecutiveTotals, presetDateRange, vehicle360, type DatePresetK
 import { billingOf, lateCharges } from "../billing";
 import { VEHICLE_STATUS } from "../constants";
 import type { Client, Expense, Fine, FleetVehicle, Maintenance, Rental, Reservation } from "../../types";
-import { formatCurrency, formatDate, formatNumber, daysBetween } from "../utils";
+import { formatCurrency, formatDate, formatNumber, daysBetween, normalizeDoc } from "../utils";
 import { allowed } from "./guard";
 import { isMenuCommand, parseAmount, type CopilotEvent } from "./parse";
+import { financeSummary, receiptBalance } from "../finance";
 
 export interface Opt { id: string; title: string; description?: string }
 export interface ReplySection { title: string; rows: Opt[] }
@@ -70,7 +71,8 @@ function openReceipts(d: FlowData, today: string, filter: "today" | "late" | "al
       if (filter === "today" && x.dueDate !== today) continue;
       if (filter === "late" && x.dueDate >= today) continue;
       if (filter === "all" && x.dueDate > today) continue;
-      const ch = x.dueDate < today ? lateCharges(x.amount, x.dueDate, today, billingOf(rental)) : { total: x.amount };
+      const open = receiptBalance(x);
+      const ch = x.dueDate < today ? lateCharges(open, x.dueDate, today, billingOf(rental)) : { total: open };
       out.push({ rental, receiptId: x.id, due: x.dueDate, amount: x.amount, total: ch.total, days: Math.max(0, daysBetween(x.dueDate, today)), client: d.clients.find((c) => c.id === rental.clientId), vehicle: d.vehicles.find((v) => v.id === rental.vehicleId) });
     }
   }
@@ -92,7 +94,7 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
 
   const menu = async () => {
     const d = await data();
-    const paidToday = d.rentals.flatMap((r) => r.receipts).filter((x) => x.paid && x.paidAt === today).reduce((s, x) => s + (x.amountPaid ?? x.amount), 0);
+    const paidToday = financeSummary({ rentals: d.rentals, expenses: [], maintenance: [], fines: [] }, today, today).receitas;
     const dueToday = openReceipts(d, today, "today").reduce((s, o) => s + o.amount, 0);
     const late = new Set(openReceipts(d, today, "late").map((o) => o.rental.clientId)).size;
     const openMnt = d.maintenance.filter((m) => m.status !== "done").length;
@@ -360,8 +362,8 @@ export async function handle(ev: CopilotEvent, session: Session, cfg: FlowConfig
     const d = session.data;
     if (session.step === "ch:search") { await receiptsList("all", `🔍 *Resultado: ${text}*`, text); return true; }
     if (session.step === "clients:search") {
-      const q = norm(text), digits = text.replace(/\D/g, "");
-      const found = (await data()).clients.filter((c) => norm(c.name).includes(q) || (digits.length >= 4 && (c.phone.replace(/\D/g, "").includes(digits) || c.cpf.replace(/\D/g, "").includes(digits))));
+      const q = norm(text), digits = text.replace(/\D/g, ""), doc = normalizeDoc(text);
+      const found = (await data()).clients.filter((c) => norm(c.name).includes(q) || (digits.length >= 4 && (c.phone.replace(/\D/g, "").includes(digits) || normalizeDoc(c.cpf).includes(doc))));
       if (!found.length) { next = session; say({ text: "Nenhum cliente encontrado. Tente outro nome:", buttons: [MENU] }); return true; }
       say({ text: `👥 ${found.length} cliente(s)`, list: { button: "Ver clientes", rows: found.slice(0, MAX_ROWS).map((c) => ({ id: `cli:${c.id}`, title: c.name.slice(0, 24), description: c.phone })) } });
       return true;

@@ -1,3 +1,4 @@
+import { DAILY_WORK, type Permission } from "@/lib/permissions";
 import { BILLING_LABEL } from "@/lib/asaas";
 import { bankSlipLine, cancelCharge, releaseChargeIfSettled, createCharge, loadAsaasConfig, loadTx, pixQrCode, publicConfig, readyForCharges, reconcileTx, syncChargeWithReceipt, TX_COLS, asaasFetch, apiKeyFor, type AsaasTx } from "@/lib/server/asaas";
 import { emailLayout, sendEmail } from "@/lib/server/email";
@@ -17,15 +18,15 @@ import { brand, scoped } from "@/lib/server/org-context";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-async function staff() {
-  const { supabase } = await requireStaff();
+async function staff(permission: Permission | Permission[]) {
+  const { supabase } = await requireStaff(permission);
   const { data } = await supabase.auth.getClaims();
   return data!.claims.sub as string;
 }
 
 export const GET = scoped(async function GET(request: Request) {
   try {
-    await staff();
+    await staff("read");
     const db = serviceDb();
     const url = new URL(request.url);
     const rentalId = url.searchParams.get("rentalId");
@@ -48,7 +49,7 @@ export const GET = scoped(async function GET(request: Request) {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const operator = await staff();
+    const operator = await staff(DAILY_WORK);
     const ip = clientIp(request);
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const db = serviceDb();

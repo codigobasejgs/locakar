@@ -1,6 +1,7 @@
 import { mapTrackedVehicle, record, SelsynError, type TrackedVehicle } from "@/lib/selsyn";
 import { assertSelsynTenant, querySelsyn, readSelsynBody, selsynErrorResponse, selsynResponse, selsynStaff } from "@/lib/server/selsyn";
-import { scoped } from "@/lib/server/org-context";
+import { requireOrg, scoped } from "@/lib/server/org-context";
+import { saveSnapshots } from "@/lib/server/telemetry";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 export const POST = scoped(async function POST(request: Request) {
@@ -30,6 +31,8 @@ export const POST = scoped(async function POST(request: Request) {
       if (!(e instanceof SelsynError)) throw e;
       providerError = { code: e.code, message: e.message, httpStatus: e.providerStatus ?? e.diagnostics?.httpStatus ?? null, retryable: e.retryable };
     }
+    // Módulo "Alertas do rastreador": guarda só a última leitura (data, km e movimento). Nenhum comando sai daqui.
+    await saveSnapshots(db, requireOrg().org.id, local, fleet, providerError?.message).catch((e) => console.error("[telemetria]", (e as Error).message));
     return selsynResponse({ fleet, vehicles: local, suggestions: [], providerError, queriedAt: new Date().toISOString() });
   } catch (e) { return selsynErrorResponse(e); }
 });

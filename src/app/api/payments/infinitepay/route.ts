@@ -1,3 +1,4 @@
+import { DAILY_WORK, type Permission } from "@/lib/permissions";
 import { infinitePayState } from "@/lib/payment-methods";
 import { PLATFORM } from "@/lib/platform";
 import {
@@ -29,8 +30,8 @@ const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || PLATFORM.siteUrl).rep
 const PUBLIC_COLS =
   "id,flow,rental_id,receipt_id,client_id,amount_cents,method,installments,status,handle,checkout_url,invoice_slug,transaction_nsu,capture_method,paid_amount_cents,receipt_url,nsu,authorization_code,card_brand,merchant_document,warning,last_error,created_at,updated_at,paid_at";
 
-async function staff() {
-  const { supabase } = await requireStaff();
+async function staff(permission: Permission | Permission[]) {
+  const { supabase } = await requireStaff(permission);
   const { data } = await supabase.auth.getClaims();
   return data!.claims.sub as string;
 }
@@ -51,7 +52,7 @@ async function loadTx(db: ReturnType<typeof serviceDb>, id: unknown) {
 
 export const GET = scoped(async function GET(request: Request) {
   try {
-    await staff();
+    await staff("read");
     const { db, ip, handle } = await config();
     const url = new URL(request.url);
     if (url.searchParams.get("view") === "status") {
@@ -85,7 +86,7 @@ export const GET = scoped(async function GET(request: Request) {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const operator = await staff();
+    const operator = await staff(DAILY_WORK);
     const ip = clientIp(request);
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
     const cfg = await config();

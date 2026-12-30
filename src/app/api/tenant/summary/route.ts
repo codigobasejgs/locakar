@@ -1,3 +1,4 @@
+import { carImage } from "@/lib/vehicle-image";
 import { PRIVACY_VERSION } from "@/lib/antifraud";
 import { chargeFor } from "@/lib/billing";
 import { loadSettings, serviceDb } from "@/lib/server/push";
@@ -16,6 +17,7 @@ import { hasPlanFeature } from "@/lib/server/plan";
  * Nada de custo interno, fornecedor ou dado de outro cliente.
  */
 export const dynamic = "force-dynamic";
+const withImage = (v?: Record<string, unknown>) => (v ? { ...v, image: carImage(v.image as string | null) } : null);
 
 export const OPTIONS = tenantOptions;
 
@@ -89,7 +91,7 @@ export const GET = scoped(async function GET(request: Request) {
         kmEnd: r.kmEnd ?? null,
         delivery: r.deliveryInspection ? { at: r.deliveryInspection.at, km: r.deliveryInspection.km, fuel: r.deliveryInspection.fuel } : null,
         returned: r.returnInspection ? { at: r.returnInspection.at, km: r.returnInspection.km, fuel: r.returnInspection.fuel } : null,
-        vehicle: vehicleById.get(r.vehicleId) ?? null,
+        vehicle: withImage(vehicleById.get(r.vehicleId)),
         billing: r.billing ?? null,
         contract: contractByRental.get(r.id) ?? null,
         installments: r.receipts.map((x) => {
@@ -107,7 +109,8 @@ export const GET = scoped(async function GET(request: Request) {
             fee: c?.fee ?? 0,
             interest: c?.interest ?? 0,
             total: c?.total ?? x.amount,
-            pixCode: x.paid || !pixOn ? null : (c?.code ?? null),
+            disputed: x.disputed === true,
+            pixCode: x.paid || x.disputed || !pixOn ? null : (c?.code ?? null),
             proofStatus: proof?.status ?? null,
             rejectionReason: proof?.status === "rejected" ? (proof.rejectionReason ?? null) : null,
             infinitepay: !x.paid ? ipByReceipt.get(`${r.id}:${x.id}`) ?? null : null,
@@ -130,7 +133,7 @@ export const GET = scoped(async function GET(request: Request) {
           vehicleId: req.vehicle_id,
           vehicleName: reqVehicle?.name ?? "Veículo",
           vehicleCategory: reqVehicle?.category ?? "—",
-          vehicleImage: reqVehicle?.image ?? null,
+          vehicleImage: reqVehicle ? carImage(reqVehicle.image) : null,
           startDate: req.start_date,
           endDate: req.end_date,
           planType: req.plan_type,
@@ -154,7 +157,7 @@ export const GET = scoped(async function GET(request: Request) {
           transmission: v.transmission,
           fuel: v.fuel,
           seats: v.seats,
-          image: v.image,
+          image: carImage(v.image),
           dailyRate: v.daily_rate,
           weeklyRate: v.weekly_rate,
         })),

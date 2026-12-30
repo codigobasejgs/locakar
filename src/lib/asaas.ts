@@ -1,3 +1,4 @@
+import { docKind, normalizeDoc } from "./utils";
 /**
  * Asaas — regras puras (sem rede, sem segredo), compartilhadas por servidor, painel e testes.
  * Fonte: docs.asaas.com (autenticação, cobranças, webhooks, estornos e chargeback; consultado em 2026-10).
@@ -149,8 +150,9 @@ export function chargePayload(i: { customer: string; billingType: AsaasBillingTy
 
 /** Cliente Asaas mínimo a partir do cadastro LOCAKAR. CPF/CNPJ é obrigatório na API. */
 export function customerPayload(c: { id: string; name?: string | null; cpf?: string | null; email?: string | null; phone?: string | null; cep?: string | null; street?: string | null; number?: string | null; complement?: string | null; neighborhood?: string | null }, notificationDisabled: boolean) {
-  const doc = (c.cpf ?? "").replace(/\D/g, "");
-  if (doc.length !== 11 && doc.length !== 14) throw new Error("Cadastre o CPF/CNPJ do cliente para cobrar pelo Asaas.");
+  // Letras do CNPJ alfanumérico vão intactas: se o Asaas recusar, asaasErrorMessage orienta outro meio.
+  const doc = normalizeDoc(c.cpf);
+  if (!docKind(doc)) throw new Error("Cadastre o CPF/CNPJ do cliente para cobrar pelo Asaas.");
   if (!c.name?.trim()) throw new Error("Cadastre o nome do cliente para cobrar pelo Asaas.");
   const phone = (c.phone ?? "").replace(/\D/g, "").replace(/^55(?=\d{10,11}$)/, "");
   const body: Record<string, unknown> = { name: c.name.trim().slice(0, 100), cpfCnpj: doc, externalReference: clientReference(c.id), notificationDisabled };

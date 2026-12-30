@@ -1,3 +1,4 @@
+import { docKind, isAlnumCNPJ, normalizeDoc } from "./utils";
 /**
  * InfinitePay — regras puras (sem rede), conforme a documentação oficial:
  * - InfiniteTap (Tap to Pay): https://www.infinitepay.io/checkout-tap  → deeplink, sem API key.
@@ -86,7 +87,8 @@ export function buildTapDeeplink(p: {
     app_client_referrer: p.referrer,
   });
   if (p.handle) q.set("handle", p.handle);
-  if (p.docNumber) q.set("doc_number", p.docNumber.replace(/\D/g, ""));
+  // O app não documenta CNPJ com letras: sem o parâmetro ele confere a conta só pela InfiniteTag.
+  if (docKind(p.docNumber) && !isAlnumCNPJ(p.docNumber)) q.set("doc_number", normalizeDoc(p.docNumber));
   if (p.ios) q.set("af_force_deeplink", "true");
   return `${TAP_DEEPLINK}?${q.toString()}`;
 }

@@ -3,7 +3,8 @@
  * Puro, sem I/O — testado em scripts/check.ts.
  */
 import type { BillingConfig, BillingPeriod, InterestPeriod, PixKeyType, PixSettings, Receipt, Rental } from "@/types";
-import { addDays, daysBetween, isValidCPF, newId, parseISODate, toISODate } from "./utils";
+import { addDays, daysBetween, isValidCPF, newId, parseISODate, toISODate, isValidCNPJ, normalizeCNPJ } from "./utils";
+import { receiptBalance } from "./finance";
 
 export const PERIOD_LABEL: Record<BillingPeriod, string> = {
   daily: "Diária",
@@ -138,9 +139,12 @@ function rebuildRolling(rental: Rental, billing: BillingConfig, today: string): 
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
-/** Finalizar/cancelar: fecha a data final em aberto e cancela o que ainda não venceu. Vencidas continuam como dívida. */
+/**
+ * Finalizar/cancelar: fecha a data final em aberto e cancela o que ainda não venceu. Vencidas continuam como dívida.
+ * Contestada, com parte paga ou com comprovante fica para decisão: não some junto com o encerramento.
+ */
 export function closeRental(rental: Rental, today: string, cancelFuture = true) {
-  const future = cancelFuture ? rental.receipts.filter((r) => !settled(r) && !r.proofUrl && r.dueDate > today) : [];
+  const future = cancelFuture ? rental.receipts.filter((r) => !settled(r) && !r.proofUrl && !r.disputed && !r.cash?.length && r.dueDate > today) : [];
   const ids = new Set(future.map((r) => r.id));
   return {
     cancelledIds: [...ids],
@@ -225,7 +229,8 @@ export function normalizePixKey(key: string, type: PixKeyType): string | null {
     case "cpf":
       return isValidCPF(digits) ? digits : null;
     case "cnpj":
-      return digits.length === 14 && !/^(\d)\1{13}$/.test(digits) ? digits : null;
+      // Chave numérica já cadastrada continua valendo mesmo com dígito divergente (o banco confere); com letras, exige o dígito certo.
+      return isValidCNPJ(k) || (/^\d{14}$/.test(normalizeCNPJ(k)) && !/^(\d)\1{13}$/.test(digits)) ? normalizeCNPJ(k) : null;
     case "phone": {
       const national = digits.startsWith("55") && digits.length >= 12 ? digits.slice(2) : digits;
       return national.length === 10 || national.length === 11 ? `+55${national}` : null;
@@ -267,7 +272,7 @@ export function receiptsToCharge(rental: Pick<Rental, "billing" | "weeklyRate" |
   const billing = billingOf(rental);
   if (!billing.autoSend || rental.status === "cancelled" || rental.status === "finished") return [];
   return rental.receipts.filter((r) => {
-    if (r.paid || r.cancelled) return false;
+    if (r.paid || r.cancelled || r.disputed) return false;
     const d = daysBetween(today, r.dueDate);
     return d === billing.remindDaysBefore || d <= 0;
   });
@@ -291,7 +296,8 @@ export function chargeFor(
   const receipt = rental.receipts[index - 1];
   if (!receipt) return null;
   const late = !receipt.paid && receipt.dueDate < today;
-  const charges = late ? lateCharges(receipt.amount, receipt.dueDate, today, billing) : { days: 0, fee: 0, interest: 0, total: receipt.amount };
+  const open = receipt.paid || receipt.cancelled ? receipt.amount : receiptBalance(receipt);
+  const charges = late ? lateCharges(open, receipt.dueDate, today, billing) : { days: 0, fee: 0, interest: 0, total: open };
   // txid: identifica a parcela no extrato do banco (até 25 caracteres alfanuméricos).
   const txid = `LKR${rental.id.replace(/-/g, "").slice(0, 10)}${String(index).padStart(3, "0")}`.toUpperCase();
   return {

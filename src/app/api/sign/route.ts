@@ -1,3 +1,4 @@
+import { pdfIssuer } from "@/lib/server/org-logo";
 import { createClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { contractPdf } from "@/lib/pdf";
@@ -7,6 +8,7 @@ import { sendWhatsApp } from "@/lib/server/whatsapp";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import type { Contract } from "@/types";
 import { brand, scoped, withOrgId } from "@/lib/server/org-context";
+import { maskCpfCnpj } from "@/lib/utils";
 
 /**
  * Assinatura pública do contrato pelo cliente (sem login).
@@ -72,9 +74,9 @@ export const POST = scoped(async function POST(request: Request) {
       const { data: view } = await db.rpc("contract_for_signing", { p_token: body.token });
       let pdf: { filename: string; content: Uint8Array } | undefined;
       if (view) {
-        const cpf = (body.cpf ?? "").replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+        const cpf = maskCpfCnpj(body.cpf ?? "");
         const contract = { ...(view as Contract), id: signed.id, rentalId: signed.rentalId, status: "signed", signedCpf: cpf, signedIp: ip, signedUserAgent: ua } as Contract;
-        pdf = await contractPdf(contract, co)
+        pdf = await contractPdf(contract, await pdfIssuer())
           .then((content) => ({ filename: `contrato-${signed.id.slice(0, 8)}.pdf`, content }))
           .catch((e) => (console.error("geração do PDF:", e), undefined));
       }

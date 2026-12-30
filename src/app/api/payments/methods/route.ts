@@ -1,3 +1,4 @@
+import type { Permission } from "@/lib/permissions";
 import { PAYMENT_METHOD_IDS, type PaymentMethodId } from "@/lib/payment-methods";
 import { getPaymentMethods, openCount, setMethodEnabled } from "@/lib/server/payment-methods";
 import { serviceDb } from "@/lib/server/push";
@@ -13,8 +14,8 @@ import { scoped } from "@/lib/server/org-context";
 export const dynamic = "force-dynamic";
 const noStore = { headers: { "Cache-Control": "private, no-store" } };
 
-async function staff() {
-  const { supabase } = await requireStaff();
+async function staff(permission: Permission | Permission[]) {
+  const { supabase } = await requireStaff(permission);
   const { data } = await supabase.auth.getClaims();
   return data!.claims.sub as string;
 }
@@ -23,7 +24,7 @@ const withOpen = async (db: ReturnType<typeof serviceDb>, methods: Awaited<Retur
 
 export const GET = scoped(async function GET() {
   try {
-    await staff();
+    await staff("read");
     const db = serviceDb();
     return Response.json({ methods: await withOpen(db, (await getPaymentMethods(db)).methods) }, noStore);
   } catch (e) {
@@ -33,7 +34,7 @@ export const GET = scoped(async function GET() {
 
 export const POST = scoped(async function POST(request: Request) {
   try {
-    const operator = await staff();
+    const operator = await staff("integrations");
     const body = (await request.json().catch(() => ({}))) as { method?: unknown; enabled?: unknown };
     if (!PAYMENT_METHOD_IDS.includes(body.method as PaymentMethodId) || typeof body.enabled !== "boolean") throw new HttpError(400, "Dados inválidos.");
     const db = serviceDb();

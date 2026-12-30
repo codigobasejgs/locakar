@@ -19,7 +19,9 @@ export class OrgChangedError extends Error {
 
 export async function currentOrgId(): Promise<string | null> {
   if (!isSupabaseEnabled) return null;
-  const { data } = await getSupabase().rpc("current_org_id");
+  const { data, error } = await getSupabase().rpc("current_org_id");
+  // Sem resposta não é "trocou de locadora": quem chamou mantém a tela e o que foi digitado.
+  if (error) throw new Error("Sem conexão com o servidor. O que você preencheu continua na tela: confira a internet e tente de novo.");
   return (data as string | null) ?? null;
 }
 
@@ -28,6 +30,10 @@ export async function pinOrg(): Promise<string | null> {
   pinned = await currentOrgId();
   return pinned;
 }
+
+let recovering: Promise<boolean> | null = null;
+/** Dono que acabou de confirmar o e-mail: cria a locadora do cadastro. Um pedido só por aba, mesmo com várias telas carregando. */
+export const recoverOrg = () => (recovering ??= fetch("/api/platform/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ autoRecover: true }) }).then((r) => r.ok, () => false));
 
 export const pinnedOrg = () => pinned;
 

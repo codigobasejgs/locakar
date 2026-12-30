@@ -11,6 +11,7 @@ import { audit } from "@/lib/server/tenant";
 import { formatCurrency, formatDate, todaySP, formatPeriod } from "@/lib/utils";
 import { fromRow } from "@/repositories/mapping";
 import type { Rental } from "@/types";
+import { receiptBalance, settleReceipt } from "@/lib/finance";
 
 /**
  * Chamadas HTTP à InfinitePay e a baixa da parcela. A documentação atual do Checkout Integrado
@@ -142,7 +143,7 @@ export async function confirmPaid(
   if (rental && index >= 0 && !rental.receipts[index].paid) {
     const receipts = rental.receipts.map((r) =>
       r.id === tx.receipt_id
-        ? { ...r, paid: true, paidAt: todaySP(), amountPaid: amount, paymentMethod: label, notes: [r.notes, ref].filter(Boolean).join(" · ") || undefined, settledBy: gateway.name }
+        ? settleReceipt(r, { at: todaySP(), amount, method: label, notes: [r.notes, ref].filter(Boolean).join(" · "), by: gateway.name, ref: data.transactionNsu ?? undefined })
         : r,
     );
     await db.from("rentals").update({ receipts, updated_at: now }).eq("id", rental.id);
@@ -234,8 +235,10 @@ export async function openReceipt(db: SupabaseClient, rentalId: unknown, receipt
   if (!receipt) throw new HttpError(404, "Parcela não encontrada.");
   if (receipt.paid) throw new HttpError(409, "Esta parcela já está paga.");
   if (receipt.cancelled) throw new HttpError(409, "Esta parcela está cancelada.");
+  if (receipt.disputed) throw new HttpError(409, "Esta parcela está em contestação: a cobrança fica pausada até a decisão.");
   const today = todaySP();
-  const total = receipt.dueDate < today ? lateCharges(receipt.amount, receipt.dueDate, today, billingOf(rental)).total : receipt.amount;
+  const open = receiptBalance(receipt);
+  const total = receipt.dueDate < today ? lateCharges(open, receipt.dueDate, today, billingOf(rental)).total : open;
   const cents = toCents(total);
   if (!(cents >= 100)) throw new HttpError(422, "O valor mínimo da cobrança é R$ 1,00.");
   const [{ data: client }, { data: vehicle }] = await Promise.all([
